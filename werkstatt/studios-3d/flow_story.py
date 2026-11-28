@@ -1,4 +1,4 @@
-# Leotio Studios Flow-Story v0.5 · 28.11.2026: Episch-Test: NOSTREAM, NL lange faserige Fahnen (Stern), HITJSON (eigene Schlagliste), PASTEL, MBLUR, HDFRAME (ein HD-Standbild im selben Lauf); v0.4: FADE0/FADE1 weicher Ausblendverlauf statt Mantaflow-Dissolve (verschwand bei schnellen Stoessen in 4 Bildern), Korn-Regler G1A/G1S/G2A/G2S; v0.3: DEPRAMP (Belag waechst erst mit dem Absinken, nur fuer Einzelwurf-Tests), laengeres Stehen (DISS), Licht wie Runde 9; v0.2: ERMODE=wide|tight (Quellenanordnung); ERUPT=1 Eruption aus einem Punkt (kein Strom von der Seite), Papier-Vorbote (Aufwoelbung); v0.1: alle 6 Wuerfe aus takt-a8.json als Mantaflow-Rauch (eine Domain je Wurf), Wurf von der Seite, Zeitlupe im Einschlag, gestaffelte Groessen, weiches Licht, Tiefenschaerfe. Basis: flow_test.py v0.4 (Runde 9).
+# Leotio Studios Flow-Story v0.6 · 28.11.2026: Aufraeumen: alte Caches am Start, eigener Cache am Ende (aufraeumen.py, KEEP=1 behaelt ihn); Episch-Test: NOSTREAM, NL lange faserige Fahnen (Stern), HITJSON (eigene Schlagliste), PASTEL, MBLUR, HDFRAME (ein HD-Standbild im selben Lauf); v0.4: FADE0/FADE1 weicher Ausblendverlauf statt Mantaflow-Dissolve (verschwand bei schnellen Stoessen in 4 Bildern), Korn-Regler G1A/G1S/G2A/G2S; v0.3: DEPRAMP (Belag waechst erst mit dem Absinken, nur fuer Einzelwurf-Tests), laengeres Stehen (DISS), Licht wie Runde 9; v0.2: ERMODE=wide|tight (Quellenanordnung); ERUPT=1 Eruption aus einem Punkt (kein Strom von der Seite), Papier-Vorbote (Aufwoelbung); v0.1: alle 6 Wuerfe aus takt-a8.json als Mantaflow-Rauch (eine Domain je Wurf), Wurf von der Seite, Zeitlupe im Einschlag, gestaffelte Groessen, weiches Licht, Tiefenschaerfe. Basis: flow_test.py v0.4 (Runde 9).
 # Aufruf: blender -b --python flow_story.py -- AUSGABEORDNER [bake|render|all]
 # Umgebung (optional): TF=228 Bilder (24 fps)  RES=160  RX=640 RY=360 SPP=16  SIM=<simT_a8e>  HITS=0,1,2,3,4,5 (Auswahl)  FRAMES=Liste (nur diese Bilder rendern)
 #   SF=4 Anlaufbilder (Strom von der Seite)  WIN=50 Fenster je Domain  SLOW=0.35 Zeitlupenfaktor  SLOWF=12 Zeitlupenbilder  DOFN=0.15  DW=3.2 DH=1.2
@@ -224,6 +224,9 @@ for i in SEL: build_hit(i)
 
 # --- Auswertung: Bake je Domain, Render
 t0 = time.time()
+try:   # alte Caches frueherer Laeufe aufraeumen (aufraeumen.py)
+    import aufraeumen; aufraeumen.alt(OUT)
+except Exception as e: print('AUFR_FEHLER', e, flush=True)
 if MODE in ('bake', 'all'):
     for i in SEL:
         bpy.context.view_layer.objects.active = doms[i]
@@ -247,3 +250,6 @@ if MODE in ('render', 'all'):
     for f in (1,): sc.frame_set(1); sc.render.filepath = os.path.join(OUT, 'plate.png'); bpy.ops.render.render(write_still=True)   # leeres Papier ohne Deposit fuer die Maske
     json.dump({'einschlagbilder': fi_, 'einschlag_s': [(f - 1) / 24.0 for f in fi_], 'anlauf_bilder': SF, 'fps': 24}, open(os.path.join(OUT, 'timing.json'), 'w'))
 print('GESAMT_SEKUNDEN', round(time.time() - t0, 1), flush=True)
+try:   # eigenen Cache aufraeumen (aufraeumen.py, KEEP=1 laesst ihn stehen)
+    import aufraeumen; aufraeumen.eigen(OUT)
+except Exception as e: print('AUFR_FEHLER', e, flush=True)

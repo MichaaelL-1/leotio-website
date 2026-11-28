@@ -1,4 +1,4 @@
-# Leotio Studios Flow-Test v0.5 · 28.11.2026: S0 (Einschlagbild, Vorlauf), RING (Staubring vorher), JZ (Strahlen steiler), SZM (Groessenfaktor), DDELAY (Belag erst spaeter); Standardwerte = Runde 9 (v0.4); v0.4: Deposit-Farbe repariert, FRAMES-Liste, feiner Staub statt grosser Koerner; v0.3: Nahbereich-Maszstab (wenige grosse Koepfe, grobe Koerner aus simT_a8e, Tiefenschaerfe, Bewegungsunschaerfe, schnellerer Stoss/Absetzen); dicker/opaker (mehr Dichte, laengere Quelle), neutrales weisses Licht, symmetrische Strahlen (weniger Drift), Deposit waechst mit dem Aufprall, Domain strikt im Quadrat; v0.2: GRAIN (Korn in der Dichte), mehr Aufloesung moeglich; v0.1: Mantaflow-Rauch fuer genau einen Schlag (Schlag 1, Gelb #E3A21A, p=[-0.5,0.42] aus takt-a8.json)
+# Leotio Studios Flow-Test v0.6 · 28.11.2026: Aufraeumen: alte Caches am Start, eigener Cache am Ende (aufraeumen.py, KEEP=1 behaelt ihn); S0 (Einschlagbild, Vorlauf), RING (Staubring vorher), JZ (Strahlen steiler), SZM (Groessenfaktor), DDELAY (Belag erst spaeter); Standardwerte = Runde 9 (v0.4); v0.4: Deposit-Farbe repariert, FRAMES-Liste, feiner Staub statt grosser Koerner; v0.3: Nahbereich-Maszstab (wenige grosse Koepfe, grobe Koerner aus simT_a8e, Tiefenschaerfe, Bewegungsunschaerfe, schnellerer Stoss/Absetzen); dicker/opaker (mehr Dichte, laengere Quelle), neutrales weisses Licht, symmetrische Strahlen (weniger Drift), Deposit waechst mit dem Aufprall, Domain strikt im Quadrat; v0.2: GRAIN (Korn in der Dichte), mehr Aufloesung moeglich; v0.1: Mantaflow-Rauch fuer genau einen Schlag (Schlag 1, Gelb #E3A21A, p=[-0.5,0.42] aus takt-a8.json)
 # Aufruf: blender -b --python flow_test.py -- AUSGABEORDNER [bake|render|all] [VON-BIS]
 # Gleiche Szene wie scene.py (Logo, Kamera von oben, Licht), Domain nur ueber dem Quadrat. Umgebung (alle optional):
 #   RES=96 Aufloesung der Rauch-Zellen (laengste Seite)   NOISE=2 Noise-Upres (0 = aus)   VORT=0.35 Vorticity   NSCALE=2.0 Noise-Groesse
@@ -178,6 +178,9 @@ def set_particles(f):
     a_ = me_p.attributes.new('rad', 'FLOAT', 'POINT'); a_.data.foreach_set('value', R[idx] * PR); me_p.update()
 
 t0 = time.time()
+try:   # alte Caches frueherer Laeufe aufraeumen (aufraeumen.py)
+    import aufraeumen; aufraeumen.alt(OUT)
+except Exception as e: print('AUFR_FEHLER', e, flush=True)
 if MODE in ('bake', 'all'):
     bpy.context.view_layer.objects.active = dom
     bpy.ops.fluid.bake_data()
@@ -224,3 +227,6 @@ if MODE in ('render', 'all'):
                 sc.frame_set(f); set_deposit(f); me_p.clear_geometry(); sc.render.filepath = os.path.join(od, 'pd', 'f_%04d.png' % f); bpy.ops.render.render(write_still=True)
             dom.hide_render = False
 print('GESAMT_SEKUNDEN', round(time.time() - t0, 1), flush=True)
+try:   # eigenen Cache aufraeumen (aufraeumen.py, KEEP=1 laesst ihn stehen)
+    import aufraeumen; aufraeumen.eigen(OUT)
+except Exception as e: print('AUFR_FEHLER', e, flush=True)

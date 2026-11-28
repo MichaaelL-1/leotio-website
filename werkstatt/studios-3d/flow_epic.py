@@ -1,4 +1,4 @@
-# Leotio Studios Flow-Epic v0.7 · 28.11.2026: Material: Farbe normalisiert, Rueckfall auf Grau bei schwachem Farbattribut (kein Schwarz), Absorption schwaecher; Quellen: duennere Strahlen, mehr schnelle Fasern, laengere Fahnen; v0.6: Episch-Test: zwei Schlaege (Gelb, Blau) in EINER Mantaflow-Domain, Stern aus Fahnen (Kern + Strahlen + duenne schnelle Strahlen + lange Fahnen), Farbe je Quelle (Farbattribut), weiches Licht, Bewegungsunschaerfe, Belag waechst beim Absinken. Basis: flow_test.py v0.5 (Runde 9), flow_story.py v0.5.
+# Leotio Studios Flow-Epic v0.8 · 28.11.2026: Aufraeumen: alte Caches am Start, eigener Cache am Ende (aufraeumen.py, KEEP=1 behaelt ihn); Material: Farbe normalisiert, Rueckfall auf Grau bei schwachem Farbattribut (kein Schwarz), Absorption schwaecher; Quellen: duennere Strahlen, mehr schnelle Fasern, laengere Fahnen; v0.6: Episch-Test: zwei Schlaege (Gelb, Blau) in EINER Mantaflow-Domain, Stern aus Fahnen (Kern + Strahlen + duenne schnelle Strahlen + lange Fahnen), Farbe je Quelle (Farbattribut), weiches Licht, Bewegungsunschaerfe, Belag waechst beim Absinken. Basis: flow_test.py v0.5 (Runde 9), flow_story.py v0.5.
 # Aufruf: blender -b --python flow_epic.py -- AUSGABEORDNER
 # Umgebung: TF=100 Bilder  RES=256 DW=2.4 DH=0.9  FA=4 (Einschlagbild Schlag 1)  GAP=26 (Abstand Schlag 2 in Bildern, Takt 1,08 s)  HDFRAME=40 (ein HD-Standbild)  FRAMES=Liste  SIM=<simT_a8e>
 import bpy, math, os, sys, time, json, random
@@ -169,6 +169,9 @@ for hi, h in enumerate(HITS):
         quelle('L%d_%d' % (hi, j), 0.035, (px + math.cos(a) * 0.06, py + math.sin(a) * 0.06, 0.10), (math.cos(a) * v, math.sin(a) * v, -0.05 * v * rng.uniform(0, 1)), 0.0, float(E('NLD', '1.2')), fi, 3, col)
 
 t0 = time.time()
+try:   # alte Caches frueherer Laeufe aufraeumen (aufraeumen.py)
+    import aufraeumen; aufraeumen.alt(OUT)
+except Exception as e: print('AUFR_FEHLER', e, flush=True)
 bpy.context.view_layer.objects.active = dom; dom.select_set(True)
 bpy.ops.fluid.bake_data(); print('BAKE_SEKUNDEN', round(time.time() - t0, 1), flush=True)
 FL = [int(v) for v in E('FRAMES').split(',') if v.strip()] if E('FRAMES') else list(range(1, TF + 1))
@@ -182,3 +185,6 @@ if HDF:
     sc.render.filepath = os.path.join(OUT, 'hd.png'); bpy.ops.render.render(write_still=True); print('HD', HDF, round(time.time() - t1, 1), 's', flush=True)
 json.dump({'einschlag_bilder': [h['f'] for h in HITS], 'fps': 24, 'film_offset': OFF}, open(os.path.join(OUT, 'timing.json'), 'w'))
 print('GESAMT_SEKUNDEN', round(time.time() - t0, 1), flush=True)
+try:   # eigenen Cache aufraeumen (aufraeumen.py, KEEP=1 laesst ihn stehen)
+    import aufraeumen; aufraeumen.eigen(OUT)
+except Exception as e: print('AUFR_FEHLER', e, flush=True)
