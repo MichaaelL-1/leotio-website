@@ -1,4 +1,4 @@
-# Leotio Studios Flow-Epic v0.6 · 28.11.2026: Episch-Test: zwei Schlaege (Gelb, Blau) in EINER Mantaflow-Domain, Stern aus Fahnen (Kern + Strahlen + duenne schnelle Strahlen + lange Fahnen), Farbe je Quelle (Farbattribut), weiches Licht, Bewegungsunschaerfe, Belag waechst beim Absinken. Basis: flow_test.py v0.5 (Runde 9), flow_story.py v0.5.
+# Leotio Studios Flow-Epic v0.7 · 28.11.2026: Material: Farbe normalisiert, Rueckfall auf Grau bei schwachem Farbattribut (kein Schwarz), Absorption schwaecher; Quellen: duennere Strahlen, mehr schnelle Fasern, laengere Fahnen; v0.6: Episch-Test: zwei Schlaege (Gelb, Blau) in EINER Mantaflow-Domain, Stern aus Fahnen (Kern + Strahlen + duenne schnelle Strahlen + lange Fahnen), Farbe je Quelle (Farbattribut), weiches Licht, Bewegungsunschaerfe, Belag waechst beim Absinken. Basis: flow_test.py v0.5 (Runde 9), flow_story.py v0.5.
 # Aufruf: blender -b --python flow_epic.py -- AUSGABEORDNER
 # Umgebung: TF=100 Bilder  RES=256 DW=2.4 DH=0.9  FA=4 (Einschlagbild Schlag 1)  GAP=26 (Abstand Schlag 2 in Bildern, Takt 1,08 s)  HDFRAME=40 (ein HD-Standbild)  FRAMES=Liste  SIM=<simT_a8e>
 import bpy, math, os, sys, time, json, random
@@ -16,7 +16,7 @@ def lin3(h): return [(int(h[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)]
 FA = int(E('FA', '4')); GAP = int(E('GAP', '26')); OFF = 30 - FA   # Filmbild = Bild + OFF (Schlag 1 liegt im Film bei Bild 30)
 PA = float(E('PASTEL', '0.25'))
 Y = lin3('E3A21A'); Bl = lin3('2F8FC4')
-YEFF = [l * k for l, k in zip(Y, [float(v) for v in E('YCM', '1,0.72,0.32').split(',')])]      # Indischgelb ohne Gruen-/Ocker-Kippen
+YEFF = [l * k for l, k in zip(Y, [float(v) for v in E('YCM', '1,1,1').split(',')])]      # Indischgelb ohne Gruen-/Ocker-Kippen
 BEFF = [l * (1 - PA) + PA * 0.8 for l in Bl]                                                     # Coelinblau, pastelliger
 HITS = [dict(f=FA, p=(-0.5, 0.42), col=YEFF, sz=1.0), dict(f=FA + GAP, p=(0.47, -0.36), col=BEFF, sz=float(E('SZ2', '1.0')))]
 
@@ -111,15 +111,18 @@ mxb = nt.nodes.new('ShaderNodeMath'); mxb.operation = 'MAXIMUM'
 mxc = nt.nodes.new('ShaderNodeMath'); mxc.operation = 'MAXIMUM'; mxc.inputs[1].default_value = 0.001
 inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'DIVIDE'; inv.inputs[0].default_value = 1.0
 nrm = nt.nodes.new('ShaderNodeVectorMath'); nrm.operation = 'SCALE'
-ab1 = nt.nodes.new('ShaderNodeVectorMath'); ab1.operation = 'SCALE'; ab1.inputs['Scale'].default_value = 0.8
-ab2 = nt.nodes.new('ShaderNodeVectorMath'); ab2.operation = 'ADD'; ab2.inputs[1].default_value = (0.2, 0.2, 0.2)
+ab1 = nt.nodes.new('ShaderNodeVectorMath'); ab1.operation = 'SCALE'; ab1.inputs['Scale'].default_value = float(E('ABSF', '0.55'))
+ab2 = nt.nodes.new('ShaderNodeVectorMath'); ab2.operation = 'ADD'; ab2.inputs[1].default_value = (1.0 - float(E('ABSF', '0.55')),) * 3
 nt.links.new(ac_.outputs['Color'], sepc.inputs['Color'])
 nt.links.new(sepc.outputs['Red'], mxa.inputs[0]); nt.links.new(sepc.outputs['Green'], mxa.inputs[1])
 nt.links.new(mxa.outputs[0], mxb.inputs[0]); nt.links.new(sepc.outputs['Blue'], mxb.inputs[1])
 nt.links.new(mxb.outputs[0], mxc.inputs[0]); nt.links.new(mxc.outputs[0], inv.inputs[1])
 nt.links.new(ac_.outputs['Color'], nrm.inputs[0]); nt.links.new(inv.outputs[0], nrm.inputs['Scale'])
 nt.links.new(nrm.outputs[0], ab1.inputs[0]); nt.links.new(ab1.outputs[0], ab2.inputs[0])
-nt.links.new(ac_.outputs['Color'], pv.inputs['Color']); nt.links.new(ab2.outputs[0], pv.inputs['Absorption Color'])
+wgt = nt.nodes.new('ShaderNodeMath'); wgt.operation = 'DIVIDE'; wgt.use_clamp = True; wgt.inputs[1].default_value = 0.05
+cmx = nt.nodes.new('ShaderNodeMix'); cmx.data_type = 'RGBA'; cmx.inputs['A'].default_value = (0.8, 0.8, 0.8, 1)   # schwaches Farbattribut: grau statt schwarz
+nt.links.new(mxb.outputs[0], wgt.inputs[0]); nt.links.new(wgt.outputs[0], cmx.inputs['Factor']); nt.links.new(nrm.outputs[0], cmx.inputs['B'])
+nt.links.new(cmx.outputs['Result'], pv.inputs['Color']); nt.links.new(ab2.outputs[0], pv.inputs['Absorption Color'])
 ad = nt.nodes.new('ShaderNodeAttribute'); ad.attribute_name = 'density'; tc = nt.nodes.new('ShaderNodeTexCoord')
 def noise(scale, amp):
     nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = scale; nz.inputs['Detail'].default_value = 8
@@ -157,12 +160,12 @@ for hi, h in enumerate(HITS):
     BV = [rng.uniform(0.55, 1.5) * (1.0 + 0.5 * (rng.random() < 0.25)) for _ in range(NJ // 2)]
     for j in range(NJ):
         a = 2 * math.pi * (j + rng.uniform(-0.35, 0.35)) / NJ; v = VEL * BV[j % (NJ // 2)] * rng.uniform(0.88, 1.12)
-        quelle('S%d_%d' % (hi, j), 0.06, (px + math.cos(a) * 0.05, py + math.sin(a) * 0.05, 0.12), (math.cos(a) * v, math.sin(a) * v, -0.25 * v), 0.0, float(E('JETDENS', '2.0')), fi, 2, col)
+        quelle('S%d_%d' % (hi, j), float(E('JR', '0.06')), (px + math.cos(a) * 0.05, py + math.sin(a) * 0.05, 0.12), (math.cos(a) * v, math.sin(a) * v, -0.25 * v), 0.0, float(E('JETDENS', '2.0')), fi, 2, col)
     for j in range(NT):   # duenne, schnelle Strahlen (Fasern)
-        a = 2 * math.pi * (j + rng.uniform(-0.5, 0.5)) / NT; v = VEL * rng.uniform(1.4, 2.6)
+        a = 2 * math.pi * (j + rng.uniform(-0.5, 0.5)) / NT; v = VEL * rng.uniform(float(E('NTV0', '1.4')), float(E('NTV1', '2.6')))
         quelle('T%d_%d' % (hi, j), 0.035, (px + math.cos(a) * 0.05, py + math.sin(a) * 0.05, 0.10), (math.cos(a) * v, math.sin(a) * v, -0.10 * v), 0.0, float(E('THIND', '1.4')), fi, 2, col)
     for j in range(NL):   # lange Fahnen bis weit ueber das Quadrat
-        a = 2 * math.pi * (j + rng.uniform(-0.4, 0.4)) / NL; v = VEL * rng.uniform(2.2, 3.6)
+        a = 2 * math.pi * (j + rng.uniform(-0.4, 0.4)) / NL; v = VEL * rng.uniform(float(E('NLV0', '2.2')), float(E('NLV1', '3.6')))
         quelle('L%d_%d' % (hi, j), 0.035, (px + math.cos(a) * 0.06, py + math.sin(a) * 0.06, 0.10), (math.cos(a) * v, math.sin(a) * v, -0.05 * v * rng.uniform(0, 1)), 0.0, float(E('NLD', '1.2')), fi, 3, col)
 
 t0 = time.time()
