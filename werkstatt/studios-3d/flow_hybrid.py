@@ -1,4 +1,4 @@
-# Leotio Studios Flow-Hybrid v0.4 · 29.11.2026: v0.4: Blau setzt sich wie Gelb (liegende Koerner blenden nach der Landung aus statt spaet am Schluss, Belag-Rampe eigens fuer Blau, eigenes Ausblenden), Rillen des L bleiben frei (Maske fuer Koerner, auch absinkende); v0.3: v0.3: Kegel statt Schlauch (Oeffnungswinkel je Korn), Dichte nimmt nach aussen ab, Kern als dichte weiche Wolke, Streuung des Anfangsimpulses, Ausblenden frueher; v0.2: v0.2: Seitenkomponente/Verwirbelung der Strahlen, Gas 256, Streupunkte nach Gasdichte ausblenden, frische Koerner kleiner/weicher, Schatten blendet je Schlag ein; Rauch traegt Koerner: Mantaflow-Gas (UNI-Cache, Geschwindigkeitsfeld) je Schlag, Koerner (zwei Korngroessen, weiche Kugeln) werden in numpy durch das Feld advektiert; Aufraeumen (aufraeumen.py). Vorgaenger: flow_epic.py v0.12 (feste Bahnen), flow_test.py v0.6 (Rauch). Aufruf: blender -b --python flow_hybrid.py -- AUSGABEORDNER
+# Leotio Studios Flow-Hybrid v0.5 · 29.11.2026: v0.5: Look mehlig/pigmentig (STUFE=A|B|C oder Einzelwerte): feinere/mehr Koerner, matt, Helligkeits-/Saettigungsstreuung, duenne Stellen pastellig, Belag koernig-fleckig (DGR); v0.4: v0.4: Blau setzt sich wie Gelb (liegende Koerner blenden nach der Landung aus statt spaet am Schluss, Belag-Rampe eigens fuer Blau, eigenes Ausblenden), Rillen des L bleiben frei (Maske fuer Koerner, auch absinkende); v0.3: v0.3: Kegel statt Schlauch (Oeffnungswinkel je Korn), Dichte nimmt nach aussen ab, Kern als dichte weiche Wolke, Streuung des Anfangsimpulses, Ausblenden frueher; v0.2: v0.2: Seitenkomponente/Verwirbelung der Strahlen, Gas 256, Streupunkte nach Gasdichte ausblenden, frische Koerner kleiner/weicher, Schatten blendet je Schlag ein; Rauch traegt Koerner: Mantaflow-Gas (UNI-Cache, Geschwindigkeitsfeld) je Schlag, Koerner (zwei Korngroessen, weiche Kugeln) werden in numpy durch das Feld advektiert; Aufraeumen (aufraeumen.py). Vorgaenger: flow_epic.py v0.12 (feste Bahnen), flow_test.py v0.6 (Rauch). Aufruf: blender -b --python flow_hybrid.py -- AUSGABEORDNER
 # Aufruf: blender -b --python flow_epic.py -- AUSGABEORDNER
 # Umgebung: TF=100 Bilder  RES=256 DW=2.4 DH=0.9  FA=4 (Einschlagbild Schlag 1)  GAP=26 (Abstand Schlag 2 in Bildern, Takt 1,08 s)  HDFRAME=40 (ein HD-Standbild)  FRAMES=Liste  SIM=<simT_a8e>
 import bpy, math, os, sys, time, json, random
@@ -7,10 +7,18 @@ import scene
 from mathutils import Vector
 import numpy as np
 E = os.environ.get
+STUFEN = {'A': dict(NP='1200000', FRM='0.85', CF='0.06', CRM='2.4', KALPHA='0.7', KEMIT='0.3', BRV='0.12', SATV='0.10', THIN='0.25', DGR='0.22', PASTELP='0.30'),
+          'B': dict(NP='1600000', FRM='0.70', CF='0.07', CRM='2.5', KALPHA='0.75', KEMIT='0.22', BRV='0.20', SATV='0.18', THIN='0.40', DGR='0.40', PASTELP='0.25'),
+          'C': dict(NP='2000000', FRM='0.60', CF='0.08', CRM='2.6', KALPHA='0.80', KEMIT='0.15', BRV='0.28', SATV='0.25', THIN='0.55', DGR='0.55', PASTELP='0.20')}
+if E('STUFE') in STUFEN:
+    for k_, v_ in STUFEN[E('STUFE')].items(): os.environ.setdefault(k_, v_)   # Einzelwerte der Umgebung haben Vorrang
 OUT = os.path.abspath(sys.argv[sys.argv.index('--') + 1]); os.makedirs(OUT, exist_ok=True)
 TF = int(E('TF', '100')); RX, RY = int(E('RX', '640')), int(E('RY', '360'))
 sc, cam = scene.build(28.0, (RX, RY), int(E('SPP', '16')))
 sc.render.fps = 24; sc.frame_start = 1; sc.frame_end = TF
+if E('WINDOW') == '1':   # Passepartout am Quadrat: nur das Fenster rendern (Border + Crop), Rest wird verdeckt
+    sc.render.use_border = True; sc.render.use_crop_to_border = True
+    sc.render.border_min_x, sc.render.border_max_x = 680 / 1920, 1240 / 1920; sc.render.border_min_y, sc.render.border_max_y = (1080 - 820) / 1080, (1080 - 260) / 1080
 SIM = E('SIM', '')
 def lin3(h): return [(int(h[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)]
 FA = int(E('FA', '4')); GAP = int(E('GAP', '26')); OFF = 30 - FA   # Filmbild = Bild + OFF (Schlag 1 liegt im Film bei Bild 30)
@@ -53,7 +61,19 @@ if SIM:
     bsub = pn.nodes.new('ShaderNodeMath'); bsub.operation = 'SUBTRACT'; pn.links.new(sepc.outputs['Blue'], bsub.inputs[0]); pn.links.new(sepc.outputs['Red'], bsub.inputs[1])
     bk_ = pn.nodes.new('ShaderNodeMath'); bk_.operation = 'MULTIPLY'; bk_.use_clamp = True; bk_.inputs[1].default_value = 4.0; pn.links.new(bsub.outputs[0], bk_.inputs[0])
     rmix = pn.nodes.new('ShaderNodeMix'); rmix.data_type = 'FLOAT'; pn.links.new(bk_.outputs[0], rmix.inputs['Factor']); pn.links.new(dram.outputs[0], rmix.inputs['A']); pn.links.new(dram2.outputs[0], rmix.inputs['B']); pn.links.new(rmix.outputs['Result'], dam.inputs[1])
-    pn.links.new(dam.outputs[0], mx.inputs['Factor']); pn.links.new(gn_.outputs['Result'], mx.inputs['B']); pn.links.new(mx.outputs['Result'], pb.inputs['Base Color'])
+    DGR = float(E('DGR', '0.0'))   # Belag koernig und fleckig: ungleiche Dicke (grob), Koernung (fein), Farbstreuung
+    if DGR > 0:
+        n1 = pn.nodes.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = float(E('DGS1', '9')); n1.inputs['Detail'].default_value = 6; pn.links.new(gg.outputs['Position'], n1.inputs['Vector'])
+        n2 = pn.nodes.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = float(E('DGS2', '420')); n2.inputs['Detail'].default_value = 3; pn.links.new(gg.outputs['Position'], n2.inputs['Vector'])
+        t1 = pn.nodes.new('ShaderNodeMath'); t1.operation = 'MULTIPLY_ADD'; t1.inputs[1].default_value = 2.0 * DGR; t1.inputs[2].default_value = 1.0 - DGR; pn.links.new(n1.outputs['Fac'], t1.inputs[0])
+        t2 = pn.nodes.new('ShaderNodeMath'); t2.operation = 'MULTIPLY_ADD'; t2.inputs[1].default_value = 1.2 * DGR; t2.inputs[2].default_value = 1.0 - 0.6 * DGR; pn.links.new(n2.outputs['Fac'], t2.inputs[0])
+        d1 = pn.nodes.new('ShaderNodeMath'); d1.operation = 'MULTIPLY'; pn.links.new(dam.outputs[0], d1.inputs[0]); pn.links.new(t1.outputs[0], d1.inputs[1])
+        d2 = pn.nodes.new('ShaderNodeMath'); d2.operation = 'MULTIPLY'; d2.use_clamp = True; pn.links.new(d1.outputs[0], d2.inputs[0]); pn.links.new(t2.outputs[0], d2.inputs[1])
+        pn.links.new(d2.outputs[0], mx.inputs['Factor'])
+        cv = pn.nodes.new('ShaderNodeMath'); cv.operation = 'MULTIPLY_ADD'; cv.inputs[1].default_value = 0.9 * DGR; cv.inputs[2].default_value = 1.2 - 0.45 * DGR; pn.links.new(n2.outputs['Fac'], cv.inputs[0]); pn.links.new(cv.outputs[0], gn_.inputs['B'])
+    else:
+        pn.links.new(dam.outputs[0], mx.inputs['Factor'])
+    pn.links.new(gn_.outputs['Result'], mx.inputs['B']); pn.links.new(mx.outputs['Result'], pb.inputs['Base Color'])
 SIMCAP = 186   # Sim-Bild, ab dem Schlag 3 (Rot) liegt
 def simk(f): return min(2 * (f + OFF), SIMCAP)
 def set_deposit(f):
@@ -188,8 +208,8 @@ class Hit:
         self.tau = np.where(core, float(E('TAUK', '0.6')), self.tau).astype(np.float32); self.vs = np.where(core, float(E('VSK', '0.08')), self.vs).astype(np.float32)   # Kern: dichte, traege, langsam sinkende Wolke
         self.dl = (rng.uniform(0, 2.0, N) / 24.0).astype(np.float32); self.land = np.full(N, -1.0, np.float32); self.last = h['f'] - 1
         col = np.array(h['col'], np.float32); pa = float(E('PASTELP', '0.30' if hi == 0 else '0.40'))
-        w = (rng.random(N) ** 1.5 * pa).astype(np.float32); br = (0.9 + 0.2 * rng.random(N)).astype(np.float32)
-        rgb = (col[None, :] * br[:, None]) * (1 - w[:, None]) + 0.9 * w[:, None]; rgb = np.where(self.coarse[:, None], rgb * float(E('CDK', '0.85')), rgb)
+        w = (rng.random(N) ** 1.5 * pa).astype(np.float32); br = (1.0 + float(E('BRV', '0.1')) * (rng.random(N) * 2 - 1)).astype(np.float32); sat = (1.0 + float(E('SATV', '0.0')) * (rng.random(N) * 2 - 1)).astype(np.float32)
+        rgb = (col[None, :] * br[:, None]); gy = rgb.mean(axis=1, keepdims=True); rgb = gy + (rgb - gy) * sat[:, None]; rgb = rgb * (1 - w[:, None]) + 0.9 * w[:, None]; rgb = np.where(self.coarse[:, None], rgb * float(E('CDK', '0.85')), rgb)
         al = np.where(self.coarse, float(E('CAL', '3.0')), float(E('FAL', '1.0'))).astype(np.float32)
         self.col = np.concatenate([np.clip(rgb, 0, 1), al[:, None]], 1).astype(np.float32)
         self.rad0 = (float(E('RP', '0.0017')) * h['sz'] * (0.7 + 0.6 * rng.random(N)) * np.where(self.coarse, float(E('CRM', '2.4')), float(E('FRM', '1.0'))) * np.where(core, float(E('COREM', '1.3')), 1.0)).astype(np.float32)
@@ -234,6 +254,8 @@ class Hit:
         rad = rad * (1 - float(E('RFALL', '0.35')) * np.clip(rr / float(E('RMAXF', '3.0')), 0, 1) * (~self.core)); k = rad > 1e-5   # Dichte/Deckkraft nimmt nach aussen ab
         P[:, 0] -= 0.5 * ln * np.cos(ang); P[:, 1] -= 0.5 * ln * np.sin(ang)
         C = self.col[k].copy(); C[:, 3] *= np.clip(t / 0.12, 0, 1) ** 1.0   # Deckkraft weich einblenden
+        thin = float(E('THIN', '0.0'))
+        if thin > 0: C[:, :3] = C[:, :3] * (1 - (thin * (1 - np.clip(self.dens[k] / float(E('DSAT', '0.35')), 0, 1)))[:, None]) + 0.93 * (thin * (1 - np.clip(self.dens[k] / float(E('DSAT', '0.35')), 0, 1)))[:, None]   # duenne Stellen pastellig, dichte satt
         sh = np.full(int(k.sum()), float(np.clip((t - 0.1) / 0.5, 0, 1)) ** 2, np.float32)   # Schatten dieses Schlags blendet ein
         return P[k], ang[k].astype(np.float32), (0.5 * ln[k]).astype(np.float32), rad[k].astype(np.float32), C, sh
 
@@ -264,7 +286,9 @@ ob_p.modifiers.new('inst', 'NODES').node_group = gt
 ob_p.visible_shadow = E('KSHADOW', '1') == '1'   # Koernerfasern werfen keine harten Schatten
 pm = bpy.data.materials.new('Koerner'); pm.use_nodes = True; pbs = pm.node_tree.nodes['Principled BSDF']
 at_ = pm.node_tree.nodes.new('ShaderNodeAttribute'); at_.attribute_name = 'col'; at_.attribute_type = 'INSTANCER'
-pm.node_tree.links.new(at_.outputs['Color'], pbs.inputs['Base Color']); pbs.inputs['Roughness'].default_value = 0.95
+pm.node_tree.links.new(at_.outputs['Color'], pbs.inputs['Base Color']); pbs.inputs['Roughness'].default_value = 1.0
+try: pbs.inputs['Specular IOR Level'].default_value = 0.0   # matt, keine Glanzlichter
+except Exception: pass
 pm.node_tree.links.new(at_.outputs['Color'], pbs.inputs['Emission Color']); pbs.inputs['Emission Strength'].default_value = float(E('KEMIT', '0.4'))   # hebt dunkle Stellen an
 lp_ = pm.node_tree.nodes.new('ShaderNodeLightPath'); am_ = pm.node_tree.nodes.new('ShaderNodeMath'); am_.operation = 'MULTIPLY_ADD'
 lw_ = pm.node_tree.nodes.new('ShaderNodeLayerWeight'); lw_.inputs['Blend'].default_value = 0.5
