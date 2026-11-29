@@ -1,4 +1,4 @@
-# Leotio Studios Flow-Hybrid v0.5 · 29.11.2026: v0.5: Look mehlig/pigmentig (STUFE=A|B|C oder Einzelwerte): feinere/mehr Koerner, matt, Helligkeits-/Saettigungsstreuung, duenne Stellen pastellig, Belag koernig-fleckig (DGR); v0.4: v0.4: Blau setzt sich wie Gelb (liegende Koerner blenden nach der Landung aus statt spaet am Schluss, Belag-Rampe eigens fuer Blau, eigenes Ausblenden), Rillen des L bleiben frei (Maske fuer Koerner, auch absinkende); v0.3: v0.3: Kegel statt Schlauch (Oeffnungswinkel je Korn), Dichte nimmt nach aussen ab, Kern als dichte weiche Wolke, Streuung des Anfangsimpulses, Ausblenden frueher; v0.2: v0.2: Seitenkomponente/Verwirbelung der Strahlen, Gas 256, Streupunkte nach Gasdichte ausblenden, frische Koerner kleiner/weicher, Schatten blendet je Schlag ein; Rauch traegt Koerner: Mantaflow-Gas (UNI-Cache, Geschwindigkeitsfeld) je Schlag, Koerner (zwei Korngroessen, weiche Kugeln) werden in numpy durch das Feld advektiert; Aufraeumen (aufraeumen.py). Vorgaenger: flow_epic.py v0.12 (feste Bahnen), flow_test.py v0.6 (Rauch). Aufruf: blender -b --python flow_hybrid.py -- AUSGABEORDNER
+# Leotio Studios Flow-Hybrid v0.6 · 29.11.2026: v0.6: Belag aus liegenden Koernern (bleiben im Quadrat stehen), Belagkarte nur als schwacher Untergrund (DEPK), Staubschleier aus sehr feinen hellen Koernern (DUST), Rillenmaske nur fuer liegende Koerner (Luftphase deckt ruhig), WINDOW=1 Fenster-Render; v0.5: v0.5: Look mehlig/pigmentig (STUFE=A|B|C oder Einzelwerte): feinere/mehr Koerner, matt, Helligkeits-/Saettigungsstreuung, duenne Stellen pastellig, Belag koernig-fleckig (DGR); v0.4: v0.4: Blau setzt sich wie Gelb (liegende Koerner blenden nach der Landung aus statt spaet am Schluss, Belag-Rampe eigens fuer Blau, eigenes Ausblenden), Rillen des L bleiben frei (Maske fuer Koerner, auch absinkende); v0.3: v0.3: Kegel statt Schlauch (Oeffnungswinkel je Korn), Dichte nimmt nach aussen ab, Kern als dichte weiche Wolke, Streuung des Anfangsimpulses, Ausblenden frueher; v0.2: v0.2: Seitenkomponente/Verwirbelung der Strahlen, Gas 256, Streupunkte nach Gasdichte ausblenden, frische Koerner kleiner/weicher, Schatten blendet je Schlag ein; Rauch traegt Koerner: Mantaflow-Gas (UNI-Cache, Geschwindigkeitsfeld) je Schlag, Koerner (zwei Korngroessen, weiche Kugeln) werden in numpy durch das Feld advektiert; Aufraeumen (aufraeumen.py). Vorgaenger: flow_epic.py v0.12 (feste Bahnen), flow_test.py v0.6 (Rauch). Aufruf: blender -b --python flow_hybrid.py -- AUSGABEORDNER
 # Aufruf: blender -b --python flow_epic.py -- AUSGABEORDNER
 # Umgebung: TF=100 Bilder  RES=256 DW=2.4 DH=0.9  FA=4 (Einschlagbild Schlag 1)  GAP=26 (Abstand Schlag 2 in Bildern, Takt 1,08 s)  HDFRAME=40 (ein HD-Standbild)  FRAMES=Liste  SIM=<simT_a8e>
 import bpy, math, os, sys, time, json, random
@@ -76,10 +76,11 @@ if SIM:
     pn.links.new(gn_.outputs['Result'], mx.inputs['B']); pn.links.new(mx.outputs['Result'], pb.inputs['Base Color'])
 SIMCAP = 186   # Sim-Bild, ab dem Schlag 3 (Rot) liegt
 def simk(f): return min(2 * (f + OFF), SIMCAP)
+DEPK = float(E('DEPK', '1.0'))
 def set_deposit(f):
     if imgD is None: return
-    x = (f - FA - float(E('DDELAY', '8'))) / float(E('DRAMP', '40')); dram.outputs[0].default_value = max(0.0, min(1.0, x)) ** 1.5
-    x2 = (f - (FA + GAP) - float(E('DDELAY2', '4'))) / float(E('DRAMP2', '28')); dram2.outputs[0].default_value = max(0.0, min(1.0, x2)) ** 1.5
+    x = (f - FA - float(E('DDELAY', '8'))) / float(E('DRAMP', '40')); dram.outputs[0].default_value = DEPK * max(0.0, min(1.0, x)) ** 1.5
+    x2 = (f - (FA + GAP) - float(E('DDELAY2', '4'))) / float(E('DRAMP2', '28')); dram2.outputs[0].default_value = DEPK * max(0.0, min(1.0, x2)) ** 1.5
     pth = os.path.join(SIM, 'dep_%04d.png' % simk(f))
     if os.path.exists(pth):
         if imgD.image: bpy.data.images.remove(imgD.image)
@@ -195,24 +196,25 @@ class Hit:
         isL = rng.random(N) < float(E('FL', '0.8')); pL = pw[:NLp] / pw[:NLp].sum(); pS = pw[NLp:] / pw[NLp:].sum()
         pid = np.where(isL, rng.choice(NLp, N, p=pL), NLp + rng.choice(NSp, N, p=pS)); wid = rng.uniform(float(E('WMIN', '0.35')), float(E('WMAXF', '2.2')), len(th))
         fib = rng.normal(0, np.radians(float(E('FIBS', '5'))), (len(th), 6)); fidx = rng.integers(0, 6, N)
-        self.coarse = rng.random(N) < CF
+        self.coarse = rng.random(N) < CF; self.dust = (rng.random(N) < float(E('DUST', '0.0'))) & ~self.coarse   # Staubschleier: sehr feine, helle, gasgetragene Koerner
         ang = th[pid] + fib[pid, fidx] * wid[pid] + rng.normal(0, np.radians(float(E('JIT', '0.6'))), N) * wid[pid] * np.where(self.coarse, float(E('CJ', '0.3')), float(E('FJ', '1.6')))
         ang = ang + rng.normal(0, np.radians(float(E('ASCAT', '3'))), N)   # Anfangsimpuls nicht rein radial
         core = rng.random(N) < float(E('CORE', '0.2')); self.core = core; ang = np.where(core, rng.uniform(0, 2 * np.pi, N), ang)
         self.cone = (rng.normal(0, float(E('CONE', '0.08')), N) * wid[pid]).astype(np.float32)   # Oeffnungswinkel je Korn: Kegel statt Schlauch
-        sp = U0 * (R[pid] / 2.4) * (0.15 + 0.85 * rng.random(N) ** 0.7) * rng.lognormal(0, float(E('SSCAT', '0.2')), N); sp = np.where(core, 0.3 * U0 * rng.random(N), sp)
+        sp = U0 * (R[pid] / 2.4) * (0.15 + 0.85 * rng.random(N) ** 0.7) * rng.lognormal(0, float(E('SSCAT', '0.2')), N); sp = np.where(core, 0.3 * U0 * rng.random(N), sp); sp = np.where(self.dust, sp * float(E('DSP', '0.7')), sp)
         r0 = np.sqrt(rng.random(N)) * 0.10
         self.pos = np.stack([px + np.cos(ang) * r0, py + np.sin(ang) * r0, 0.10 + 0.10 * rng.random(N)], 1).astype(np.float32)
         self.vel = np.stack([np.cos(ang) * sp, np.sin(ang) * sp, -0.08 * sp * rng.random(N)], 1).astype(np.float32)
         self.tau = np.where(self.coarse, TAUC, TAUF).astype(np.float32) * (0.7 + 0.6 * rng.random(N)).astype(np.float32); self.vs = np.where(self.coarse, VSC, VSF).astype(np.float32)
-        self.tau = np.where(core, float(E('TAUK', '0.6')), self.tau).astype(np.float32); self.vs = np.where(core, float(E('VSK', '0.08')), self.vs).astype(np.float32)   # Kern: dichte, traege, langsam sinkende Wolke
+        self.tau = np.where(core, float(E('TAUK', '0.6')), self.tau).astype(np.float32); self.vs = np.where(core, float(E('VSK', '0.08')), self.vs).astype(np.float32)
+        self.tau = np.where(self.dust, float(E('TAUD', '0.2')), self.tau).astype(np.float32); self.vs = np.where(self.dust, float(E('VSD', '0.03')), self.vs).astype(np.float32)   # Kern: dichte, traege, langsam sinkende Wolke
         self.dl = (rng.uniform(0, 2.0, N) / 24.0).astype(np.float32); self.land = np.full(N, -1.0, np.float32); self.last = h['f'] - 1
         col = np.array(h['col'], np.float32); pa = float(E('PASTELP', '0.30' if hi == 0 else '0.40'))
         w = (rng.random(N) ** 1.5 * pa).astype(np.float32); br = (1.0 + float(E('BRV', '0.1')) * (rng.random(N) * 2 - 1)).astype(np.float32); sat = (1.0 + float(E('SATV', '0.0')) * (rng.random(N) * 2 - 1)).astype(np.float32)
-        rgb = (col[None, :] * br[:, None]); gy = rgb.mean(axis=1, keepdims=True); rgb = gy + (rgb - gy) * sat[:, None]; rgb = rgb * (1 - w[:, None]) + 0.9 * w[:, None]; rgb = np.where(self.coarse[:, None], rgb * float(E('CDK', '0.85')), rgb)
-        al = np.where(self.coarse, float(E('CAL', '3.0')), float(E('FAL', '1.0'))).astype(np.float32)
+        rgb = (col[None, :] * br[:, None]); gy = rgb.mean(axis=1, keepdims=True); rgb = gy + (rgb - gy) * sat[:, None]; rgb = rgb * (1 - w[:, None]) + 0.9 * w[:, None]; rgb = np.where(self.coarse[:, None], rgb * float(E('CDK', '0.85')), rgb); rgb = np.where(self.dust[:, None], rgb * (1 - float(E('DPALE', '0.5'))) + 0.95 * float(E('DPALE', '0.5')), rgb)
+        al = np.where(self.coarse, float(E('CAL', '3.0')), float(E('FAL', '1.0'))).astype(np.float32); al = np.where(self.dust, al * float(E('DAL', '0.6')), al).astype(np.float32)
         self.col = np.concatenate([np.clip(rgb, 0, 1), al[:, None]], 1).astype(np.float32)
-        self.rad0 = (float(E('RP', '0.0017')) * h['sz'] * (0.7 + 0.6 * rng.random(N)) * np.where(self.coarse, float(E('CRM', '2.4')), float(E('FRM', '1.0'))) * np.where(core, float(E('COREM', '1.3')), 1.0)).astype(np.float32)
+        self.rad0 = (float(E('RP', '0.0017')) * h['sz'] * (0.7 + 0.6 * rng.random(N)) * np.where(self.coarse, float(E('CRM', '2.4')), float(E('FRM', '1.0'))) * np.where(core, float(E('COREM', '1.3')), 1.0) * np.where(self.dust, float(E('DRM', '0.45')), 1.0)).astype(np.float32)
         self.k = len(self.V)
     def step(self, f):
         self.last = f; hf = self.h['f']; t = (f - hf) / 24.0
@@ -232,13 +234,21 @@ class Hit:
     def out(self, f):
         hf = self.h['f']; t = (f - hf) / 24.0
         if t < 0: return None
-        x, y = self.pos[:, 0], self.pos[:, 1]; outside = (np.abs(x) > 1.0) | (np.abs(y) > 1.0)
+        rv0 = self.pos[:, :2] - np.array(self.h['p'], np.float32); rr0 = np.linalg.norm(rv0, axis=1) + 1e-4
+        if E('CONEFIX', '1') == '1':   # v0.6: Kegelversatz VOR allen Masken anwenden (Rillen-, Quadrat-, Dichtemaske sehen die gezeichnete Position; vorher entstanden dadurch linsenfoermige Rillenloecher)
+            x = self.pos[:, 0] + (-rv0[:, 1] / rr0) * self.cone * rr0; y = self.pos[:, 1] + (rv0[:, 0] / rr0) * self.cone * rr0
+        else: x, y = self.pos[:, 0], self.pos[:, 1]
+        outside = (np.abs(x) > 1.0) | (np.abs(y) > 1.0)
         t1_, t2_ = (float(E('TB1', '1.8')), float(E('TB2', '2.5'))) if self.hi == 1 else (T1, T2)   # Blau: eigenes Ausblenden, damit alles vor dem Filmende liegt
-        fadeT = np.clip((t2_ - t) / (t2_ - t1_), 0, 1); fadeL = np.where((self.land >= 0) & outside, np.clip(1 - (t - self.land) / 0.5, 0, 1), 1.0)
-        if self.hi == 1: fadeL = fadeL * np.where(self.land >= 0, np.clip(1 - (t - self.land - float(E('LF0', '0.45'))) / float(E('LF1', '1.0')), 0, 1), 1.0)   # liegende Koerner blenden nach der Landung aus (Belag uebernimmt)
-        u_ = (x + 1.0) / 0.01; v_ = (1.0 - y) / 0.01; WG = 7.881; mg = float(E('GMARG', '1.0'))   # Rillen des L (Logo-Einheiten, 1 = 1 cm): Ring, senkrechter und waagerechter Spalt
+        fadeT = np.clip((t2_ - t) / (t2_ - t1_), 0, 1); fadeT = np.where((self.land >= 0) & ~outside & (E('KEEPLAND', '1') == '1'), 1.0, fadeT);   # liegende Koerner im Quadrat bleiben als Belag stehen
+        fadeL = np.where((self.land >= 0) & outside, np.clip(1 - (t - self.land) / 0.5, 0, 1), 1.0)
+        if self.hi == 1 and E('LFIN', '0') == '1': fadeL = fadeL * np.where(self.land >= 0, np.clip(1 - (t - self.land - float(E('LF0', '0.45'))) / float(E('LF1', '1.0')), 0, 1), 1.0)   # liegende Koerner blenden nach der Landung aus (Belag uebernimmt)
+        u_ = (x + 1.0) / 0.01; v_ = (1.0 - y) / 0.01; WG = 7.881; mg = float(E('GMARG', '1.2'))   # Rillen des L (Logo-Einheiten, 1 = 1 cm): Ring, senkrechter und waagerechter Spalt
         groove = (((u_ > -5) & (u_ < WG + mg) | (u_ > 200 - WG - mg) & (u_ < 205)) & (v_ > -5) & (v_ < 205)) | (((v_ > -5) & (v_ < WG + mg) | (v_ > 200 - WG - mg) & (v_ < 205)) & (u_ > -5) & (u_ < 205)) | ((u_ > 54.638 - mg) & (u_ < 62.519 + mg) & (v_ > 0) & (v_ < 145.362 + mg)) | ((v_ > 137.481 - mg) & (v_ < 145.362 + mg) & (u_ > 54.638 - mg) & (u_ < 205))
-        low = self.pos[:, 2] < float(E('GZ', '0.05')); fadeL = fadeL * np.where(groove & low, 0.0, 1.0)   # keine Koerner auf den Rillen (landend oder knapp darueber)
+        GRV = E('GRV', 'time')
+        if GRV == 'old': fadeL = fadeL * np.where(groove & (self.pos[:, 2] < float(E('GZ', '0.05'))), 0.0, 1.0)      # v0.5: Koerner knapp ueber dem Papier auf den Rillen weg (gab linsenfoermige Loecher)
+        elif GRV == 'landed': fadeL = fadeL * np.where(groove & (self.land >= 0), 0.0, 1.0)
+        else: fadeL = fadeL * np.where(groove, 1.0 - np.clip((t - float(E('GT0', '0.45'))) / float(E('GT1', '0.5')), 0, 1), 1.0)   # v0.6: Rillen werden je Schlag gleichmaessig ueber die ganze Laenge frei (Zeit statt Hoehe), Luftphase deckt ruhig
         on = ((t - self.dl) > 0)
         rad = self.rad0 * fadeT * fadeL * on * np.clip(np.linalg.norm(self.pos[:, :2] - np.array(self.h['p'], np.float32), axis=1) / float(E('CFADE', '0.02')), 0, 1) if float(E('CFADE', '0.02')) > 0 else self.rad0 * fadeT * fadeL * on
         rad = rad * (0.45 + 0.55 * np.clip(t / FRESH, 0, 1))                                       # frische Koerner kleiner
@@ -250,7 +260,8 @@ class Hit:
         spd = np.linalg.norm(self.vel[:, :2], axis=1); ln = np.clip(spd * SHUT / 24.0, 2.0 * self.rad0, WMAX * 2.0 * self.rad0); ang = np.arctan2(self.vel[:, 1], self.vel[:, 0])
         k = rad > 1e-5
         rv = self.pos[:, :2] - np.array(self.h['p'], np.float32); rr = np.linalg.norm(rv, axis=1) + 1e-4; P = self.pos.copy()
-        P[:, 0] += (-rv[:, 1] / rr) * self.cone * rr; P[:, 1] += (rv[:, 0] / rr) * self.cone * rr   # Kegel: seitlicher Versatz waechst mit dem Abstand
+        P[:, 0] = x; P[:, 1] = y   # Kegel: seitlicher Versatz waechst mit dem Abstand (bereits oben angewendet; ohne CONEFIX wirkt er wie in v0.5 erst hier)
+        if E('CONEFIX', '1') != '1': P[:, 0] = self.pos[:, 0] + (-rv[:, 1] / rr) * self.cone * rr; P[:, 1] = self.pos[:, 1] + (rv[:, 0] / rr) * self.cone * rr
         rad = rad * (1 - float(E('RFALL', '0.35')) * np.clip(rr / float(E('RMAXF', '3.0')), 0, 1) * (~self.core)); k = rad > 1e-5   # Dichte/Deckkraft nimmt nach aussen ab
         P[:, 0] -= 0.5 * ln * np.cos(ang); P[:, 1] -= 0.5 * ln * np.sin(ang)
         C = self.col[k].copy(); C[:, 3] *= np.clip(t / 0.12, 0, 1) ** 1.0   # Deckkraft weich einblenden
