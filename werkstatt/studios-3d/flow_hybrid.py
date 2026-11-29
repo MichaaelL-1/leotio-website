@@ -97,9 +97,9 @@ if float(E('KD', '0')) > 0:
 import gzip, struct
 NP = int(E('NP', '800000')); SHUT = float(E('SHUT', '0.45')); T1, T2 = float(E('T1', '2.3')), float(E('T2', '3.1'))
 HUSE = [int(v) for v in E('HITS', '0,1').split(',') if v.strip()]                 # 0 = Schlag 1 (Gelb), 1 = Schlag 2 (Blau)
-DW = float(E('DW', '5.0')); DH = float(E('DH', '0.55')); RES = int(E('RES', '128')); FRS = int(E('FRS', '40')); SPF = float(E('SPF', '0.5'))   # Domain 5 m um den Schlagpunkt; Sim-Bild je Filmbild
-VK = float(E('VK', '2.87')); U0 = float(E('U0', '4.0')); TAUF, TAUC = float(E('TAUF', '0.45')), float(E('TAUC', '0.9')); VSF, VSC = float(E('VSF', '0.2')), float(E('VSC', '0.5'))
-NSUB = int(E('NSUB', '2')); CF = float(E('CF', '0.06')); WMAX = float(E('WMAX', '3'))
+DW = float(E('DW', '5.0')); DH = float(E('DH', '0.8')); RES = int(E('RES', '192')); FRS = int(E('FRS', '50')); SPF = float(E('SPF', '0.35'))   # Domain 5 m um den Schlagpunkt; Sim-Bild je Filmbild
+VK = float(E('VK', '2.87')); U0 = float(E('U0', '5.0')); TAUF, TAUC = float(E('TAUF', '0.6')), float(E('TAUC', '1.2')); VSF, VSC = float(E('VSF', '0.08')), float(E('VSC', '0.15'))
+NSUB = int(E('NSUB', '2')); DIFF = float(E('DIFF', '0.02')); CF = float(E('CF', '0.06')); WMAX = float(E('WMAX', '3'))
 def lin(a): return a
 def rd_vel(path):
     raw = gzip.open(path, 'rb').read(); dx, dy, dz = struct.unpack('<3i', raw[4:16]); n = dx * dy * dz * 3
@@ -110,8 +110,8 @@ def sim_hit(hi, h, thj, vj):
     px, py = h['p']; rng = random.Random(7 + hi)
     bpy.ops.mesh.primitive_cube_add(size=1, location=(px, py, DH / 2)); dom = bpy.context.active_object; dom.name = 'Domain%d' % hi; dom.scale = (DW, DW, DH)
     md = dom.modifiers.new('fluid', 'FLUID'); md.fluid_type = 'DOMAIN'; ds = md.domain_settings
-    ds.domain_type = 'GAS'; ds.resolution_max = RES; ds.use_noise = False; ds.vorticity = float(E('VORT', '0.25')); ds.alpha = float(E('SINK', '2.5')); ds.beta = 0.0
-    ds.time_scale = float(E('TS', '1.8')); ds.use_collision_border_bottom = True
+    ds.domain_type = 'GAS'; ds.resolution_max = RES; ds.use_noise = False; ds.vorticity = float(E('VORT', '0.6')); ds.alpha = float(E('SINK', '2.5')); ds.beta = 0.0
+    ds.time_scale = float(E('TS', '1.0')); ds.use_collision_border_bottom = True
     for s_ in ('top', 'front', 'back', 'left', 'right'):
         try: setattr(ds, 'use_collision_border_' + s_, False)
         except Exception: pass
@@ -125,6 +125,10 @@ def sim_hit(hi, h, thj, vj):
         fs.use_inflow = True; fs.keyframe_insert('use_inflow', frame=1); fs.use_inflow = False; fs.keyframe_insert('use_inflow', frame=1 + frames)
         o.hide_render = True; objs.append(o)
     VEL = float(E('VEL', '16')); BJ = int(E('BURSTJ', '3')); JZ = float(E('JZ', '-0.25')); JD = float(E('JETDENS', '1.0')); SZM = float(E('SZM', '1.0'))
+    # Ausgleich: Gesamtimpuls der Strahlen auf null, damit die Wolke nicht als Ganzes abdriftet (Gegenstrahlen faecherfoermig um die Gegenrichtung)
+    if E('BAL', '1') == '1':
+        nx, ny = float(np.sum(vj * np.cos(thj))), float(np.sum(vj * np.sin(thj))); nn = math.hypot(nx, ny); a0 = math.atan2(-ny, -nx); ks = [-2, -1, 0, 1, 2]; wk_ = [math.cos(k * math.radians(30)) for k in ks]; den = sum(w * math.cos(k * math.radians(30)) for k, w in zip(ks, wk_))
+        thj = list(thj) + [a0 + math.radians(30) * k for k in ks]; vj = list(vj) + [nn * w / den for w in wk_]
     for i, (th, vv) in enumerate(zip(thj, vj)):
         quelle('Strahl%d' % i, 0.07 * SZM, (px + math.cos(th) * 0.05, py + math.sin(th) * 0.05, 0.12), (math.cos(th) * vv * VEL, math.sin(th) * vv * VEL, JZ * vv * VEL), 0.0, JD, BJ)
     quelle('Kern', 0.14, (px, py, 0.14), (0, 0, -VEL * 0.15), VEL * 0.22, float(E('COREDENS', '2.0')), int(E('BURSTC', '9')))
@@ -188,7 +192,9 @@ class Hit:
             if wk > 1e-3 and k1 != k0: vg = vg * (1 - wk) + sample(self.V[k1 - 1], self.pos, self.org, self.cell) * wk
             vg = vg * self.vscale; vg[:, 2] -= self.vs
             act = (t - self.dl + sub * dts) > 0; rel = ((1 - np.exp(-dts / self.tau)) * act).astype(np.float32)
-            self.vel += (vg - self.vel) * rel[:, None]; self.pos += self.vel * (dts * act)[:, None]
+            self.vel += (vg - self.vel) * rel[:, None]
+            if DIFF > 0: self.vel += (self.rng.standard_normal(self.vel.shape, dtype=np.float32) * (DIFF * (np.linalg.norm(self.vel, axis=1) + 0.05) * act)[:, None])   # Turbulenz-Kick: franst die Straenge aus
+            self.pos += self.vel * (dts * act)[:, None]
             z = self.pos[:, 2]; hit = (z <= 0.004) & (self.land < 0); self.land[hit] = t
             low = z <= 0.004; self.pos[low, 2] = 0.004; self.vel[low] = 0; np.minimum(self.pos[:, 2], DH, out=self.pos[:, 2])
     def out(self, f):
