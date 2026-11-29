@@ -1,4 +1,4 @@
-# Leotio Studios Flow-Hybrid v0.3 · 29.11.2026: v0.3: Kegel statt Schlauch (Oeffnungswinkel je Korn), Dichte nimmt nach aussen ab, Kern als dichte weiche Wolke, Streuung des Anfangsimpulses, Ausblenden frueher; v0.2: v0.2: Seitenkomponente/Verwirbelung der Strahlen, Gas 256, Streupunkte nach Gasdichte ausblenden, frische Koerner kleiner/weicher, Schatten blendet je Schlag ein; Rauch traegt Koerner: Mantaflow-Gas (UNI-Cache, Geschwindigkeitsfeld) je Schlag, Koerner (zwei Korngroessen, weiche Kugeln) werden in numpy durch das Feld advektiert; Aufraeumen (aufraeumen.py). Vorgaenger: flow_epic.py v0.12 (feste Bahnen), flow_test.py v0.6 (Rauch). Aufruf: blender -b --python flow_hybrid.py -- AUSGABEORDNER
+# Leotio Studios Flow-Hybrid v0.4 · 29.11.2026: v0.4: Blau setzt sich wie Gelb (liegende Koerner blenden nach der Landung aus statt spaet am Schluss, Belag-Rampe eigens fuer Blau, eigenes Ausblenden), Rillen des L bleiben frei (Maske fuer Koerner, auch absinkende); v0.3: v0.3: Kegel statt Schlauch (Oeffnungswinkel je Korn), Dichte nimmt nach aussen ab, Kern als dichte weiche Wolke, Streuung des Anfangsimpulses, Ausblenden frueher; v0.2: v0.2: Seitenkomponente/Verwirbelung der Strahlen, Gas 256, Streupunkte nach Gasdichte ausblenden, frische Koerner kleiner/weicher, Schatten blendet je Schlag ein; Rauch traegt Koerner: Mantaflow-Gas (UNI-Cache, Geschwindigkeitsfeld) je Schlag, Koerner (zwei Korngroessen, weiche Kugeln) werden in numpy durch das Feld advektiert; Aufraeumen (aufraeumen.py). Vorgaenger: flow_epic.py v0.12 (feste Bahnen), flow_test.py v0.6 (Rauch). Aufruf: blender -b --python flow_hybrid.py -- AUSGABEORDNER
 # Aufruf: blender -b --python flow_epic.py -- AUSGABEORDNER
 # Umgebung: TF=100 Bilder  RES=256 DW=2.4 DH=0.9  FA=4 (Einschlagbild Schlag 1)  GAP=26 (Abstand Schlag 2 in Bildern, Takt 1,08 s)  HDFRAME=40 (ein HD-Standbild)  FRAMES=Liste  SIM=<simT_a8e>
 import bpy, math, os, sys, time, json, random
@@ -47,13 +47,19 @@ if SIM:
     gn_.inputs['B'].default_value = (1.2, 1.2, 1.2, 1); pn.links.new(imgD.outputs['Color'], gn_.inputs['A'])
     mx = pn.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs['A'].default_value = (0.90, 0.905, 0.905, 1)
     dram = pn.nodes.new('ShaderNodeValue'); dram.outputs[0].default_value = 0.0
-    dam = pn.nodes.new('ShaderNodeMath'); dam.operation = 'MULTIPLY'; pn.links.new(imgD.outputs['Alpha'], dam.inputs[0]); pn.links.new(dram.outputs[0], dam.inputs[1])
+    dam = pn.nodes.new('ShaderNodeMath'); dam.operation = 'MULTIPLY'; pn.links.new(imgD.outputs['Alpha'], dam.inputs[0])
+    dram2 = pn.nodes.new('ShaderNodeValue'); dram2.outputs[0].default_value = 0.0   # eigene Rampe fuer den blauen Belag (Schlag 2)
+    sepc = pn.nodes.new('ShaderNodeSeparateColor'); pn.links.new(imgD.outputs['Color'], sepc.inputs[0])
+    bsub = pn.nodes.new('ShaderNodeMath'); bsub.operation = 'SUBTRACT'; pn.links.new(sepc.outputs['Blue'], bsub.inputs[0]); pn.links.new(sepc.outputs['Red'], bsub.inputs[1])
+    bk_ = pn.nodes.new('ShaderNodeMath'); bk_.operation = 'MULTIPLY'; bk_.use_clamp = True; bk_.inputs[1].default_value = 4.0; pn.links.new(bsub.outputs[0], bk_.inputs[0])
+    rmix = pn.nodes.new('ShaderNodeMix'); rmix.data_type = 'FLOAT'; pn.links.new(bk_.outputs[0], rmix.inputs['Factor']); pn.links.new(dram.outputs[0], rmix.inputs['A']); pn.links.new(dram2.outputs[0], rmix.inputs['B']); pn.links.new(rmix.outputs['Result'], dam.inputs[1])
     pn.links.new(dam.outputs[0], mx.inputs['Factor']); pn.links.new(gn_.outputs['Result'], mx.inputs['B']); pn.links.new(mx.outputs['Result'], pb.inputs['Base Color'])
 SIMCAP = 186   # Sim-Bild, ab dem Schlag 3 (Rot) liegt
 def simk(f): return min(2 * (f + OFF), SIMCAP)
 def set_deposit(f):
     if imgD is None: return
     x = (f - FA - float(E('DDELAY', '8'))) / float(E('DRAMP', '40')); dram.outputs[0].default_value = max(0.0, min(1.0, x)) ** 1.5
+    x2 = (f - (FA + GAP) - float(E('DDELAY2', '4'))) / float(E('DRAMP2', '28')); dram2.outputs[0].default_value = max(0.0, min(1.0, x2)) ** 1.5
     pth = os.path.join(SIM, 'dep_%04d.png' % simk(f))
     if os.path.exists(pth):
         if imgD.image: bpy.data.images.remove(imgD.image)
@@ -207,7 +213,12 @@ class Hit:
         hf = self.h['f']; t = (f - hf) / 24.0
         if t < 0: return None
         x, y = self.pos[:, 0], self.pos[:, 1]; outside = (np.abs(x) > 1.0) | (np.abs(y) > 1.0)
-        fadeT = np.clip((T2 - t) / (T2 - T1), 0, 1); fadeL = np.where((self.land >= 0) & outside, np.clip(1 - (t - self.land) / 0.5, 0, 1), 1.0)
+        t1_, t2_ = (float(E('TB1', '1.8')), float(E('TB2', '2.5'))) if self.hi == 1 else (T1, T2)   # Blau: eigenes Ausblenden, damit alles vor dem Filmende liegt
+        fadeT = np.clip((t2_ - t) / (t2_ - t1_), 0, 1); fadeL = np.where((self.land >= 0) & outside, np.clip(1 - (t - self.land) / 0.5, 0, 1), 1.0)
+        if self.hi == 1: fadeL = fadeL * np.where(self.land >= 0, np.clip(1 - (t - self.land - float(E('LF0', '0.45'))) / float(E('LF1', '1.0')), 0, 1), 1.0)   # liegende Koerner blenden nach der Landung aus (Belag uebernimmt)
+        u_ = (x + 1.0) / 0.01; v_ = (1.0 - y) / 0.01; WG = 7.881; mg = float(E('GMARG', '1.0'))   # Rillen des L (Logo-Einheiten, 1 = 1 cm): Ring, senkrechter und waagerechter Spalt
+        groove = (((u_ > -5) & (u_ < WG + mg) | (u_ > 200 - WG - mg) & (u_ < 205)) & (v_ > -5) & (v_ < 205)) | (((v_ > -5) & (v_ < WG + mg) | (v_ > 200 - WG - mg) & (v_ < 205)) & (u_ > -5) & (u_ < 205)) | ((u_ > 54.638 - mg) & (u_ < 62.519 + mg) & (v_ > 0) & (v_ < 145.362 + mg)) | ((v_ > 137.481 - mg) & (v_ < 145.362 + mg) & (u_ > 54.638 - mg) & (u_ < 205))
+        low = self.pos[:, 2] < float(E('GZ', '0.05')); fadeL = fadeL * np.where(groove & low, 0.0, 1.0)   # keine Koerner auf den Rillen (landend oder knapp darueber)
         on = ((t - self.dl) > 0)
         rad = self.rad0 * fadeT * fadeL * on * np.clip(np.linalg.norm(self.pos[:, :2] - np.array(self.h['p'], np.float32), axis=1) / float(E('CFADE', '0.02')), 0, 1) if float(E('CFADE', '0.02')) > 0 else self.rad0 * fadeT * fadeL * on
         rad = rad * (0.45 + 0.55 * np.clip(t / FRESH, 0, 1))                                       # frische Koerner kleiner
