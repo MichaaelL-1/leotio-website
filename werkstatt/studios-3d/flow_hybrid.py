@@ -1,4 +1,4 @@
-# Leotio Studios Flow-Hybrid v0.2 · 29.11.2026: v0.2: Seitenkomponente/Verwirbelung der Strahlen, Gas 256, Streupunkte nach Gasdichte ausblenden, frische Koerner kleiner/weicher, Schatten blendet je Schlag ein; Rauch traegt Koerner: Mantaflow-Gas (UNI-Cache, Geschwindigkeitsfeld) je Schlag, Koerner (zwei Korngroessen, weiche Kugeln) werden in numpy durch das Feld advektiert; Aufraeumen (aufraeumen.py). Vorgaenger: flow_epic.py v0.12 (feste Bahnen), flow_test.py v0.6 (Rauch). Aufruf: blender -b --python flow_hybrid.py -- AUSGABEORDNER
+# Leotio Studios Flow-Hybrid v0.3 · 29.11.2026: v0.3: Kegel statt Schlauch (Oeffnungswinkel je Korn), Dichte nimmt nach aussen ab, Kern als dichte weiche Wolke, Streuung des Anfangsimpulses, Ausblenden frueher; v0.2: v0.2: Seitenkomponente/Verwirbelung der Strahlen, Gas 256, Streupunkte nach Gasdichte ausblenden, frische Koerner kleiner/weicher, Schatten blendet je Schlag ein; Rauch traegt Koerner: Mantaflow-Gas (UNI-Cache, Geschwindigkeitsfeld) je Schlag, Koerner (zwei Korngroessen, weiche Kugeln) werden in numpy durch das Feld advektiert; Aufraeumen (aufraeumen.py). Vorgaenger: flow_epic.py v0.12 (feste Bahnen), flow_test.py v0.6 (Rauch). Aufruf: blender -b --python flow_hybrid.py -- AUSGABEORDNER
 # Aufruf: blender -b --python flow_epic.py -- AUSGABEORDNER
 # Umgebung: TF=100 Bilder  RES=256 DW=2.4 DH=0.9  FA=4 (Einschlagbild Schlag 1)  GAP=26 (Abstand Schlag 2 in Bildern, Takt 1,08 s)  HDFRAME=40 (ein HD-Standbild)  FRAMES=Liste  SIM=<simT_a8e>
 import bpy, math, os, sys, time, json, random
@@ -95,11 +95,11 @@ if float(E('KD', '0')) > 0:
 
 # --- Hybrid: Mantaflow-Gas je Schlag liefert das Geschwindigkeitsfeld (UNI-Cache, vel_NNNN.uni), die Koerner werden in numpy hindurch advektiert
 import gzip, struct
-NP = int(E('NP', '800000')); SHUT = float(E('SHUT', '0.45')); T1, T2 = float(E('T1', '2.3')), float(E('T2', '3.1'))
+NP = int(E('NP', '1000000')); SHUT = float(E('SHUT', '0.35')); T1, T2 = float(E('T1', '2.3')), float(E('T2', '3.1'))
 HUSE = [int(v) for v in E('HITS', '0,1').split(',') if v.strip()]                 # 0 = Schlag 1 (Gelb), 1 = Schlag 2 (Blau)
-DW = float(E('DW', '5.0')); DH = float(E('DH', '0.8')); RES = int(E('RES', '192')); FRS = int(E('FRS', '50')); SPF = float(E('SPF', '0.35'))   # Domain 5 m um den Schlagpunkt; Sim-Bild je Filmbild
-VK = float(E('VK', '2.87')); U0 = float(E('U0', '5.0')); TAUF, TAUC = float(E('TAUF', '0.6')), float(E('TAUC', '1.2')); VSF, VSC = float(E('VSF', '0.08')), float(E('VSC', '0.15'))
-NSUB = int(E('NSUB', '2')); SIDE = float(E('SIDE', '0.35')); DLO, DHI = float(E('DLO', '0.004')), float(E('DHI', '0.03')); FRESH = float(E('FRESH', '0.4')); DIFF = float(E('DIFF', '0.02')); CF = float(E('CF', '0.06')); WMAX = float(E('WMAX', '3'))
+DW = float(E('DW', '5.0')); DH = float(E('DH', '0.8')); RES = int(E('RES', '256')); FRS = int(E('FRS', '50')); SPF = float(E('SPF', '0.35'))   # Domain 5 m um den Schlagpunkt; Sim-Bild je Filmbild
+VK = float(E('VK', '2.87')); U0 = float(E('U0', '5.5')); TAUF, TAUC = float(E('TAUF', '0.6')), float(E('TAUC', '1.2')); VSF, VSC = float(E('VSF', '0.08')), float(E('VSC', '0.15'))
+NSUB = int(E('NSUB', '2')); FST = float(E('FST', '0.25')); SIDE = float(E('SIDE', '0.35')); DLO, DHI = float(E('DLO', '0.004')), float(E('DHI', '0.03')); FRESH = float(E('FRESH', '0.4')); DIFF = float(E('DIFF', '0.03')); CF = float(E('CF', '0.06')); WMAX = float(E('WMAX', '2'))
 def lin(a): return a
 def rd_dens(path):
     raw = gzip.open(path, 'rb').read(); dx, dy, dz = struct.unpack('<3i', raw[4:16]); n = dx * dy * dz
@@ -113,7 +113,7 @@ def sim_hit(hi, h, thj, vj):
     px, py = h['p']; rng = random.Random(7 + hi)
     bpy.ops.mesh.primitive_cube_add(size=1, location=(px, py, DH / 2)); dom = bpy.context.active_object; dom.name = 'Domain%d' % hi; dom.scale = (DW, DW, DH)
     md = dom.modifiers.new('fluid', 'FLUID'); md.fluid_type = 'DOMAIN'; ds = md.domain_settings
-    ds.domain_type = 'GAS'; ds.resolution_max = RES; ds.use_noise = False; ds.vorticity = float(E('VORT', '0.6')); ds.alpha = float(E('SINK', '2.5')); ds.beta = 0.0
+    ds.domain_type = 'GAS'; ds.resolution_max = RES; ds.use_noise = False; ds.vorticity = float(E('VORT', '0.8')); ds.alpha = float(E('SINK', '2.5')); ds.beta = 0.0
     ds.time_scale = float(E('TS', '1.0')); ds.use_collision_border_bottom = True
     for s_ in ('top', 'front', 'back', 'left', 'right'):
         try: setattr(ds, 'use_collision_border_' + s_, False)
@@ -127,7 +127,7 @@ def sim_hit(hi, h, thj, vj):
         fs.use_initial_velocity = True; fs.velocity_normal = vnorm; fs.velocity_coord = vel
         fs.use_inflow = True; fs.keyframe_insert('use_inflow', frame=1); fs.use_inflow = False; fs.keyframe_insert('use_inflow', frame=1 + frames)
         o.hide_render = True; objs.append(o)
-    VEL = float(E('VEL', '16')); BJ = int(E('BURSTJ', '3')); JZ = float(E('JZ', '-0.25')); JD = float(E('JETDENS', '1.0')); SZM = float(E('SZM', '1.0'))
+    VEL = float(E('VEL', '16')); BJ = int(E('BURSTJ', '4')); JZ = float(E('JZ', '-0.25')); JD = float(E('JETDENS', '3.0')); SZM = float(E('SZM', '1.0'))
     # Ausgleich: Gesamtimpuls der Strahlen auf null, damit die Wolke nicht als Ganzes abdriftet (Gegenstrahlen faecherfoermig um die Gegenrichtung)
     if E('BAL', '1') == '1':
         nx, ny = float(np.sum(vj * np.cos(thj))), float(np.sum(vj * np.sin(thj))); nn = math.hypot(nx, ny); a0 = math.atan2(-ny, -nx); ks = [-2, -1, 0, 1, 2]; wk_ = [math.cos(k * math.radians(30)) for k in ks]; den = sum(w * math.cos(k * math.radians(30)) for k, w in zip(ks, wk_))
@@ -159,9 +159,9 @@ def sample(V, pos, org, cell):
 class Hit:
     def __init__(self, hi, h):
         self.hi, self.h = hi, h; rng = np.random.default_rng(100 + hi); self.rng = rng; px, py = h['p']; N = NP
-        NLp, NSp = int(E('NLP', '13')), int(E('NSP', '70'))
+        NLp, NSp = int(E('NLP', '10')), int(E('NSP', '70'))
         gaps = rng.gamma(float(E('GAPK', '0.7')), 1.0, NLp); thL = 2 * np.pi * np.cumsum(gaps) / gaps.sum() + rng.uniform(0, 6.3)
-        RL = np.exp(rng.normal(np.log(float(E('RLM', '2.4'))), float(E('RLSIG', '0.4')), NLp)).clip(1.0, 4.5)
+        RL = np.exp(rng.normal(np.log(float(E('RLM', '2.4'))), float(E('RLSIG', '0.55')), NLp)).clip(1.0, 4.5)
         thS = rng.uniform(0, 2 * np.pi, NSp); RS = rng.uniform(0.5, 1.4, NSp)
         th = np.concatenate([thL, thS]); R = np.concatenate([RL, RS]); pw = rng.uniform(float(E('PWMIN', '0.01')), 1.0, len(th)) ** float(E('PWEXP', '2.0'))
         self.thj, self.vj = thL, (RL / RL.mean()) ** 0.8 * rng.uniform(0.8, 1.2, NLp)      # Strahlquellen im Gas: gleiche Richtungen wie die langen Fahnen
@@ -171,19 +171,22 @@ class Hit:
         fib = rng.normal(0, np.radians(float(E('FIBS', '5'))), (len(th), 6)); fidx = rng.integers(0, 6, N)
         self.coarse = rng.random(N) < CF
         ang = th[pid] + fib[pid, fidx] * wid[pid] + rng.normal(0, np.radians(float(E('JIT', '0.6'))), N) * wid[pid] * np.where(self.coarse, float(E('CJ', '0.3')), float(E('FJ', '1.6')))
-        core = rng.random(N) < float(E('CORE', '0.25')); ang = np.where(core, rng.uniform(0, 2 * np.pi, N), ang)
-        sp = U0 * (R[pid] / 2.4) * (0.25 + 0.75 * rng.random(N) ** 0.7); sp = np.where(core, 0.3 * U0 * rng.random(N), sp)
+        ang = ang + rng.normal(0, np.radians(float(E('ASCAT', '3'))), N)   # Anfangsimpuls nicht rein radial
+        core = rng.random(N) < float(E('CORE', '0.2')); self.core = core; ang = np.where(core, rng.uniform(0, 2 * np.pi, N), ang)
+        self.cone = (rng.normal(0, float(E('CONE', '0.08')), N) * wid[pid]).astype(np.float32)   # Oeffnungswinkel je Korn: Kegel statt Schlauch
+        sp = U0 * (R[pid] / 2.4) * (0.15 + 0.85 * rng.random(N) ** 0.7) * rng.lognormal(0, float(E('SSCAT', '0.2')), N); sp = np.where(core, 0.3 * U0 * rng.random(N), sp)
         r0 = np.sqrt(rng.random(N)) * 0.10
         self.pos = np.stack([px + np.cos(ang) * r0, py + np.sin(ang) * r0, 0.10 + 0.10 * rng.random(N)], 1).astype(np.float32)
         self.vel = np.stack([np.cos(ang) * sp, np.sin(ang) * sp, -0.08 * sp * rng.random(N)], 1).astype(np.float32)
         self.tau = np.where(self.coarse, TAUC, TAUF).astype(np.float32) * (0.7 + 0.6 * rng.random(N)).astype(np.float32); self.vs = np.where(self.coarse, VSC, VSF).astype(np.float32)
+        self.tau = np.where(core, float(E('TAUK', '0.6')), self.tau).astype(np.float32); self.vs = np.where(core, float(E('VSK', '0.08')), self.vs).astype(np.float32)   # Kern: dichte, traege, langsam sinkende Wolke
         self.dl = (rng.uniform(0, 2.0, N) / 24.0).astype(np.float32); self.land = np.full(N, -1.0, np.float32); self.last = h['f'] - 1
         col = np.array(h['col'], np.float32); pa = float(E('PASTELP', '0.30' if hi == 0 else '0.40'))
         w = (rng.random(N) ** 1.5 * pa).astype(np.float32); br = (0.9 + 0.2 * rng.random(N)).astype(np.float32)
         rgb = (col[None, :] * br[:, None]) * (1 - w[:, None]) + 0.9 * w[:, None]; rgb = np.where(self.coarse[:, None], rgb * float(E('CDK', '0.85')), rgb)
         al = np.where(self.coarse, float(E('CAL', '3.0')), float(E('FAL', '1.0'))).astype(np.float32)
         self.col = np.concatenate([np.clip(rgb, 0, 1), al[:, None]], 1).astype(np.float32)
-        self.rad0 = (float(E('RP', '0.0017')) * h['sz'] * (0.7 + 0.6 * rng.random(N)) * np.where(self.coarse, float(E('CRM', '2.4')), float(E('FRM', '1.0')))).astype(np.float32)
+        self.rad0 = (float(E('RP', '0.0017')) * h['sz'] * (0.7 + 0.6 * rng.random(N)) * np.where(self.coarse, float(E('CRM', '2.4')), float(E('FRM', '1.0'))) * np.where(core, float(E('COREM', '1.3')), 1.0)).astype(np.float32)
         self.k = len(self.V)
     def step(self, f):
         self.last = f; hf = self.h['f']; t = (f - hf) / 24.0
@@ -211,11 +214,14 @@ class Hit:
         px_, py_ = self.h['p']; GC = float(E('GCELL', '0.12')); nG = int(DW / GC); ix = np.clip(((x - (px_ - DW / 2)) / GC).astype(np.int32), 0, nG - 1); iy = np.clip(((y - (py_ - DW / 2)) / GC).astype(np.int32), 0, nG - 1)
         cnt = np.bincount(ix * nG + iy, minlength=nG * nG).astype(np.float32); ref = max(float(np.percentile(cnt[cnt > 0], 90)), 1.0) if (cnt > 0).any() else 1.0
         self.dens = cnt[ix * nG + iy] / ref                                                       # lokale Korndichte relativ zum dichten Kern
-        dens_fac = np.clip((self.dens - DLO) / (DHI - DLO), 0, 1); rad = rad * (1 - np.clip((t - 0.25) / 0.3, 0, 1) * (1 - dens_fac))   # Streupunkte ausserhalb der Gasdichte ausblenden
+        dens_fac = np.clip((self.dens - DLO) / (DHI - DLO), 0, 1); rad = rad * (1 - np.clip((t - FST) / 0.3, 0, 1) * (1 - dens_fac))   # Streupunkte ausserhalb der Gasdichte ausblenden
         if E('DBG'): print('DBG', self.hi, f, 't', round(t, 2), 'dens mean', float(self.dens.mean()), 'p>DLO', float((self.dens > DLO).mean()), 'rad>0', float((rad > 1e-5).mean()), 'z mean', float(self.pos[:, 2].mean()), 'landed', float((self.land >= 0).mean()), flush=True)
         spd = np.linalg.norm(self.vel[:, :2], axis=1); ln = np.clip(spd * SHUT / 24.0, 2.0 * self.rad0, WMAX * 2.0 * self.rad0); ang = np.arctan2(self.vel[:, 1], self.vel[:, 0])
         k = rad > 1e-5
-        P = self.pos.copy(); P[:, 0] -= 0.5 * ln * np.cos(ang); P[:, 1] -= 0.5 * ln * np.sin(ang)
+        rv = self.pos[:, :2] - np.array(self.h['p'], np.float32); rr = np.linalg.norm(rv, axis=1) + 1e-4; P = self.pos.copy()
+        P[:, 0] += (-rv[:, 1] / rr) * self.cone * rr; P[:, 1] += (rv[:, 0] / rr) * self.cone * rr   # Kegel: seitlicher Versatz waechst mit dem Abstand
+        rad = rad * (1 - float(E('RFALL', '0.35')) * np.clip(rr / float(E('RMAXF', '3.0')), 0, 1) * (~self.core)); k = rad > 1e-5   # Dichte/Deckkraft nimmt nach aussen ab
+        P[:, 0] -= 0.5 * ln * np.cos(ang); P[:, 1] -= 0.5 * ln * np.sin(ang)
         C = self.col[k].copy(); C[:, 3] *= np.clip(t / 0.12, 0, 1) ** 1.0   # Deckkraft weich einblenden
         sh = np.full(int(k.sum()), float(np.clip((t - 0.1) / 0.5, 0, 1)) ** 2, np.float32)   # Schatten dieses Schlags blendet ein
         return P[k], ang[k].astype(np.float32), (0.5 * ln[k]).astype(np.float32), rad[k].astype(np.float32), C, sh
