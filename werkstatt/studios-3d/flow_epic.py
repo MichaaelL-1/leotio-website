@@ -1,4 +1,4 @@
-# Leotio Studios Flow-Epic v0.10 · 28.11.2026: Koerner-Fahnen: Fahnen aus Koernern als Streifen-Instanzen (Fasern, eingebaute Bewegungsunschaerfe) mit Luftwiderstand, Rauch nur als weicher prozeduraler Kern, feste Farbe je Schlag (Palette), Aufraeumen (aufraeumen.py). Kein Mantaflow, kein Cache. Vorgaenger: flow_epic_rauch.py (v0.8).
+# Leotio Studios Flow-Epic v0.12 · 28.11.2026: Koerner-Fahnen: Fahnen aus Koernern als Streifen-Instanzen (Fasern, eingebaute Bewegungsunschaerfe) mit Luftwiderstand, Rauch nur als weicher prozeduraler Kern, feste Farbe je Schlag (Palette), Aufraeumen (aufraeumen.py). Kein Mantaflow, kein Cache. Vorgaenger: flow_epic_rauch.py (v0.8).
 # Aufruf: blender -b --python flow_epic.py -- AUSGABEORDNER
 # Umgebung: TF=100 Bilder  RES=256 DW=2.4 DH=0.9  FA=4 (Einschlagbild Schlag 1)  GAP=26 (Abstand Schlag 2 in Bildern, Takt 1,08 s)  HDFRAME=40 (ein HD-Standbild)  FRAMES=Liste  SIM=<simT_a8e>
 import bpy, math, os, sys, time, json, random
@@ -25,7 +25,7 @@ for o_ in bpy.data.objects:
     if o_.type == 'LIGHT':
         el, az = math.radians(float(E('SUNEL', '30'))), math.radians(135)
         d = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
-        o_.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); o_.data.energy = float(E('SUNE', '4.5')); o_.data.angle = math.radians(float(E('SUNA', '10'))); o_.data.color = (1, 1, 1)
+        o_.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); o_.data.energy = float(E('SUNE', '4.5')); o_.data.angle = math.radians(float(E('SUNA', '25'))); o_.data.color = (1, 1, 1)
 wn = sc.world.node_tree.nodes['Background']; wn.inputs['Color'].default_value = (0.95, 0.95, 0.95, 1)
 cam.data.dof.use_dof = True; cam.data.dof.focus_distance = cam.location.z; cam.data.dof.aperture_fstop = float(E('DOFN', '0.2'))
 sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = float(E('MBLUR', '1.2'))
@@ -94,31 +94,35 @@ if float(E('KD', '0')) > 0:
     for hi, h in enumerate(HITS): kern(hi, h)
 
 # --- Koerner-Fahnen: radial geschleuderte Koerner, ungleich lange gefiederte Fahnen, Luftwiderstand (schnell raus, dann haengend und sinkend)
-NP = int(E('NP', '600000')); TSP = float(E('TSP', '0.42')); SHUT = float(E('SHUT', '0.45')); T1, T2 = float(E('T1', '2.3')), float(E('T2', '3.1'))
+NP = int(E('NP', '1500000')); TSP = float(E('TSP', '0.42')); SHUT = float(E('SHUT', '0.45')); T1, T2 = float(E('T1', '2.3')), float(E('T2', '3.1'))
 def make_hit(hi, h):
     rng = np.random.default_rng(100 + hi); sz = h['sz']
-    NLp, NSp = int(E('NLP', '10')), int(E('NSP', '50'))
-    gaps = rng.gamma(float(E('GAPK', '1.0')), 1.0, NLp); thL = 2 * np.pi * np.cumsum(gaps) / gaps.sum() + rng.uniform(0, 6.3)   # ungleiche Winkelabstaende
-    RL = np.exp(rng.normal(np.log(float(E('RLM', '2.6'))), float(E('RLSIG', '0.45')), NLp)).clip(1.2, 5.5) * float(E('RLF', '1.0'))
+    NLp, NSp = int(E('NLP', '13')), int(E('NSP', '70'))
+    gaps = rng.gamma(float(E('GAPK', '0.7')), 1.0, NLp); thL = 2 * np.pi * np.cumsum(gaps) / gaps.sum() + rng.uniform(0, 6.3)   # ungleiche Winkelabstaende
+    RL = np.exp(rng.normal(np.log(float(E('RLM', '2.4'))), float(E('RLSIG', '0.4')), NLp)).clip(1.2, 5.5) * float(E('RLF', '1.3'))
     thS = rng.uniform(0, 2 * np.pi, NSp); RS = rng.uniform(0.6, 1.6, NSp) * sz
-    th = np.concatenate([thL, thS]); R = np.concatenate([RL, RS]); fib = rng.normal(0, np.radians(float(E('FIBS', '6'))), (len(th), 6)); pw = rng.uniform(float(E('PWMIN', '0.01')), 1.0, len(th))
+    th = np.concatenate([thL, thS]); R = np.concatenate([RL, RS]); pwid = rng.uniform(float(E('WMIN', '0.35')), float(E('WMAXF', '2.2')), len(th) + 1); fib = rng.normal(0, np.radians(float(E('FIBS', '5'))), (len(th), 6)) * pwid[:len(th), None]; pw = rng.uniform(float(E('PWMIN', '0.01')), 1.0, len(th))
     isL = rng.random(NP) < float(E('FL', '0.8'))
     pL = pw[:NLp] / pw[:NLp].sum(); pS = pw[NLp:] / pw[NLp:].sum()   # ungleich dichte Fahnen
     pid = np.where(isL, rng.choice(NLp, NP, p=pL), NLp + rng.choice(NSp, NP, p=pS))
+    coarse = rng.random(NP) < float(E('CF', '0.06'))   # zwei Korngroessen: wenige grobe, dunklere, deckende Koernchen zeichnen die Straenge; viele feine, blasse bilden den Schleier
     fidx = rng.integers(0, 6, NP); fcv = rng.normal(0, float(E('FCURV', '0.12')), (len(th) + 1, 6))
-    ang = th[pid] + fib[pid, fidx] + rng.normal(0, np.radians(float(E('JIT', '0.9'))), NP)
+    ang = th[pid] + fib[pid, fidx] + rng.normal(0, np.radians(float(E('JIT', '0.6'))), NP) * pwid[pid] * np.where(coarse, float(E('CJ', '0.3')), float(E('FJ', '1.6')))
     u = 0.12 + 0.88 * rng.random(NP) ** 1.5
     halo = rng.random(NP) < float(E('HALO', '0.05'))   # diffuser Staubhof: ungerichtet, kurz
     ang = np.where(halo, rng.uniform(0, 2 * np.pi, NP), ang); R = np.append(R, 1.2 * sz); pid = np.where(halo, len(th), pid); u = np.where(halo, 0.25 + 0.75 * rng.random(NP) ** 1.2, u)
-    core = rng.random(NP) < float(E('CORE', '0.2'))   # dichter Kern aus langsamen Koernern um den Schlagpunkt (fuellt das Loch in der Mitte)
+    core = rng.random(NP) < float(E('CORE', '0.25'))   # dichter Kern aus langsamen Koernern um den Schlagpunkt (fuellt das Loch in der Mitte)
     ang = np.where(core, rng.uniform(0, 2 * np.pi, NP), ang); pid = np.where(core, len(th), pid); u = np.where(core, 0.03 + 0.4 * rng.random(NP) ** 1.3, u)
     d = dict(dx=np.cos(ang), dy=np.sin(ang), rp=R[pid] * u, tau=rng.uniform(0.28, 0.50, NP), curv=rng.normal(0, float(E('CURV', '0.10')), NP) + np.append(rng.normal(0, float(E('CURVP', '0.3')), len(th)), 0.0)[pid] + fcv[pid, fidx], eps=rng.normal(0, 0.012, NP), ph=rng.uniform(0, 6.3, NP), kw=rng.uniform(1.5, 4.0, NP),
              z0=0.08 + 0.12 * rng.random(NP), vz=rng.uniform(0, 0.9, NP), dl=rng.uniform(0, 2.0, NP) / 24.0)
     col = np.array(h['col'], np.float32); pa = float(E('PASTELP', '0.30' if hi == 0 else '0.40'))
     w = (rng.random(NP) ** 1.5 * pa).astype(np.float32); br = (0.9 + 0.2 * rng.random(NP)).astype(np.float32)
     rgb = (col[None, :] * br[:, None]) * (1 - w[:, None]) + 0.9 * w[:, None]
-    d['col'] = np.concatenate([np.clip(rgb, 0, 1), np.ones((NP, 1), np.float32)], 1).astype(np.float32)
-    d['rad0'] = (float(E('RP', '0.0024')) * sz * (0.7 + 0.6 * rng.random(NP))).astype(np.float32); d['h'] = h
+    rgb = np.where(coarse[:, None], rgb * float(E('CDK', '0.85')), rgb)
+    al = np.where(coarse, float(E('CAL', '3.0')), float(E('FAL', '1.0'))).astype(np.float32)
+    d['col'] = np.concatenate([np.clip(rgb, 0, 1), al[:, None]], 1).astype(np.float32)
+    rm = np.where(coarse, float(E('CRM', '2.4')), float(E('FRM', '1.0')))
+    d['rad0'] = (float(E('RP', '0.0017')) * sz * (0.7 + 0.6 * rng.random(NP)) * rm).astype(np.float32); d['h'] = h
     return d
 PD = [make_hit(i, h) for i, h in enumerate(HITS)]
 GRAV = float(E('GRAV', '1.0'))
@@ -135,8 +139,8 @@ def frame_particles(f):
         z = d['z0'] + d['vz'] * ts - 0.5 * GRAV * ts * ts; landed = z <= 0.004; z = np.maximum(z, 0.004)
         tl = (d['vz'] + np.sqrt(d['vz'] ** 2 + 2 * GRAV * d['z0'])) / GRAV; outside = (np.abs(x) > 1.0) | (np.abs(y) > 1.0)
         fadeT = np.clip((T2 - t) / (T2 - T1), 0, 1); fadeL = np.where(landed & outside, np.clip(1 - (ts - tl) / 0.5, 0, 1), 1.0)
-        rad = d['rad0'] * fadeT * fadeL * on * np.clip(s / float(E('CFADE', '0.02')), 0, 1)   # Koerner direkt am Schlagpunkt ausblenden (Artefakt)
-        ln = np.clip(v * SHUT / 24.0, 2.0 * d['rad0'], float(E('WMAX', '3.0')) * 2.0 * d['rad0'])   # Wischer hoechstens WMAX x Korndurchmesser
+        rad = d['rad0'] * fadeT * fadeL * on * np.clip(s / float(E('CFADE', '0')), 0, 1)   # Koerner direkt am Schlagpunkt ausblenden (Artefakt)
+        ln = np.clip(v * SHUT / 24.0, 2.0 * d['rad0'], float(E('WMAX', '3')) * 2.0 * d['rad0'])   # Wischer hoechstens WMAX x Korndurchmesser
         xc = x - 0.5 * ln * d['dx']; yc = y - 0.5 * ln * d['dy']
         k = rad > 1e-5
         P_.append(np.stack([xc, yc, z], 1)[k]); A_.append(np.arctan2(d['dy'], d['dx'])[k]); L_.append(0.5 * ln[k]); R_.append(rad[k]); C_.append(d['col'][k])
@@ -168,10 +172,11 @@ lp_ = pm.node_tree.nodes.new('ShaderNodeLightPath'); am_ = pm.node_tree.nodes.ne
 lw_ = pm.node_tree.nodes.new('ShaderNodeLayerWeight'); lw_.inputs['Blend'].default_value = 0.5
 soft_ = pm.node_tree.nodes.new('ShaderNodeMath'); soft_.operation = 'SUBTRACT'; soft_.inputs[0].default_value = 1.0; soft_.use_clamp = True
 pm.node_tree.links.new(lw_.outputs['Facing'], soft_.inputs[1])
-sp_ = pm.node_tree.nodes.new('ShaderNodeMath'); sp_.operation = 'POWER'; sp_.inputs[1].default_value = float(E('SOFTP', '1.5')); pm.node_tree.links.new(soft_.outputs[0], sp_.inputs[0])
-KA = float(E('KALPHA', '0.38')); am_.inputs[1].default_value = KA * float(E('KSHA', '0.3')) - KA; am_.inputs[2].default_value = KA   # Schattenstrahl sieht weniger Deckkraft: weicher Schatten, kaum Selbstverschattung
+sp_ = pm.node_tree.nodes.new('ShaderNodeMath'); sp_.operation = 'POWER'; sp_.inputs[1].default_value = float(E('SOFTP', '1.2')); pm.node_tree.links.new(soft_.outputs[0], sp_.inputs[0])
+KA = float(E('KALPHA', '0.65')); am_.inputs[1].default_value = KA * float(E('KSHA', '0.15')) - KA; am_.inputs[2].default_value = KA   # Schattenstrahl sieht weniger Deckkraft: weicher Schatten, kaum Selbstverschattung
 pm.node_tree.links.new(lp_.outputs['Is Shadow Ray'], am_.inputs[0])
-am2_ = pm.node_tree.nodes.new('ShaderNodeMath'); am2_.operation = 'MULTIPLY'; pm.node_tree.links.new(am_.outputs[0], am2_.inputs[0]); pm.node_tree.links.new(sp_.outputs[0], am2_.inputs[1]); pm.node_tree.links.new(am2_.outputs[0], pbs.inputs['Alpha']); smat.inputs['Material'].default_value = pm
+am2_ = pm.node_tree.nodes.new('ShaderNodeMath'); am2_.operation = 'MULTIPLY'; pm.node_tree.links.new(am_.outputs[0], am2_.inputs[0]); pm.node_tree.links.new(sp_.outputs[0], am2_.inputs[1])
+am3_ = pm.node_tree.nodes.new('ShaderNodeMath'); am3_.operation = 'MULTIPLY'; am3_.use_clamp = True; pm.node_tree.links.new(am2_.outputs[0], am3_.inputs[0]); pm.node_tree.links.new(at_.outputs['Alpha'], am3_.inputs[1]); pm.node_tree.links.new(am3_.outputs[0], pbs.inputs['Alpha']); smat.inputs['Material'].default_value = pm
 def set_particles(f):
     me_p.clear_geometry(); r = frame_particles(f)
     if r is None: return
