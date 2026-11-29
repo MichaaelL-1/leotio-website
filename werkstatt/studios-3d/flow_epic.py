@@ -1,4 +1,4 @@
-# Leotio Studios Flow-Epic v0.9 · 28.11.2026: Koerner-Fahnen: Fahnen aus Koernern als Streifen-Instanzen (Fasern, eingebaute Bewegungsunschaerfe) mit Luftwiderstand, Rauch nur als weicher prozeduraler Kern, feste Farbe je Schlag (Palette), Aufraeumen (aufraeumen.py). Kein Mantaflow, kein Cache. Vorgaenger: flow_epic_rauch.py (v0.8).
+# Leotio Studios Flow-Epic v0.10 · 28.11.2026: Koerner-Fahnen: Fahnen aus Koernern als Streifen-Instanzen (Fasern, eingebaute Bewegungsunschaerfe) mit Luftwiderstand, Rauch nur als weicher prozeduraler Kern, feste Farbe je Schlag (Palette), Aufraeumen (aufraeumen.py). Kein Mantaflow, kein Cache. Vorgaenger: flow_epic_rauch.py (v0.8).
 # Aufruf: blender -b --python flow_epic.py -- AUSGABEORDNER
 # Umgebung: TF=100 Bilder  RES=256 DW=2.4 DH=0.9  FA=4 (Einschlagbild Schlag 1)  GAP=26 (Abstand Schlag 2 in Bildern, Takt 1,08 s)  HDFRAME=40 (ein HD-Standbild)  FRAMES=Liste  SIM=<simT_a8e>
 import bpy, math, os, sys, time, json, random
@@ -83,31 +83,35 @@ def kern(hi, h):
     d2 = nt.nodes.new('ShaderNodeMath'); d2.operation = 'MULTIPLY'; nt.links.new(d1.outputs[0], d2.inputs[0]); nt.links.new(fade.outputs[0], d2.inputs[1])
     nt.links.new(d2.outputs[0], pv.inputs['Density']); nt.links.new(pv.outputs['Volume'], out.inputs['Volume'])
     o.data.materials.append(m); o.hide_select = True
-    R0 = float(E('KR', '0.50')) * h['sz']; DK = float(E('KD', '20')); TAUK = 0.30
+    R0 = float(E('KR', '0.50')) * h['sz']; DK = float(E('KD', '0')); TAUK = 0.30
     for f in range(max(1, fi - 1), TF + 1, 2):
         t = max(0.0, (f - fi) / 24.0)
         r = R0 * (1 - math.exp(-t / TAUK)) + 0.001
         o.scale = (r, r, r * 0.55); o.keyframe_insert('scale', frame=f)
         dv = DK * (1.0 if t < float(E('KHOLD', '0.9')) else max(0.0, 1.0 - (t - float(E('KHOLD', '0.9'))) / float(E('KFADE', '1.3')))) if f >= fi else 0.0
         fade.outputs[0].default_value = dv; fade.outputs[0].keyframe_insert('default_value', frame=f)
-for hi, h in enumerate(HITS): kern(hi, h)
+if float(E('KD', '0')) > 0:
+    for hi, h in enumerate(HITS): kern(hi, h)
 
 # --- Koerner-Fahnen: radial geschleuderte Koerner, ungleich lange gefiederte Fahnen, Luftwiderstand (schnell raus, dann haengend und sinkend)
-NP = int(E('NP', '380000')); TSP = float(E('TSP', '0.42')); SHUT = float(E('SHUT', '0.55')); T1, T2 = float(E('T1', '2.3')), float(E('T2', '3.1'))
+NP = int(E('NP', '600000')); TSP = float(E('TSP', '0.42')); SHUT = float(E('SHUT', '0.45')); T1, T2 = float(E('T1', '2.3')), float(E('T2', '3.1'))
 def make_hit(hi, h):
     rng = np.random.default_rng(100 + hi); sz = h['sz']
-    NLp, NSp = int(E('NLP', '14')), int(E('NSP', '70'))
-    thL = 2 * np.pi * (np.arange(NLp) + rng.uniform(-0.4, 0.4, NLp)) / NLp; RL = rng.uniform(float(E('RL0', '2.2')), float(E('RL1', '3.8')), NLp) * float(E('RLF', '0.85'))
+    NLp, NSp = int(E('NLP', '10')), int(E('NSP', '50'))
+    gaps = rng.gamma(float(E('GAPK', '1.0')), 1.0, NLp); thL = 2 * np.pi * np.cumsum(gaps) / gaps.sum() + rng.uniform(0, 6.3)   # ungleiche Winkelabstaende
+    RL = np.exp(rng.normal(np.log(float(E('RLM', '2.6'))), float(E('RLSIG', '0.45')), NLp)).clip(1.2, 5.5) * float(E('RLF', '1.0'))
     thS = rng.uniform(0, 2 * np.pi, NSp); RS = rng.uniform(0.6, 1.6, NSp) * sz
-    th = np.concatenate([thL, thS]); R = np.concatenate([RL, RS]); fib = rng.normal(0, np.radians(float(E('FIBS', '3.2'))), (len(th), 6)); pw = rng.uniform(float(E('PWMIN', '0.08')), 1.0, len(th))
-    isL = rng.random(NP) < float(E('FL', '0.5'))
+    th = np.concatenate([thL, thS]); R = np.concatenate([RL, RS]); fib = rng.normal(0, np.radians(float(E('FIBS', '6'))), (len(th), 6)); pw = rng.uniform(float(E('PWMIN', '0.01')), 1.0, len(th))
+    isL = rng.random(NP) < float(E('FL', '0.8'))
     pL = pw[:NLp] / pw[:NLp].sum(); pS = pw[NLp:] / pw[NLp:].sum()   # ungleich dichte Fahnen
     pid = np.where(isL, rng.choice(NLp, NP, p=pL), NLp + rng.choice(NSp, NP, p=pS))
-    ang = th[pid] + fib[pid, rng.integers(0, 6, NP)] + rng.normal(0, np.radians(float(E('JIT', '1.2'))), NP)
+    ang = th[pid] + fib[pid, rng.integers(0, 6, NP)] + rng.normal(0, np.radians(float(E('JIT', '0.9'))), NP)
     u = 0.12 + 0.88 * rng.random(NP) ** 1.5
-    halo = rng.random(NP) < float(E('HALO', '0.18'))   # diffuser Staubhof: ungerichtet, kurz
+    halo = rng.random(NP) < float(E('HALO', '0.05'))   # diffuser Staubhof: ungerichtet, kurz
     ang = np.where(halo, rng.uniform(0, 2 * np.pi, NP), ang); R = np.append(R, 1.2 * sz); pid = np.where(halo, len(th), pid); u = np.where(halo, 0.25 + 0.75 * rng.random(NP) ** 1.2, u)
-    d = dict(dx=np.cos(ang), dy=np.sin(ang), rp=R[pid] * u, tau=rng.uniform(0.28, 0.50, NP), curv=rng.normal(0, float(E('CURV', '0.10')), NP), eps=rng.normal(0, 0.012, NP), ph=rng.uniform(0, 6.3, NP), kw=rng.uniform(1.5, 4.0, NP),
+    core = rng.random(NP) < float(E('CORE', '0.2'))   # dichter Kern aus langsamen Koernern um den Schlagpunkt (fuellt das Loch in der Mitte)
+    ang = np.where(core, rng.uniform(0, 2 * np.pi, NP), ang); pid = np.where(core, len(th), pid); u = np.where(core, 0.03 + 0.4 * rng.random(NP) ** 1.3, u)
+    d = dict(dx=np.cos(ang), dy=np.sin(ang), rp=R[pid] * u, tau=rng.uniform(0.28, 0.50, NP), curv=rng.normal(0, float(E('CURV', '0.10')), NP) + np.append(rng.normal(0, float(E('CURVP', '0.3')), len(th)), 0.0)[pid], eps=rng.normal(0, 0.012, NP), ph=rng.uniform(0, 6.3, NP), kw=rng.uniform(1.5, 4.0, NP),
              z0=0.08 + 0.12 * rng.random(NP), vz=rng.uniform(0, 0.9, NP), dl=rng.uniform(0, 2.0, NP) / 24.0)
     col = np.array(h['col'], np.float32); pa = float(E('PASTELP', '0.30' if hi == 0 else '0.40'))
     w = (rng.random(NP) ** 1.5 * pa).astype(np.float32); br = (0.9 + 0.2 * rng.random(NP)).astype(np.float32)
@@ -124,13 +128,13 @@ def frame_particles(f):
         if t < 0: continue
         ts = np.maximum(t - d['dl'], 0.0) * TSP; on = (t - d['dl']) > 0
         ex = np.exp(-ts / d['tau']); s = d['rp'] * (1 - ex); v = d['rp'] / d['tau'] * ex * TSP        # Weg und Geschwindigkeit mit Luftwiderstand
-        wob = float(E('WOB', '0.10')) * s * np.sin(d['kw'] * s + d['ph'] + 3.0 * ts)                                    # leichte Verwirbelung
+        wob = float(E('WOB', '0.18')) * s * np.sin(d['kw'] * s + d['ph'] + 3.0 * ts)                                    # leichte Verwirbelung
         pr = d['eps'] * s + wob + d['curv'] * s * s
         x = h['p'][0] + d['dx'] * s - d['dy'] * pr; y = h['p'][1] + d['dy'] * s + d['dx'] * pr
         z = d['z0'] + d['vz'] * ts - 0.5 * GRAV * ts * ts; landed = z <= 0.004; z = np.maximum(z, 0.004)
         tl = (d['vz'] + np.sqrt(d['vz'] ** 2 + 2 * GRAV * d['z0'])) / GRAV; outside = (np.abs(x) > 1.0) | (np.abs(y) > 1.0)
         fadeT = np.clip((T2 - t) / (T2 - T1), 0, 1); fadeL = np.where(landed & outside, np.clip(1 - (ts - tl) / 0.5, 0, 1), 1.0)
-        rad = d['rad0'] * fadeT * fadeL * on
+        rad = d['rad0'] * fadeT * fadeL * on * np.clip(s / float(E('CFADE', '0.02')), 0, 1)   # Koerner direkt am Schlagpunkt ausblenden (Artefakt)
         ln = np.maximum(v * SHUT / 24.0, 2.2 * d['rad0'])
         xc = x - 0.5 * ln * d['dx']; yc = y - 0.5 * ln * d['dy']
         k = rad > 1e-5
@@ -154,14 +158,19 @@ smat = gt.nodes.new('GeometryNodeSetMaterial')
 gt.links.new(cyl.outputs['Mesh'], trf.inputs['Geometry']); gt.links.new(gin.outputs[0], iop.inputs['Points']); gt.links.new(trf.outputs['Geometry'], iop.inputs['Instance'])
 gt.links.new(e2r.outputs[0], iop.inputs['Rotation']); gt.links.new(sc3.outputs[0], iop.inputs['Scale']); gt.links.new(iop.outputs['Instances'], smat.inputs['Geometry']); gt.links.new(smat.outputs['Geometry'], gout.inputs[0])
 ob_p.modifiers.new('inst', 'NODES').node_group = gt
-ob_p.visible_shadow = E('KSHADOW', '0') == '1'   # Koernerfasern werfen keine harten Schatten
+ob_p.visible_shadow = E('KSHADOW', '1') == '1'   # Koernerfasern werfen keine harten Schatten
 pm = bpy.data.materials.new('Koerner'); pm.use_nodes = True; pbs = pm.node_tree.nodes['Principled BSDF']
 at_ = pm.node_tree.nodes.new('ShaderNodeAttribute'); at_.attribute_name = 'col'; at_.attribute_type = 'INSTANCER'
-pm.node_tree.links.new(at_.outputs['Color'], pbs.inputs['Base Color']); pbs.inputs['Roughness'].default_value = 0.95; pbs.inputs['Alpha'].default_value = float(E('KALPHA', '0.38')); smat.inputs['Material'].default_value = pm
+pm.node_tree.links.new(at_.outputs['Color'], pbs.inputs['Base Color']); pbs.inputs['Roughness'].default_value = 0.95
+pm.node_tree.links.new(at_.outputs['Color'], pbs.inputs['Emission Color']); pbs.inputs['Emission Strength'].default_value = float(E('KEMIT', '0.4'))   # hebt dunkle Stellen an
+lp_ = pm.node_tree.nodes.new('ShaderNodeLightPath'); am_ = pm.node_tree.nodes.new('ShaderNodeMath'); am_.operation = 'MULTIPLY_ADD'
+KA = float(E('KALPHA', '0.38')); am_.inputs[1].default_value = KA * float(E('KSHA', '0.3')) - KA; am_.inputs[2].default_value = KA   # Schattenstrahl sieht weniger Deckkraft: weicher Schatten, kaum Selbstverschattung
+pm.node_tree.links.new(lp_.outputs['Is Shadow Ray'], am_.inputs[0]); pm.node_tree.links.new(am_.outputs[0], pbs.inputs['Alpha']); smat.inputs['Material'].default_value = pm
 def set_particles(f):
     me_p.clear_geometry(); r = frame_particles(f)
     if r is None: return
     P, A, L, Rr, C = r; n = len(P)
+    if E('DBG'): print('DBG', f, n, 'L', L.max(), 'R', Rr.max(), 'z', P[:,2].min(), P[:,2].max(), 'nan', int(np.isnan(P).sum()+np.isnan(L).sum()), 'bigL', int((L>0.3).sum()), 'bigR', int((Rr>0.02).sum()), flush=True)
     me_p.vertices.add(n); me_p.vertices.foreach_set('co', P.ravel())
     for nm, arr in (('ang', A), ('len', L), ('rad', Rr)):
         a = me_p.attributes.new(nm, 'FLOAT', 'POINT'); a.data.foreach_set('value', arr)
