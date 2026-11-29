@@ -1,4 +1,4 @@
-# Leotio Studios Flow-Hybrid v0.1 · 29.11.2026: Rauch traegt Koerner: Mantaflow-Gas (UNI-Cache, Geschwindigkeitsfeld) je Schlag, Koerner (zwei Korngroessen, weiche Kugeln) werden in numpy durch das Feld advektiert; Aufraeumen (aufraeumen.py). Vorgaenger: flow_epic.py v0.12 (feste Bahnen), flow_test.py v0.6 (Rauch). Aufruf: blender -b --python flow_hybrid.py -- AUSGABEORDNER
+# Leotio Studios Flow-Hybrid v0.2 · 29.11.2026: v0.2: Seitenkomponente/Verwirbelung der Strahlen, Gas 256, Streupunkte nach Gasdichte ausblenden, frische Koerner kleiner/weicher, Schatten blendet je Schlag ein; Rauch traegt Koerner: Mantaflow-Gas (UNI-Cache, Geschwindigkeitsfeld) je Schlag, Koerner (zwei Korngroessen, weiche Kugeln) werden in numpy durch das Feld advektiert; Aufraeumen (aufraeumen.py). Vorgaenger: flow_epic.py v0.12 (feste Bahnen), flow_test.py v0.6 (Rauch). Aufruf: blender -b --python flow_hybrid.py -- AUSGABEORDNER
 # Aufruf: blender -b --python flow_epic.py -- AUSGABEORDNER
 # Umgebung: TF=100 Bilder  RES=256 DW=2.4 DH=0.9  FA=4 (Einschlagbild Schlag 1)  GAP=26 (Abstand Schlag 2 in Bildern, Takt 1,08 s)  HDFRAME=40 (ein HD-Standbild)  FRAMES=Liste  SIM=<simT_a8e>
 import bpy, math, os, sys, time, json, random
@@ -99,8 +99,11 @@ NP = int(E('NP', '800000')); SHUT = float(E('SHUT', '0.45')); T1, T2 = float(E('
 HUSE = [int(v) for v in E('HITS', '0,1').split(',') if v.strip()]                 # 0 = Schlag 1 (Gelb), 1 = Schlag 2 (Blau)
 DW = float(E('DW', '5.0')); DH = float(E('DH', '0.8')); RES = int(E('RES', '192')); FRS = int(E('FRS', '50')); SPF = float(E('SPF', '0.35'))   # Domain 5 m um den Schlagpunkt; Sim-Bild je Filmbild
 VK = float(E('VK', '2.87')); U0 = float(E('U0', '5.0')); TAUF, TAUC = float(E('TAUF', '0.6')), float(E('TAUC', '1.2')); VSF, VSC = float(E('VSF', '0.08')), float(E('VSC', '0.15'))
-NSUB = int(E('NSUB', '2')); DIFF = float(E('DIFF', '0.02')); CF = float(E('CF', '0.06')); WMAX = float(E('WMAX', '3'))
+NSUB = int(E('NSUB', '2')); SIDE = float(E('SIDE', '0.35')); DLO, DHI = float(E('DLO', '0.004')), float(E('DHI', '0.03')); FRESH = float(E('FRESH', '0.4')); DIFF = float(E('DIFF', '0.02')); CF = float(E('CF', '0.06')); WMAX = float(E('WMAX', '3'))
 def lin(a): return a
+def rd_dens(path):
+    raw = gzip.open(path, 'rb').read(); dx, dy, dz = struct.unpack('<3i', raw[4:16]); n = dx * dy * dz
+    return np.frombuffer(raw[len(raw) - n * 4:], dtype=np.float32).reshape(dz, dy, dx, 1)
 def rd_vel(path):
     raw = gzip.open(path, 'rb').read(); dx, dy, dz = struct.unpack('<3i', raw[4:16]); n = dx * dy * dz * 3
     return np.frombuffer(raw[len(raw) - n * 4:], dtype=np.float32).reshape(dz, dy, dx, 3)
@@ -130,22 +133,22 @@ def sim_hit(hi, h, thj, vj):
         nx, ny = float(np.sum(vj * np.cos(thj))), float(np.sum(vj * np.sin(thj))); nn = math.hypot(nx, ny); a0 = math.atan2(-ny, -nx); ks = [-2, -1, 0, 1, 2]; wk_ = [math.cos(k * math.radians(30)) for k in ks]; den = sum(w * math.cos(k * math.radians(30)) for k, w in zip(ks, wk_))
         thj = list(thj) + [a0 + math.radians(30) * k for k in ks]; vj = list(vj) + [nn * w / den for w in wk_]
     for i, (th, vv) in enumerate(zip(thj, vj)):
-        quelle('Strahl%d' % i, 0.07 * SZM, (px + math.cos(th) * 0.05, py + math.sin(th) * 0.05, 0.12), (math.cos(th) * vv * VEL, math.sin(th) * vv * VEL, JZ * vv * VEL), 0.0, JD, BJ)
+        quelle('Strahl%d' % i, 0.07 * SZM, (px + math.cos(th) * 0.05, py + math.sin(th) * 0.05, 0.12), (math.cos(th) * vv * VEL - math.sin(th) * vv * VEL * SIDE * rng.uniform(-1, 1), math.sin(th) * vv * VEL + math.cos(th) * vv * VEL * SIDE * rng.uniform(-1, 1), JZ * vv * VEL), 0.0, JD, BJ)
     quelle('Kern', 0.14, (px, py, 0.14), (0, 0, -VEL * 0.15), VEL * 0.22, float(E('COREDENS', '2.0')), int(E('BURSTC', '9')))
     bpy.context.view_layer.objects.active = dom
     if E('REUSE') == '1' and os.path.exists(os.path.join(cd, 'data', 'vel_%04d.uni' % FRS)): print('BAKE_WIEDERVERWENDET', hi, flush=True)
     else:
         t0_ = time.time(); bpy.ops.fluid.bake_data(); print('BAKE_SEKUNDEN', hi, round(time.time() - t0_, 1), flush=True)
-    V = [rd_vel(os.path.join(cd, 'data', 'vel_%04d.uni' % k)) for k in range(1, FRS + 1)]
+    V = [rd_vel(os.path.join(cd, 'data', 'vel_%04d.uni' % k)) for k in range(1, FRS + 1)]; Dn = None
     for o in objs: bpy.data.objects.remove(o, do_unlink=True)
-    return V
+    return V, Dn
 
 def sample(V, pos, org, cell):
     dz, dy, dx, _ = V.shape; g = (pos - org) / cell - 0.5
     ins = ((g[:, 0] >= -1) & (g[:, 0] <= dx) & (g[:, 1] >= -1) & (g[:, 1] <= dy)).astype(np.float32)
     x0 = np.clip(np.floor(g[:, 0]).astype(np.int32), 0, dx - 2); y0 = np.clip(np.floor(g[:, 1]).astype(np.int32), 0, dy - 2); z0 = np.clip(np.floor(g[:, 2]).astype(np.int32), 0, max(dz - 2, 0))
     fx = np.clip(g[:, 0] - x0, 0, 1).astype(np.float32); fy = np.clip(g[:, 1] - y0, 0, 1).astype(np.float32); fz = np.clip(g[:, 2] - z0, 0, 1).astype(np.float32)
-    flat = V.reshape(-1, 3); out = np.zeros((len(pos), 3), np.float32); z1 = min(1, dz - 1)
+    nc = V.shape[3]; flat = V.reshape(-1, nc); out = np.zeros((len(pos), nc), np.float32); z1 = min(1, dz - 1)
     for di in (0, 1):
         for dj in (0, 1):
             for dk in (0, 1):
@@ -160,9 +163,9 @@ class Hit:
         gaps = rng.gamma(float(E('GAPK', '0.7')), 1.0, NLp); thL = 2 * np.pi * np.cumsum(gaps) / gaps.sum() + rng.uniform(0, 6.3)
         RL = np.exp(rng.normal(np.log(float(E('RLM', '2.4'))), float(E('RLSIG', '0.4')), NLp)).clip(1.0, 4.5)
         thS = rng.uniform(0, 2 * np.pi, NSp); RS = rng.uniform(0.5, 1.4, NSp)
-        th = np.concatenate([thL, thS]); R = np.concatenate([RL, RS]); pw = rng.uniform(float(E('PWMIN', '0.01')), 1.0, len(th))
+        th = np.concatenate([thL, thS]); R = np.concatenate([RL, RS]); pw = rng.uniform(float(E('PWMIN', '0.01')), 1.0, len(th)) ** float(E('PWEXP', '2.0'))
         self.thj, self.vj = thL, (RL / RL.mean()) ** 0.8 * rng.uniform(0.8, 1.2, NLp)      # Strahlquellen im Gas: gleiche Richtungen wie die langen Fahnen
-        self.V = sim_hit(hi, h, self.thj, self.vj); dxm = DW / self.V[0].shape[2]; self.vscale = dxm * VK; self.org = np.array([px - DW / 2, py - DW / 2, 0.0], np.float32); self.cell = np.array([DW / self.V[0].shape[2], DW / self.V[0].shape[1], DH / self.V[0].shape[0]], np.float32)
+        self.V, self.Dn = sim_hit(hi, h, self.thj, self.vj); self.dens = np.ones(NP, np.float32); dxm = DW / self.V[0].shape[2]; self.vscale = dxm * VK; self.org = np.array([px - DW / 2, py - DW / 2, 0.0], np.float32); self.cell = np.array([DW / self.V[0].shape[2], DW / self.V[0].shape[1], DH / self.V[0].shape[0]], np.float32)
         isL = rng.random(N) < float(E('FL', '0.8')); pL = pw[:NLp] / pw[:NLp].sum(); pS = pw[NLp:] / pw[NLp:].sum()
         pid = np.where(isL, rng.choice(NLp, N, p=pL), NLp + rng.choice(NSp, N, p=pS)); wid = rng.uniform(float(E('WMIN', '0.35')), float(E('WMAXF', '2.2')), len(th))
         fib = rng.normal(0, np.radians(float(E('FIBS', '5'))), (len(th), 6)); fidx = rng.integers(0, 6, N)
@@ -204,10 +207,18 @@ class Hit:
         fadeT = np.clip((T2 - t) / (T2 - T1), 0, 1); fadeL = np.where((self.land >= 0) & outside, np.clip(1 - (t - self.land) / 0.5, 0, 1), 1.0)
         on = ((t - self.dl) > 0)
         rad = self.rad0 * fadeT * fadeL * on * np.clip(np.linalg.norm(self.pos[:, :2] - np.array(self.h['p'], np.float32), axis=1) / float(E('CFADE', '0.02')), 0, 1) if float(E('CFADE', '0.02')) > 0 else self.rad0 * fadeT * fadeL * on
+        rad = rad * (0.45 + 0.55 * np.clip(t / FRESH, 0, 1))                                       # frische Koerner kleiner
+        px_, py_ = self.h['p']; GC = float(E('GCELL', '0.12')); nG = int(DW / GC); ix = np.clip(((x - (px_ - DW / 2)) / GC).astype(np.int32), 0, nG - 1); iy = np.clip(((y - (py_ - DW / 2)) / GC).astype(np.int32), 0, nG - 1)
+        cnt = np.bincount(ix * nG + iy, minlength=nG * nG).astype(np.float32); ref = max(float(np.percentile(cnt[cnt > 0], 90)), 1.0) if (cnt > 0).any() else 1.0
+        self.dens = cnt[ix * nG + iy] / ref                                                       # lokale Korndichte relativ zum dichten Kern
+        dens_fac = np.clip((self.dens - DLO) / (DHI - DLO), 0, 1); rad = rad * (1 - np.clip((t - 0.25) / 0.3, 0, 1) * (1 - dens_fac))   # Streupunkte ausserhalb der Gasdichte ausblenden
+        if E('DBG'): print('DBG', self.hi, f, 't', round(t, 2), 'dens mean', float(self.dens.mean()), 'p>DLO', float((self.dens > DLO).mean()), 'rad>0', float((rad > 1e-5).mean()), 'z mean', float(self.pos[:, 2].mean()), 'landed', float((self.land >= 0).mean()), flush=True)
         spd = np.linalg.norm(self.vel[:, :2], axis=1); ln = np.clip(spd * SHUT / 24.0, 2.0 * self.rad0, WMAX * 2.0 * self.rad0); ang = np.arctan2(self.vel[:, 1], self.vel[:, 0])
         k = rad > 1e-5
         P = self.pos.copy(); P[:, 0] -= 0.5 * ln * np.cos(ang); P[:, 1] -= 0.5 * ln * np.sin(ang)
-        return P[k], ang[k].astype(np.float32), (0.5 * ln[k]).astype(np.float32), rad[k].astype(np.float32), self.col[k]
+        C = self.col[k].copy(); C[:, 3] *= np.clip(t / 0.12, 0, 1) ** 1.0   # Deckkraft weich einblenden
+        sh = np.full(int(k.sum()), float(np.clip((t - 0.1) / 0.5, 0, 1)) ** 2, np.float32)   # Schatten dieses Schlags blendet ein
+        return P[k], ang[k].astype(np.float32), (0.5 * ln[k]).astype(np.float32), rad[k].astype(np.float32), C, sh
 
 HS = [Hit(i, HITS[i]) for i in HUSE]
 def advance_to(f):
@@ -216,7 +227,7 @@ def advance_to(f):
 def frame_particles(f):
     R_ = [r for r in (H.out(f) for H in HS) if r is not None]
     if not R_: return None
-    return tuple(np.concatenate([r[i] for r in R_]) for i in range(5))
+    return tuple(np.concatenate([r[i] for r in R_]) for i in range(6))
 me_p = bpy.data.meshes.new('Fahnen'); ob_p = bpy.data.objects.new('Fahnen', me_p); bpy.context.collection.objects.link(ob_p)
 gt = bpy.data.node_groups.new('FahnenInstanzen', 'GeometryNodeTree')
 gt.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); gt.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
@@ -243,17 +254,20 @@ lw_ = pm.node_tree.nodes.new('ShaderNodeLayerWeight'); lw_.inputs['Blend'].defau
 soft_ = pm.node_tree.nodes.new('ShaderNodeMath'); soft_.operation = 'SUBTRACT'; soft_.inputs[0].default_value = 1.0; soft_.use_clamp = True
 pm.node_tree.links.new(lw_.outputs['Facing'], soft_.inputs[1])
 sp_ = pm.node_tree.nodes.new('ShaderNodeMath'); sp_.operation = 'POWER'; sp_.inputs[1].default_value = float(E('SOFTP', '1.2')); pm.node_tree.links.new(soft_.outputs[0], sp_.inputs[0])
-KA = float(E('KALPHA', '0.65')); am_.inputs[1].default_value = KA * float(E('KSHA', '0.15')) - KA; am_.inputs[2].default_value = KA   # Schattenstrahl sieht weniger Deckkraft: weicher Schatten, kaum Selbstverschattung
+KA = float(E('KALPHA', '0.65')); am_.inputs[2].default_value = KA
+sha_ = pm.node_tree.nodes.new('ShaderNodeAttribute'); sha_.attribute_name = 'sh'; sha_.attribute_type = 'INSTANCER'
+shx_ = pm.node_tree.nodes.new('ShaderNodeMath'); shx_.operation = 'MULTIPLY_ADD'; shx_.inputs[1].default_value = KA * float(E('KSHA', '0.15')); shx_.inputs[2].default_value = -KA
+pm.node_tree.links.new(sha_.outputs['Fac'], shx_.inputs[0]); pm.node_tree.links.new(shx_.outputs[0], am_.inputs[1])   # Schattenstrahl sieht weniger Deckkraft: weicher Schatten, kaum Selbstverschattung
 pm.node_tree.links.new(lp_.outputs['Is Shadow Ray'], am_.inputs[0])
 am2_ = pm.node_tree.nodes.new('ShaderNodeMath'); am2_.operation = 'MULTIPLY'; pm.node_tree.links.new(am_.outputs[0], am2_.inputs[0]); pm.node_tree.links.new(sp_.outputs[0], am2_.inputs[1])
 am3_ = pm.node_tree.nodes.new('ShaderNodeMath'); am3_.operation = 'MULTIPLY'; am3_.use_clamp = True; pm.node_tree.links.new(am2_.outputs[0], am3_.inputs[0]); pm.node_tree.links.new(at_.outputs['Alpha'], am3_.inputs[1]); pm.node_tree.links.new(am3_.outputs[0], pbs.inputs['Alpha']); smat.inputs['Material'].default_value = pm
 def set_particles(f):
     me_p.clear_geometry(); r = frame_particles(f)
     if r is None: return
-    P, A, L, Rr, C = r; n = len(P)
+    P, A, L, Rr, C, SH = r; n = len(P)
     if E('DBG'): print('DBG', f, n, 'L', L.max(), 'R', Rr.max(), 'z', P[:,2].min(), P[:,2].max(), 'nan', int(np.isnan(P).sum()+np.isnan(L).sum()), 'bigL', int((L>0.3).sum()), 'bigR', int((Rr>0.02).sum()), flush=True)
     me_p.vertices.add(n); me_p.vertices.foreach_set('co', P.ravel())
-    for nm, arr in (('ang', A), ('len', L), ('rad', Rr)):
+    for nm, arr in (('ang', A), ('len', L), ('rad', Rr), ('sh', SH)):
         a = me_p.attributes.new(nm, 'FLOAT', 'POINT'); a.data.foreach_set('value', arr)
     c = me_p.attributes.new('col', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', C.ravel()); me_p.update()
 
