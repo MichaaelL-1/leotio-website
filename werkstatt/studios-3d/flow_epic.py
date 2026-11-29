@@ -105,13 +105,14 @@ def make_hit(hi, h):
     isL = rng.random(NP) < float(E('FL', '0.8'))
     pL = pw[:NLp] / pw[:NLp].sum(); pS = pw[NLp:] / pw[NLp:].sum()   # ungleich dichte Fahnen
     pid = np.where(isL, rng.choice(NLp, NP, p=pL), NLp + rng.choice(NSp, NP, p=pS))
-    ang = th[pid] + fib[pid, rng.integers(0, 6, NP)] + rng.normal(0, np.radians(float(E('JIT', '0.9'))), NP)
+    fidx = rng.integers(0, 6, NP); fcv = rng.normal(0, float(E('FCURV', '0.12')), (len(th) + 1, 6))
+    ang = th[pid] + fib[pid, fidx] + rng.normal(0, np.radians(float(E('JIT', '0.9'))), NP)
     u = 0.12 + 0.88 * rng.random(NP) ** 1.5
     halo = rng.random(NP) < float(E('HALO', '0.05'))   # diffuser Staubhof: ungerichtet, kurz
     ang = np.where(halo, rng.uniform(0, 2 * np.pi, NP), ang); R = np.append(R, 1.2 * sz); pid = np.where(halo, len(th), pid); u = np.where(halo, 0.25 + 0.75 * rng.random(NP) ** 1.2, u)
     core = rng.random(NP) < float(E('CORE', '0.2'))   # dichter Kern aus langsamen Koernern um den Schlagpunkt (fuellt das Loch in der Mitte)
     ang = np.where(core, rng.uniform(0, 2 * np.pi, NP), ang); pid = np.where(core, len(th), pid); u = np.where(core, 0.03 + 0.4 * rng.random(NP) ** 1.3, u)
-    d = dict(dx=np.cos(ang), dy=np.sin(ang), rp=R[pid] * u, tau=rng.uniform(0.28, 0.50, NP), curv=rng.normal(0, float(E('CURV', '0.10')), NP) + np.append(rng.normal(0, float(E('CURVP', '0.3')), len(th)), 0.0)[pid], eps=rng.normal(0, 0.012, NP), ph=rng.uniform(0, 6.3, NP), kw=rng.uniform(1.5, 4.0, NP),
+    d = dict(dx=np.cos(ang), dy=np.sin(ang), rp=R[pid] * u, tau=rng.uniform(0.28, 0.50, NP), curv=rng.normal(0, float(E('CURV', '0.10')), NP) + np.append(rng.normal(0, float(E('CURVP', '0.3')), len(th)), 0.0)[pid] + fcv[pid, fidx], eps=rng.normal(0, 0.012, NP), ph=rng.uniform(0, 6.3, NP), kw=rng.uniform(1.5, 4.0, NP),
              z0=0.08 + 0.12 * rng.random(NP), vz=rng.uniform(0, 0.9, NP), dl=rng.uniform(0, 2.0, NP) / 24.0)
     col = np.array(h['col'], np.float32); pa = float(E('PASTELP', '0.30' if hi == 0 else '0.40'))
     w = (rng.random(NP) ** 1.5 * pa).astype(np.float32); br = (0.9 + 0.2 * rng.random(NP)).astype(np.float32)
@@ -135,10 +136,10 @@ def frame_particles(f):
         tl = (d['vz'] + np.sqrt(d['vz'] ** 2 + 2 * GRAV * d['z0'])) / GRAV; outside = (np.abs(x) > 1.0) | (np.abs(y) > 1.0)
         fadeT = np.clip((T2 - t) / (T2 - T1), 0, 1); fadeL = np.where(landed & outside, np.clip(1 - (ts - tl) / 0.5, 0, 1), 1.0)
         rad = d['rad0'] * fadeT * fadeL * on * np.clip(s / float(E('CFADE', '0.02')), 0, 1)   # Koerner direkt am Schlagpunkt ausblenden (Artefakt)
-        ln = np.maximum(v * SHUT / 24.0, 2.2 * d['rad0'])
+        ln = np.clip(v * SHUT / 24.0, 2.0 * d['rad0'], float(E('WMAX', '3.0')) * 2.0 * d['rad0'])   # Wischer hoechstens WMAX x Korndurchmesser
         xc = x - 0.5 * ln * d['dx']; yc = y - 0.5 * ln * d['dy']
         k = rad > 1e-5
-        P_.append(np.stack([xc, yc, z], 1)[k]); A_.append(np.arctan2(d['dy'], d['dx'])[k]); L_.append(ln[k]); R_.append(rad[k]); C_.append(d['col'][k])
+        P_.append(np.stack([xc, yc, z], 1)[k]); A_.append(np.arctan2(d['dy'], d['dx'])[k]); L_.append(0.5 * ln[k]); R_.append(rad[k]); C_.append(d['col'][k])
     if not P_: return None
     return np.concatenate(P_).astype(np.float32), np.concatenate(A_).astype(np.float32), np.concatenate(L_).astype(np.float32), np.concatenate(R_).astype(np.float32), np.concatenate(C_)
 
@@ -146,8 +147,8 @@ me_p = bpy.data.meshes.new('Fahnen'); ob_p = bpy.data.objects.new('Fahnen', me_p
 gt = bpy.data.node_groups.new('FahnenInstanzen', 'GeometryNodeTree')
 gt.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); gt.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
 gin = gt.nodes.new('NodeGroupInput'); gout = gt.nodes.new('NodeGroupOutput'); iop = gt.nodes.new('GeometryNodeInstanceOnPoints')
-cyl = gt.nodes.new('GeometryNodeMeshCylinder'); cyl.inputs['Vertices'].default_value = 5; cyl.inputs['Radius'].default_value = 1.0; cyl.inputs['Depth'].default_value = 1.0
-trf = gt.nodes.new('GeometryNodeTransform'); trf.inputs['Rotation'].default_value = (0.0, math.radians(90), 0.0)   # Zylinderachse nach X
+cyl = gt.nodes.new('GeometryNodeMeshUVSphere'); cyl.inputs['Segments'].default_value = 8; cyl.inputs['Rings'].default_value = 5; cyl.inputs['Radius'].default_value = 1.0
+trf = gt.nodes.new('GeometryNodeTransform'); trf.inputs['Rotation'].default_value = (0.0, 0.0, 0.0)   # Zylinderachse nach X
 def attr(name):
     na = gt.nodes.new('GeometryNodeInputNamedAttribute'); na.data_type = 'FLOAT'; na.inputs['Name'].default_value = name; return na
 a_ang, a_len, a_rad = attr('ang'), attr('len'), attr('rad')
@@ -164,8 +165,13 @@ at_ = pm.node_tree.nodes.new('ShaderNodeAttribute'); at_.attribute_name = 'col';
 pm.node_tree.links.new(at_.outputs['Color'], pbs.inputs['Base Color']); pbs.inputs['Roughness'].default_value = 0.95
 pm.node_tree.links.new(at_.outputs['Color'], pbs.inputs['Emission Color']); pbs.inputs['Emission Strength'].default_value = float(E('KEMIT', '0.4'))   # hebt dunkle Stellen an
 lp_ = pm.node_tree.nodes.new('ShaderNodeLightPath'); am_ = pm.node_tree.nodes.new('ShaderNodeMath'); am_.operation = 'MULTIPLY_ADD'
+lw_ = pm.node_tree.nodes.new('ShaderNodeLayerWeight'); lw_.inputs['Blend'].default_value = 0.5
+soft_ = pm.node_tree.nodes.new('ShaderNodeMath'); soft_.operation = 'SUBTRACT'; soft_.inputs[0].default_value = 1.0; soft_.use_clamp = True
+pm.node_tree.links.new(lw_.outputs['Facing'], soft_.inputs[1])
+sp_ = pm.node_tree.nodes.new('ShaderNodeMath'); sp_.operation = 'POWER'; sp_.inputs[1].default_value = float(E('SOFTP', '1.5')); pm.node_tree.links.new(soft_.outputs[0], sp_.inputs[0])
 KA = float(E('KALPHA', '0.38')); am_.inputs[1].default_value = KA * float(E('KSHA', '0.3')) - KA; am_.inputs[2].default_value = KA   # Schattenstrahl sieht weniger Deckkraft: weicher Schatten, kaum Selbstverschattung
-pm.node_tree.links.new(lp_.outputs['Is Shadow Ray'], am_.inputs[0]); pm.node_tree.links.new(am_.outputs[0], pbs.inputs['Alpha']); smat.inputs['Material'].default_value = pm
+pm.node_tree.links.new(lp_.outputs['Is Shadow Ray'], am_.inputs[0])
+am2_ = pm.node_tree.nodes.new('ShaderNodeMath'); am2_.operation = 'MULTIPLY'; pm.node_tree.links.new(am_.outputs[0], am2_.inputs[0]); pm.node_tree.links.new(sp_.outputs[0], am2_.inputs[1]); pm.node_tree.links.new(am2_.outputs[0], pbs.inputs['Alpha']); smat.inputs['Material'].default_value = pm
 def set_particles(f):
     me_p.clear_geometry(); r = frame_particles(f)
     if r is None: return
