@@ -1,4 +1,4 @@
-# Leotio Studios Flow-Hybrid v0.7 · 29.11.2026: v0.7: nasse Koerner (ROUGH/SPEC glaenzend, LFALL: liegende Koerner beider Schlaege 'zerlaufen' zum Aquarell-Belag), Belag als lasierende Lasur (WASH=1, Multiply) mit Pigmentrand (DEDGE); v0.6: v0.6: Belag aus liegenden Koernern (bleiben im Quadrat stehen), Belagkarte nur als schwacher Untergrund (DEPK), Staubschleier aus sehr feinen hellen Koernern (DUST), Rillenmaske nur fuer liegende Koerner (Luftphase deckt ruhig), WINDOW=1 Fenster-Render; v0.5: v0.5: Look mehlig/pigmentig (STUFE=A|B|C oder Einzelwerte): feinere/mehr Koerner, matt, Helligkeits-/Saettigungsstreuung, duenne Stellen pastellig, Belag koernig-fleckig (DGR); v0.4: v0.4: Blau setzt sich wie Gelb (liegende Koerner blenden nach der Landung aus statt spaet am Schluss, Belag-Rampe eigens fuer Blau, eigenes Ausblenden), Rillen des L bleiben frei (Maske fuer Koerner, auch absinkende); v0.3: v0.3: Kegel statt Schlauch (Oeffnungswinkel je Korn), Dichte nimmt nach aussen ab, Kern als dichte weiche Wolke, Streuung des Anfangsimpulses, Ausblenden frueher; v0.2: v0.2: Seitenkomponente/Verwirbelung der Strahlen, Gas 256, Streupunkte nach Gasdichte ausblenden, frische Koerner kleiner/weicher, Schatten blendet je Schlag ein; Rauch traegt Koerner: Mantaflow-Gas (UNI-Cache, Geschwindigkeitsfeld) je Schlag, Koerner (zwei Korngroessen, weiche Kugeln) werden in numpy durch das Feld advektiert; Aufraeumen (aufraeumen.py). Vorgaenger: flow_epic.py v0.12 (feste Bahnen), flow_test.py v0.6 (Rauch). Aufruf: blender -b --python flow_hybrid.py -- AUSGABEORDNER
+# Leotio Studios Flow-Hybrid v0.8 · 30.11.2026: v0.8: DUSTMODE=1 (V1 Rauch: Mantaflow-Dichte als weiche Farbmasse) / 2 (V2 Dichte: Koerner zu weicher Dichte aufsummiert), keine sichtbaren Einzelkoerner; v0.7: v0.7: nasse Koerner (ROUGH/SPEC glaenzend, LFALL: liegende Koerner beider Schlaege 'zerlaufen' zum Aquarell-Belag), Belag als lasierende Lasur (WASH=1, Multiply) mit Pigmentrand (DEDGE); v0.6: v0.6: Belag aus liegenden Koernern (bleiben im Quadrat stehen), Belagkarte nur als schwacher Untergrund (DEPK), Staubschleier aus sehr feinen hellen Koernern (DUST), Rillenmaske nur fuer liegende Koerner (Luftphase deckt ruhig), WINDOW=1 Fenster-Render; v0.5: v0.5: Look mehlig/pigmentig (STUFE=A|B|C oder Einzelwerte): feinere/mehr Koerner, matt, Helligkeits-/Saettigungsstreuung, duenne Stellen pastellig, Belag koernig-fleckig (DGR); v0.4: v0.4: Blau setzt sich wie Gelb (liegende Koerner blenden nach der Landung aus statt spaet am Schluss, Belag-Rampe eigens fuer Blau, eigenes Ausblenden), Rillen des L bleiben frei (Maske fuer Koerner, auch absinkende); v0.3: v0.3: Kegel statt Schlauch (Oeffnungswinkel je Korn), Dichte nimmt nach aussen ab, Kern als dichte weiche Wolke, Streuung des Anfangsimpulses, Ausblenden frueher; v0.2: v0.2: Seitenkomponente/Verwirbelung der Strahlen, Gas 256, Streupunkte nach Gasdichte ausblenden, frische Koerner kleiner/weicher, Schatten blendet je Schlag ein; Rauch traegt Koerner: Mantaflow-Gas (UNI-Cache, Geschwindigkeitsfeld) je Schlag, Koerner (zwei Korngroessen, weiche Kugeln) werden in numpy durch das Feld advektiert; Aufraeumen (aufraeumen.py). Vorgaenger: flow_epic.py v0.12 (feste Bahnen), flow_test.py v0.6 (Rauch). Aufruf: blender -b --python flow_hybrid.py -- AUSGABEORDNER
 # Aufruf: blender -b --python flow_epic.py -- AUSGABEORDNER
 # Umgebung: TF=100 Bilder  RES=256 DW=2.4 DH=0.9  FA=4 (Einschlagbild Schlag 1)  GAP=26 (Abstand Schlag 2 in Bildern, Takt 1,08 s)  HDFRAME=40 (ein HD-Standbild)  FRAMES=Liste  SIM=<simT_a8e>
 import bpy, math, os, sys, time, json, random
@@ -179,7 +179,8 @@ def sim_hit(hi, h, thj, vj):
     if E('REUSE') == '1' and os.path.exists(os.path.join(cd, 'data', 'vel_%04d.uni' % FRS)): print('BAKE_WIEDERVERWENDET', hi, flush=True)
     else:
         t0_ = time.time(); bpy.ops.fluid.bake_data(); print('BAKE_SEKUNDEN', hi, round(time.time() - t0_, 1), flush=True)
-    V = [rd_vel(os.path.join(cd, 'data', 'vel_%04d.uni' % k)) for k in range(1, FRS + 1)]; Dn = None
+    V = [rd_vel(os.path.join(cd, 'data', 'vel_%04d.uni' % k)) for k in range(1, FRS + 1)]
+    Dn = [(rd_dens(os.path.join(cd, 'data', 'density_%04d.uni' % k))[int(E('DZL', '2')):].sum(axis=0)[..., 0], rd_dens(os.path.join(cd, 'data', 'density_%04d.uni' % k))[:int(E('DZL', '2'))].sum(axis=0)[..., 0]) for k in range(1, FRS + 1)] if E('DUSTMODE', '0') == '1' else None   # V1: Dichte entlang z summiert (Draufsicht)
     for o in objs: bpy.data.objects.remove(o, do_unlink=True)
     return V, Dn
 
@@ -298,7 +299,7 @@ class Hit:
                 BC.append((iyb[okc] * NB + ixb[okc], (self.rad0 ** 2 * 1e6 * ramp)[okc].astype(np.float64), self.col[okc, :3] * (1 - WDK * wet[okc])[:, None]))   # frisch verlaufene Stellen etwas dunkler
             fl_all = (1 - WFLAT * ramp).astype(np.float32)
         rad = self.rad0 * fadeT * fadeL * on * np.clip(np.linalg.norm(self.pos[:, :2] - np.array(self.h['p'], np.float32), axis=1) / float(E('CFADE', '0.02')), 0, 1) if float(E('CFADE', '0.02')) > 0 else self.rad0 * fadeT * fadeL * on
-        if WL: rad = rad * (1 + WGROW * ramp) * (ramp < 0.999)
+        if WL and E('DUSTMODE', '0') == '0': rad = rad * (1 + WGROW * ramp) * (ramp < 0.999)
         rad = rad * (0.45 + 0.55 * np.clip(t / FRESH, 0, 1))                                       # frische Koerner kleiner
         px_, py_ = self.h['p']; GC = float(E('GCELL', '0.12')); nG = int(DW / GC); ix = np.clip(((x - (px_ - DW / 2)) / GC).astype(np.int32), 0, nG - 1); iy = np.clip(((y - (py_ - DW / 2)) / GC).astype(np.int32), 0, nG - 1)
         cnt = np.bincount(ix * nG + iy, minlength=nG * nG).astype(np.float32); ref = max(float(np.percentile(cnt[cnt > 0], 90)), 1.0) if (cnt > 0).any() else 1.0
@@ -313,12 +314,12 @@ class Hit:
         rad = rad * (1 - float(E('RFALL', '0.35')) * np.clip(rr / float(E('RMAXF', '3.0')), 0, 1) * (~self.core)); k = rad > 1e-5   # Dichte/Deckkraft nimmt nach aussen ab
         P[:, 0] -= 0.5 * ln * np.cos(ang); P[:, 1] -= 0.5 * ln * np.sin(ang)
         C = self.col[k].copy(); C[:, 3] *= np.clip(t / 0.12, 0, 1) ** 1.0   # Deckkraft weich einblenden
-        if WL: C[:, 3] *= (1 - ramp[k])
+        if WL and E('DUSTMODE', '0') == '0': C[:, 3] *= (1 - ramp[k])
         thin = float(E('THIN', '0.0'))
         if thin > 0: C[:, :3] = C[:, :3] * (1 - (thin * (1 - np.clip(self.dens[k] / float(E('DSAT', '0.35')), 0, 1)))[:, None]) + 0.93 * (thin * (1 - np.clip(self.dens[k] / float(E('DSAT', '0.35')), 0, 1)))[:, None]   # duenne Stellen pastellig, dichte satt
         sh = np.full(int(k.sum()), float(np.clip((t - 0.1) / 0.5, 0, 1)) ** 2, np.float32)   # Schatten dieses Schlags blendet ein
         if WL: sh = sh * (1 - ramp[k]) * (self.land[k] < 0)   # liegende/verlaufende Koerner werfen keinen Schatten (sonst addiert sich der Selbstschatten dichter Lagen zu dunklen Flecken)
-        return P[k], ang[k].astype(np.float32), (0.5 * ln[k]).astype(np.float32), rad[k].astype(np.float32), C, sh, fl_all[k]
+        return P[k], ang[k].astype(np.float32), (0.5 * ln[k]).astype(np.float32), rad[k].astype(np.float32), C, sh, fl_all[k], ramp[k]
 
 HS = [Hit(i, HITS[i]) for i in HUSE]
 def advance_to(f):
@@ -328,7 +329,7 @@ def frame_particles(f):
     BC.clear()
     R_ = [r for r in (H.out(f) for H in HS) if r is not None]
     if not R_: return None
-    return tuple(np.concatenate([r[i] for r in R_]) for i in range(7))
+    return tuple(np.concatenate([r[i] for r in R_]) for i in range(8))
 me_p = bpy.data.meshes.new('Fahnen'); ob_p = bpy.data.objects.new('Fahnen', me_p); bpy.context.collection.objects.link(ob_p)
 gt = bpy.data.node_groups.new('FahnenInstanzen', 'GeometryNodeTree')
 gt.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); gt.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
@@ -370,10 +371,79 @@ am3_ = pm.node_tree.nodes.new('ShaderNodeMath'); am3_.operation = 'MULTIPLY'; am
 if E('ALPATTR', '1') == '1':
     ala_ = pm.node_tree.nodes.new('ShaderNodeAttribute'); ala_.attribute_name = 'al'; ala_.attribute_type = 'INSTANCER'; pm.node_tree.links.new(ala_.outputs['Fac'], am3_.inputs[1])   # v0.7: Deckkraft als eigenes Attribut (statt Alpha im Farb-Attribut)
 pm.node_tree.links.new(am3_.outputs[0], pbs.inputs['Alpha']); smat.inputs['Material'].default_value = pm
+GE = float(E('GE', '3.0')); NBD = int(E('NBD', '1024')); DZ = float(E('DZ', '0.25'))
+imgS = None
+if E('DUSTMODE', '0') != '0':
+    ob_p.hide_render = True
+    imgS = bpy.data.images.new('staub', NBD, NBD, alpha=True, float_buffer=True); imgS.colorspace_settings.name = 'Non-Color'; imgS.alpha_mode = 'STRAIGHT'
+    bpy.ops.mesh.primitive_plane_add(size=2 * GE, location=(0, 0, DZ)); ob_s = bpy.context.active_object; ob_s.name = 'Staub'
+    ms = bpy.data.materials.new('Staub'); ms.use_nodes = True; nts = ms.node_tree; bs = nts.nodes['Principled BSDF']
+    ti = nts.nodes.new('ShaderNodeTexImage'); ti.image = imgS; ti.extension = 'CLIP'; ti.interpolation = 'Linear'
+    nts.links.new(ti.outputs['Color'], bs.inputs['Base Color']); nts.links.new(ti.outputs['Alpha'], bs.inputs['Alpha']); bs.inputs['Roughness'].default_value = 1.0
+    try: bs.inputs['Specular IOR Level'].default_value = 0.0
+    except Exception: pass
+    if hasattr(ms, 'blend_method'): ms.blend_method = 'BLEND'
+    ob_s.data.materials.append(ms); ob_s.visible_shadow = E('DSHADOW', '1') == '1'
+    imgG = bpy.data.images.new('boden', NBD, NBD, alpha=True, float_buffer=True); imgG.colorspace_settings.name = 'Non-Color'; imgG.alpha_mode = 'STRAIGHT'
+    bpy.ops.mesh.primitive_plane_add(size=2 * GE, location=(0, 0, 0.004)); ob_g = bpy.context.active_object; ob_g.name = 'Boden'
+    mg_ = bpy.data.materials.new('Boden'); mg_.use_nodes = True; ntg = mg_.node_tree; bg_ = ntg.nodes['Principled BSDF']
+    tg_ = ntg.nodes.new('ShaderNodeTexImage'); tg_.image = imgG; tg_.extension = 'CLIP'
+    ntg.links.new(tg_.outputs['Color'], bg_.inputs['Base Color']); ntg.links.new(tg_.outputs['Alpha'], bg_.inputs['Alpha']); bg_.inputs['Roughness'].default_value = 1.0
+    try: bg_.inputs['Specular IOR Level'].default_value = 0.0
+    except Exception: pass
+    ob_g.data.materials.append(mg_); ob_g.visible_shadow = False
+_gi = (np.arange(NBD) + 0.5) / NBD * 2 * GE - GE; GXg, GYg = np.meshgrid(_gi, _gi)
+def resample(A, ox, oy, cx, cy):
+    gx = (GXg - ox) / cx - 0.5; gy = (GYg - oy) / cy - 0.5; ny, nx = A.shape
+    ins = ((gx >= 0) & (gx <= nx - 1) & (gy >= 0) & (gy <= ny - 1)); x0 = np.clip(np.floor(gx).astype(np.int32), 0, nx - 2); y0 = np.clip(np.floor(gy).astype(np.int32), 0, ny - 2)
+    fx = np.clip(gx - x0, 0, 1); fy = np.clip(gy - y0, 0, 1)
+    return (A[y0, x0] * (1 - fx) * (1 - fy) + A[y0, x0 + 1] * fx * (1 - fy) + A[y0 + 1, x0] * (1 - fx) * fy + A[y0 + 1, x0 + 1] * fx * fy) * ins
+_ug, _vg = (GXg + 1.0) / 0.01, (1.0 - GYg) / 0.01; _WGD = 7.881
+_grd = ((_ug < _WGD + 0.2) | (_ug > 200 - _WGD - 0.2) | (_vg < _WGD + 0.2) | (_vg > 200 - _WGD - 0.2) | ((_ug > 54.638 - 0.2) & (_ug < 62.519 + 0.2) & (_vg < 145.362 + 0.2)) | ((_vg > 137.481 - 0.2) & (_vg < 145.362 + 0.2) & (_ug > 54.638 - 0.2)))
+BMASK = np.clip(1.0 - gblur(_grd.astype(np.float32), 1.2), 0, 1) * ((np.abs(GXg) < 1.0) & (np.abs(GYg) < 1.0))   # Boden-Faerbung nur im Quadrat, Rillen frei
+PGR = gblur(np.random.default_rng(5).standard_normal((NBD, NBD)).astype(np.float32), 0.8); PGR = PGR / max(float(PGR.std()), 1e-6)   # Papierkoernung (fest)
+def finish(W, C3, DK, dry, ground):
+    DS1, DS2, DMIX = float(E('DS1', '3.0')), float(E('DS2', '12.0')), float(E('DMIX', '0.55')); bl = lambda A: DMIX * gblur(A, DS1) + (1 - DMIX) * gblur(A, DS2)
+    Wb = np.maximum(bl(W), 0); cols = [bl(C3[c]) / np.maximum(Wb, 1e-9) for c in range(3)]
+    DAM = float(E('DAM', '0.92')); a = DAM * (1 - np.exp(-DK * Wb)); thin = float(E('DTHIN', '0.35')) * (1 - a / DAM)
+    cols = [np.clip(cc * (1 - thin) + 0.93 * thin, 0, 1) for cc in cols]
+    if ground:
+        a = a * BMASK
+        if dry > 0:   # spaetes Trocknen: feine Papierkoernung (Granulation) und ein zarter Trocknungsrand, dezent
+            rim = np.clip((a - gblur(a, 8.0)) * float(E('RIMK', '5.0')), 0, 1); gr = 1 + float(E('GRAN', '0.05')) * dry * PGR
+            cols = [np.clip(cc * gr * (1 - float(E('RIMD', '0.12')) * dry * rim), 0, 1) for cc in cols]
+    return np.stack(cols + [a], -1).astype(np.float32)
+def set_dust(f, r):
+    WA = np.zeros((NBD, NBD), np.float32); WG = np.zeros((NBD, NBD), np.float32); CA = [np.zeros((NBD, NBD), np.float32) for _ in range(3)]; CG = [np.zeros((NBD, NBD), np.float32) for _ in range(3)]
+    if E('DUSTMODE', '0') == '2':
+        if r is not None:
+            P, A_, L_, Rr, C, SH, FLT, RMP = r; ix = np.clip(((P[:, 0] + GE) / (2 * GE) * NBD).astype(np.int32), 0, NBD - 1); iy = np.clip(((P[:, 1] + GE) / (2 * GE) * NBD).astype(np.int32), 0, NBD - 1)
+            w = (Rr.astype(np.float64) ** 2 * 1e6 * C[:, 3]) * float(E('DW2', '1.0')); idx = iy * NBD + ix
+            for Wt, Ct, wf in ((WA, CA, 1 - RMP), (WG, CG, RMP)):
+                Wt += np.bincount(idx, weights=w * wf, minlength=NBD * NBD).reshape(NBD, NBD).astype(np.float32)
+                for c in range(3): Ct[c] += np.bincount(idx, weights=w * wf * C[:, c], minlength=NBD * NBD).reshape(NBD, NBD).astype(np.float32)
+        DK = float(E('DK2', '0.02'))
+    else:
+        DK = float(E('DK1', '0.15'))
+        for H in HS:
+            hf = H.h['f']; t = (f - hf) / 24.0
+            if t < 0: continue
+            ts = min(max(1.0 + (f - hf) * SPF, 1.0), H.k); k0 = int(math.floor(ts)); k1 = min(k0 + 1, H.k); wk = ts - k0; px, py = H.h['p']; col = np.array(H.h['col'], np.float32)
+            for part, (Wt, Ct) in enumerate(((WA, CA), (WG, CG))):
+                Dm = H.Dn[k0 - 1][part] * (1 - wk) + H.Dn[k1 - 1][part] * wk; n = Dm.shape[1]
+                Dg = resample(Dm, px - DW / 2, py - DW / 2, DW / n, DW / Dm.shape[0]) * float(E('DW1', '1.0')) * (float(E('DGW', '1.0')) if part else 1.0)
+                if part == 0: Dg = Dg * float(np.clip((float(E('DT2', '2.6')) - t) / float(E('DT21', '1.2')), 0, 1))
+                Wt += Dg
+                for c in range(3): Ct[c] += Dg * col[c]
+    dry = float(np.clip((f - float(E('DRY0', '62'))) / float(E('DRY1', '30')), 0, 1))
+    arr = finish(WA, CA, DK, 0, False); imgS.pixels.foreach_set(arr.ravel()); imgS.update()
+    arg = finish(WG, CG, DK * float(E('DKG', '1.0')), dry, True); imgG.pixels.foreach_set(arg.ravel()); imgG.update()
+    if E('DUMPB'): print('STAUB', f, 'air a max', float(arr[..., 3].max()), 'ground a max', float(arg[..., 3].max()), flush=True)
 def set_particles(f):
     me_p.clear_geometry(); r = frame_particles(f); update_belag()
+    if imgS is not None: set_dust(f, r); return
     if r is None: return
-    P, A, L, Rr, C, SH, FLT = r; n = len(P)
+    P, A, L, Rr, C, SH, FLT, RMP = r; n = len(P)
     if E('DBG'): print('DBG', f, n, 'L', L.max(), 'R', Rr.max(), 'z', P[:,2].min(), P[:,2].max(), 'nan', int(np.isnan(P).sum()+np.isnan(L).sum()), 'bigL', int((L>0.3).sum()), 'bigR', int((Rr>0.02).sum()), flush=True)
     me_p.vertices.add(n); me_p.vertices.foreach_set('co', P.ravel())
     ALP = C[:, 3].copy(); C = C.copy()
