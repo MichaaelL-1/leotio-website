@@ -1,4 +1,4 @@
-# Leotio Studios Flow-Farbe v0.2 · 30.11.2026: v0.2: Material per Set-Material-Knoten (v0.1 war weiss), unregelmaessiger Klecks, gebogene gerichtete Faecher, weniger Perlen; v0.1: geschleuderte feuchte Farbe: Straenge (Ligamente) aus Blobs, die per Points-to-Volume/Volume-to-Mesh zu zusammenhaengenden Faeden und Tropfen verschmelzen; Klecks mit Kranz, Satellitentropfen; Boden-Faerbung aus den gelandeten Spuren derselben Farbe, kein Materialwechsel. Aufruf: blender -b --python flow_farbe.py -- AUSGABEORDNER
+# Leotio Studios Flow-Farbe v0.3 · 30.11.2026: v0.3: Wurfrichtung (THROW), gestreckter Klecks mit Zungen ohne Loch, feinere Oberflaeche (14000 Kern-Blobs), gebogene unregelmaessig reissende Faeden, Rille nur beim Einziehen frei, Rand ausgefranst; v0.2: v0.2: Material per Set-Material-Knoten (v0.1 war weiss), unregelmaessiger Klecks, gebogene gerichtete Faecher, weniger Perlen; v0.1: geschleuderte feuchte Farbe: Straenge (Ligamente) aus Blobs, die per Points-to-Volume/Volume-to-Mesh zu zusammenhaengenden Faeden und Tropfen verschmelzen; Klecks mit Kranz, Satellitentropfen; Boden-Faerbung aus den gelandeten Spuren derselben Farbe, kein Materialwechsel. Aufruf: blender -b --python flow_farbe.py -- AUSGABEORDNER
 import bpy, math, os, sys, time, json, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scene
@@ -52,68 +52,78 @@ BMASK = np.clip(1.0 - gblur(_grd.astype(np.float32), 1.0), 0, 1) * ((np.abs(GXg)
 def in_groove(x, y):   # Rillenmaske fuer Punkte (Logo-Einheiten)
     u, v = (x + 1.0) / 0.01, (1.0 - y) / 0.01
     return (u < _W + 0.5) | (u > 200 - _W - 0.5) | (v < _W + 0.5) | (v > 200 - _W - 0.5) | ((u > 54.638 - 0.5) & (u < 62.519 + 0.5) & (v < 145.362 + 0.5)) | ((v > 137.481 - 0.5) & (v < 145.362 + 0.5) & (u > 54.638 - 0.5))
+FRN = gblur(np.random.default_rng(9).standard_normal((NBD, NBD)).astype(np.float32), 2.2); FRN = FRN / max(float(FRN.std()), 1e-6)   # ausgefranster Rand
 PGR = gblur(np.random.default_rng(5).standard_normal((NBD, NBD)).astype(np.float32), 0.8); PGR = PGR / max(float(PGR.std()), 1e-6)
 
 class Wurf:
-    """Alle Spuren eines Schlags (Kern, Kranzstraenge, Zungen, Satelliten). pos(t) analytisch, Landung friert die Position ein."""
+    """Alle Spuren eines Schlags: Schwall (gestreckt, schraeg), Kern-Klecks mit Zungen, Straenge (gebogen, reissen in ungleiche Tropfen), Spritzer."""
     def __init__(self, hi, h):
         rng = np.random.default_rng(300 + hi); self.h = h; self.hi = hi; px, py = h['p']
-        PL = []   # Listen: (x0,y0,z0, vx,vy,vz, tau, r0, kind, groupid, idx, lam, phi, vspread)
-        def add_strand(th, el, v, r0, dtau, group, lam, phi):
-            sp = float(E('SPC', '0.5')) * r0; npnt = int(np.clip(v * np.cos(el) * dtau / sp, 12, 420)); u = np.sort(rng.random(npnt)) if False else np.linspace(0, 1, npnt)
-            vi = v * (1 + float(E('VSPR', '0.22')) * (u - 0.5)); idx = np.arange(npnt)
-            return dict(curv=np.full(npnt, rng.normal(0, float(E('CURVF', '0.9')))), th=np.full(npnt, th), el=np.full(npnt, el), v=vi, r0=np.full(npnt, r0), tau=dtau * u, grp=np.full(npnt, group), idx=idx, lam=np.full(npnt, lam), phi=np.full(npnt, phi), kind=np.zeros(npnt, np.int8))
-        TH0 = rng.uniform(0, 2 * np.pi); FANW = float(E('FAN', '0.75')); FANP = float(E('FANP', '0.7'))
-        def pick_th(): return TH0 + rng.normal(0, FANW) if rng.random() < FANP else rng.uniform(0, 2 * np.pi)
-        S = []; g = 0; NG = int(E('NGRP', '16')); NS = int(E('NSNG', '44'))
-        for gi in range(NG):   # Zungen/Lappen: 2-4 benachbarte dicke Straenge
-            th0 = pick_th(); nn = rng.integers(2, 5); el0 = np.radians(rng.uniform(8, 40)); v0 = float(np.exp(rng.normal(np.log(float(E('VTON', '3.8'))), 0.35)))
+        THR = [float(v) for v in E('THROW', '-0.65,-2.45').split(',')]; TH0 = THR[hi % len(THR)]; self.TH0 = TH0; FANW = float(E('FAN', '0.45'))
+        def pick_th():
+            u = rng.random()
+            if u < float(E('BACKP', '0.10')): return TH0 + np.pi + rng.normal(0, 0.6)   # wenige entgegen
+            return TH0 + rng.normal(0, FANW)
+        S = []; g = 0
+        def add_strand(th, el, v, r0, dtau):
+            sp = float(E('SPC', '0.5')) * r0; npnt = int(np.clip(v * np.cos(el) * dtau / sp, 12, 420)); u = np.linspace(0, 1, npnt); idx = np.arange(npnt)
+            return dict(curv=np.full(npnt, rng.normal(0, float(E('CURVF', '1.6')))), th=np.full(npnt, th), el=np.full(npnt, el), v=v * (1 + float(E('VSPR', '0.22')) * (u - 0.5)), r0=np.full(npnt, r0), tau=dtau * u,
+                        grp=np.full(npnt, g), idx=idx, lam1=np.full(npnt, rng.uniform(2.5, 9)), lam2=np.full(npnt, rng.uniform(9, 26)), ph1=np.full(npnt, rng.uniform(0, 6.3)), ph2=np.full(npnt, rng.uniform(0, 6.3)), kind=np.zeros(npnt, np.int8))
+        NG = int(E('NGRP', '5')); NS = int(E('NSNG', '14'))
+        for gi in range(NG):   # Zungen/Lappen: 2-3 benachbarte dicke Straenge
+            th0 = pick_th(); nn = rng.integers(2, 4); el0 = np.radians(rng.uniform(8, 35)); v0 = float(np.exp(rng.normal(np.log(float(E('VTON', '3.8'))), 0.35)))
             for k in range(nn):
-                S.append(add_strand(th0 + np.radians(rng.normal(0, 2.2)) * (k + 1) * 0.6, el0 + np.radians(rng.normal(0, 3)), v0 * rng.uniform(0.92, 1.08), rng.uniform(0.0050, 0.0095) * float(E('TH', '1.0')), rng.uniform(0.07, 0.15), g, rng.uniform(3, 11), rng.uniform(0, 6.3))); g += 1
-        for si in range(NS):   # einzelne duenne Faeden
-            S.append(add_strand(pick_th(), np.radians(rng.uniform(6, 50)), float(np.exp(rng.normal(np.log(float(E('VSTR', '4.4'))), 0.4))), rng.uniform(0.0016, 0.0032) * float(E('TH', '1.0')), rng.uniform(0.05, 0.12), g, rng.uniform(3, 11), rng.uniform(0, 6.3))); g += 1
-        # Satellitentropfen
-        ND = int(E('NDRP', '900')); lr = np.exp(rng.normal(np.log(0.0028), 0.45, ND)).clip(0.0012, 0.012)
-        S.append(dict(curv=rng.normal(0, 0.6, ND), th=rng.uniform(0, 2 * np.pi, ND), el=np.radians(rng.uniform(5, 70, ND)), v=np.exp(rng.normal(np.log(4.0), 0.5, ND)), r0=lr, tau=rng.uniform(0, 0.12, ND), grp=np.full(ND, g), idx=np.zeros(ND, int), lam=np.full(ND, 5.0), phi=np.zeros(ND), kind=np.ones(ND, np.int8)))
-        self.A = {k: np.concatenate([s[k] for s in S]) for k in S[0]}; A = self.A; n = len(A['th'])
-        r_launch = 0.10 + 0.04 * rng.random(n); self.x0 = px + np.cos(A['th']) * r_launch; self.y0 = py + np.sin(A['th']) * r_launch; self.z0 = 0.03 + 0.03 * rng.random(n)
+                S.append(add_strand(th0 + np.radians(rng.normal(0, 3.0)) * (k + 1) * 0.6, el0 + np.radians(rng.normal(0, 3)), v0 * rng.uniform(0.9, 1.1), rng.uniform(0.0045, 0.0095) * float(E('TH', '1.0')), rng.uniform(0.07, 0.15))); g += 1
+        for si in range(NS):   # einzelne ungleich duenne Faeden
+            S.append(add_strand(pick_th(), np.radians(rng.uniform(6, 50)), float(np.exp(rng.normal(np.log(float(E('VSTR', '4.4'))), 0.45))), float(np.exp(rng.normal(np.log(0.0028), 0.35))) * float(E('TH', '1.0')), rng.uniform(0.05, 0.12))); g += 1
+        ND = int(E('NDRP', '2200')); lr = np.exp(rng.normal(np.log(0.0024), 0.5, ND)).clip(0.0012, 0.012)   # Spritzer unterschiedlicher Groesse
+        thd = np.array([pick_th() if rng.random() < 0.8 else rng.uniform(0, 6.3) for _ in range(ND)])
+        S.append(dict(curv=rng.normal(0, 0.9, ND), th=thd, el=np.radians(rng.uniform(5, 65, ND)), v=np.exp(rng.normal(np.log(4.0), 0.5, ND)), r0=lr, tau=rng.uniform(0, 0.14, ND), grp=np.full(ND, g), idx=np.zeros(ND, int), lam1=np.full(ND, 5.0), lam2=np.full(ND, 12.0), ph1=np.zeros(ND), ph2=np.zeros(ND), kind=np.ones(ND, np.int8)))
+        self.A = {k: np.concatenate([s_[k] for s_ in S]) for k in S[0]}; A = self.A; n = len(A['th'])
+        r_launch = 0.10 + 0.05 * rng.random(n); self.x0 = px + np.cos(A['th']) * r_launch; self.y0 = py + np.sin(A['th']) * r_launch; self.z0 = 0.03 + 0.03 * rng.random(n)
         self.vh = A['v'] * np.cos(A['el']); self.vz = A['v'] * np.sin(A['el'])
-        self.sl = (self.vz + np.sqrt(self.vz ** 2 + 2 * GRAV * (self.z0 - 0.003))) / GRAV   # Flugzeit bis zur Landung (ohne Luftwiderstand in z)
-        # Kern: Schwall faellt von oben und zerfliesst zu einem Klecks mit Zacken
-        NC = int(E('NCORE', '3200')); rr = 0.085 * np.sqrt(rng.random(NC)); ph = rng.uniform(0, 2 * np.pi, NC)
-        self.cx = px + rr * np.cos(ph); self.cy = py + rr * np.sin(ph); self.cph = ph; self.cr0 = rr; self.cz = rng.uniform(0, 0.10, NC)
-        lobes = 6 + rng.integers(0, 3); self.lobeph = rng.uniform(0, 6.3); self.lobes = lobes
-        hk = rng.integers(2, 11, 6); ha = rng.uniform(0.04, 0.16, 6) * float(E('RIRR', '1.0')); hp = rng.uniform(0, 6.3, 6)
-        env = 1 + sum(ha[i] * np.sin(hk[i] * ph + hp[i]) for i in range(6))
-        self.Rf = float(E('RFIN', '0.30')) * env * (0.45 + 0.55 * np.sqrt(rng.random(NC))) * (1 + 0.25 * np.clip(np.cos(ph - TH0), 0, 1))   # Klecks in Wurfrichtung gestreckt
-        self.crad = np.full(NC, float(E('CRAD', '0.016'))) * rng.uniform(0.8, 1.25, NC)
-        self.fall0 = float(E('FALL', '0.16'))   # Fallzeit des Schwalls bis zum Auftreffen
+        self.sl = (self.vz + np.sqrt(self.vz ** 2 + 2 * GRAV * (self.z0 - 0.003))) / GRAV
+        # Kern-Klecks (gefuellt, in Wurfrichtung gestreckt) und Zungen
+        NC = int(E('NCORE', '14000')); u1 = rng.random(NC); ph = rng.uniform(0, 2 * np.pi, NC)
+        hk = rng.integers(2, 11, 6); ha = rng.uniform(0.05, 0.18, 6) * float(E('RIRR', '1.0')); hp = rng.uniform(0, 6.3, 6)
+        env = 1 + sum(ha[i] * np.sin(hk[i] * ph + hp[i]) for i in range(6)) + float(E('STRETCH', '0.9')) * np.clip(np.cos(ph - TH0), 0, 1) ** 2
+        Rf = float(E('RFIN', '0.24')) * env * np.sqrt(u1)
+        fx = px + Rf * np.cos(ph); fy = py + Rf * np.sin(ph); cr0 = 0.06 * np.sqrt(rng.random(NC)); sx = px + cr0 * np.cos(ph); sy = py + cr0 * np.sin(ph)
+        crad = float(E('CRAD', '0.0085')) * rng.uniform(0.8, 1.25, NC); tsc = np.full(NC, 1.0)
+        NT = int(E('NTONG', '6')); NPT = int(E('NPTONG', '1500')); TX, TY, TS, TR = [], [], [], []
+        for k in range(NT):
+            tht = TH0 + (np.pi + rng.normal(0, 0.5) if k >= NT - 2 else rng.normal(0, 0.5)); Lt = float(np.exp(rng.normal(np.log(0.55), 0.4))) * (0.35 if k >= NT - 2 else 1.0); wt = rng.uniform(0.022, 0.05)
+            ss = Lt * rng.random(NPT) ** 0.8; lat = rng.normal(0, 1, NPT) * wt * (1 - ss / Lt) ** 0.7; d0 = 0.10 + ss
+            TX.append(px + np.cos(tht) * d0 - np.sin(tht) * lat); TY.append(py + np.sin(tht) * d0 + np.cos(tht) * lat); TS.append(0.6 + 2.0 * Lt * (ss / Lt)); TR.append(float(E('CRAD', '0.0085')) * (0.45 + 0.55 * (1 - ss / Lt) ** 0.6) * rng.uniform(0.8, 1.2, NPT))
+        TXa, TYa, TSa, TRa = [np.concatenate(v) for v in (TX, TY, TS, TR)]
+        self.fx = np.concatenate([fx, TXa]); self.fy = np.concatenate([fy, TYa]); self.sx = np.concatenate([sx, px + 0.04 * rng.standard_normal(len(TXa))]); self.sy = np.concatenate([sy, py + 0.04 * rng.standard_normal(len(TXa))])
+        self.crad = np.concatenate([crad, TRa]); self.tsc = np.concatenate([tsc, TSa]); self.fall0 = float(E('FALL', '0.09'))
     def state(self, f):
-        """Punktzustand zum Bild f: Positionen, Radien, Landezeit (absolut, -1 = noch nicht), Gruppe/Art, Boden-Auftragsflaeche."""
-        hf = self.h['f']; t = (f - hf) / 24.0; A = self.A
+        hf = self.h['f']; t = (f - hf) / 24.0; A = self.A; TH0 = self.TH0; px, py = self.h['p']
         s = np.maximum(t - A['tau'], 0.0); on = (t - A['tau']) > 0
         d = self.vh * (1 - np.exp(-KDRAG * np.minimum(s, self.sl))) / KDRAG
         sf = np.minimum(s, self.sl); z = self.z0 + self.vz * sf - 0.5 * GRAV * sf ** 2; landed = s >= self.sl
-        thd = A['th'] + A['curv'] * d * float(E('CURVD', '0.5')); x = self.x0 + np.cos(thd) * d; y = self.y0 + np.sin(thd) * d   # leicht gebogene Bahn
-        age = s; Amp = np.clip(age / float(E('TPINCH', '0.45')), 0, 1) * float(E('PINCH', '0.62')) * (A['kind'] == 0)
-        r = A['r0'] * np.clip(1 + Amp * np.sin(2 * np.pi * A['idx'] / A['lam'] + A['phi']), 0.12, 1.5) / np.sqrt(1 + float(E('THIN', '0.9')) * age)
-        z = np.where(landed, r * 0.55, np.maximum(z, r))
-        r = np.where(landed, r * float(E('SPREAD', '1.5')), r); tl = np.where(landed, self.sl + A['tau'], -1.0)   # absolute Landezeit (relativ zum Schlag)
+        thd = A['th'] + A['curv'] * d * float(E('CURVD', '0.7')); x = self.x0 + np.cos(thd) * d; y = self.y0 + np.sin(thd) * d
+        age = s; Amp = np.clip(age / float(E('TPINCH', '0.4')), 0, 1) * float(E('PINCH', '1.25')) * (A['kind'] == 0)
+        nz = 0.6 * np.sin(2 * np.pi * A['idx'] / A['lam1'] + A['ph1']) + 0.8 * np.sin(2 * np.pi * A['idx'] / A['lam2'] + A['ph2'])   # unregelmaessig: zwei Wellenlaengen -> ungleiche Tropfen und Faeden
+        r = A['r0'] * np.clip(1 + Amp * nz, 0.0, 1.7) / np.sqrt(1 + float(E('THIN', '0.9')) * age)
+        z = np.where(landed, r * 0.55, np.maximum(z, r)); r = np.where(landed, r * float(E('SPREAD', '1.5')), r)
         ok = on & (r > 3e-4)
-        gr = in_groove(x, y) | (np.abs(x) > 1.0) | (np.abs(y) > 1.0); ok &= ~(landed & gr)   # liegende Farbe nicht auf den Rillen / ausserhalb des Quadrats
-        # Kern
-        tc = t - (-self.fall0); sc_ = np.clip(tc, 0, None)
-        impact = t >= 0
-        fall = np.clip(1 - (t + self.fall0) / self.fall0, 0, 1)   # 1 oben ... 0 am Boden
-        zc = np.where(impact, 0.0, 0.75 * fall ** 2) + self.crad * 0.6
-        sp = np.clip(t / float(E('TSPL', '0.18')), 0, 1); spread = 1 - np.exp(-3.2 * sp); rc = self.cr0 + (self.Rf - self.cr0) * spread
-        xc = self.cx + (rc - self.cr0) * np.cos(self.cph); yc = self.cy + (rc - self.cr0) * np.sin(self.cph)
-        rcd = self.crad * (1 + 0.9 * spread); zc = np.where(impact, rcd * (0.7 - 0.25 * spread), zc)
-        okc = (t > -self.fall0) & ~(impact & (in_groove(xc, yc) | (np.abs(xc) > 1.0) | (np.abs(yc) > 1.0)))
+        gb = sstep((t - float(E('TG0', '1.4'))) / float(E('TG1', '0.8')))   # Rillen werden erst beim Einziehen frei
+        gr = in_groove(x, y) | (np.abs(x) > 1.0) | (np.abs(y) > 1.0); r = np.where(gr & landed, r * (1 - gb), r); ok &= r > 3e-4
+        # Schwall/Kern: erst gestreckt schraeg einfliegend, dann Auftreffen und Zerfliessen zu Klecks mit Zungen
+        impact = t >= 0; fall = np.clip(1 - (t + self.fall0) / self.fall0, 0, 1)
+        dxu, dyu = np.cos(TH0), np.sin(TH0); relx, rely = self.sx - px, self.sy - py; al = relx * dxu + rely * dyu
+        spr = 1 - np.exp(-3.2 * np.clip(t / (float(E('TSPL', '0.18')) * self.tsc), 0, 1))
+        xs = self.sx + (-dxu * 0.5 * fall) + (al * 1.6 * fall) * dxu; ys = self.sy + (-dyu * 0.5 * fall) + (al * 1.6 * fall) * dyu
+        xc = np.where(impact, self.sx + (self.fx - self.sx) * spr, xs); yc = np.where(impact, self.sy + (self.fy - self.sy) * spr, ys)
+        rcd = self.crad * (1 + 0.8 * spr * impact); zc = np.where(impact, rcd * (0.75 - 0.3 * spr), 0.05 + 0.7 * fall ** 2 + self.crad)
+        grc = in_groove(xc, yc) | (np.abs(xc) > 1.0) | (np.abs(yc) > 1.0); rcd = np.where(grc & impact, rcd * (1 - gb), rcd)
+        okc = (t > -self.fall0) & (rcd > 3e-4)
         P = np.concatenate([np.stack([x[ok], y[ok], z[ok]], 1), np.stack([xc[okc], yc[okc], zc[okc]], 1)]).astype(np.float32)
         R = np.concatenate([r[ok], rcd[okc]]).astype(np.float32)
-        # Boden-Spuren (Auftrag): gelandete Spuren und Kern nach dem Auftreffen
-        mL = landed & ok; sg = np.concatenate([np.stack([x[mL], y[mL]], 1), np.stack([xc[okc & impact], yc[okc & impact]], 1)]); sr = np.concatenate([r[mL] * 1.1, rcd[okc & impact] * 1.4])
+        mL = landed & ok; mc = okc & impact
+        sg = np.concatenate([np.stack([x[mL], y[mL]], 1), np.stack([xc[mc], yc[mc]], 1)]); sr = np.concatenate([r[mL] * 1.1, rcd[mc] * 1.4])
         return P, R, sg, sr, t
 HITSW = [Wurf(i, HITS[i]) for i in HUSE]
 
@@ -160,7 +170,8 @@ def update(f):
             ix = np.clip(((sg[:, 0] + GE) / (2 * GE) * NBD).astype(np.int32), 0, NBD - 1); iy = np.clip(((sg[:, 1] + GE) / (2 * GE) * NBD).astype(np.int32), 0, NBD - 1)
             Wt = np.bincount(iy * NBD + ix, weights=(sr ** 2 * 1e5), minlength=NBD * NBD)
         Wt = Wt.reshape(NBD, NBD).astype(np.float32); Wb = 0.6 * gblur(Wt, float(E('BS1', '1.6'))) + 0.4 * gblur(Wt, float(E('BS2', '5.0')))
-        a_ = float(E('BAM', '0.95')) * (1 - np.exp(-float(E('BK', '2.2')) * Wb)) * BMASK
+        gbl = sstep((t - float(E('TG0', '1.4'))) / float(E('TG1', '0.8'))); BMt = 1 - gbl * (1 - BMASK) * 1.0; BMt = np.where(np.abs(GXg) < 1.0, BMt, 0) * (np.abs(GYg) < 1.0)
+        a_ = float(E('BAM', '0.95')) * (1 - np.exp(-float(E('BK', '2.2')) * Wb * (1 + float(E('FRAY', '0.55')) * FRN))) * BMt
         col = np.array(W_.h['col'], np.float32); thin = float(E('BTHIN', '0.30')) * (1 - a_ / float(E('BAM', '0.95')))
         cols = [np.clip(col[c] * (1 - thin) + 0.93 * thin, 0, 1) for c in range(3)]
         if dry > 0:
