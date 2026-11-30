@@ -1,4 +1,4 @@
-# farbwurf.py v0.2 · 30.11.2026
+# farbwurf.py v0.3 · 30.11.2026
 # Skizze "geschleuderte Farbe" von oben, reines numpy (ohne Blender):
 # Farbteilchen fliegen ballistisch aus dem Schlagpunkt, werden als Dichtefeld mit
 # Schwelle gezeichnet (zusammenhaengende Lappen, Faeden, Tropfen) und faerben das
@@ -12,6 +12,7 @@ S = int(os.environ.get("S", 720))
 FPS = 24
 NF = int(os.environ.get("NF", 96))
 SEED = int(os.environ.get("SEED", 7))
+SPRAY = float(os.environ.get("SPRAY", 1.0))  # 1 = wie v0.2, 2..3 = viel Spritzer
 WET = float(os.environ.get("WET", 0.6))  # 0 pastos-staubig .. 1 feucht-fluessig
 rng = np.random.default_rng(SEED)
 os.makedirs(OUT, exist_ok=True)
@@ -34,7 +35,7 @@ paper_grain = gaussian_filter(rng.normal(0, 1, (S, S)), 0.8) * 0.5 + gaussian_fi
 
 def emit(center, n):
     cx, cy = (center[0] + 1) / 2, (1 - center[1]) / 2
-    nfil = rng.integers(16, 24)
+    nfil = int(rng.integers(16, 24) * SPRAY ** 0.6)
     ang = rng.uniform(0, 2 * np.pi, nfil)
     wj = rng.pareto(1.2, nfil) + 0.25
     wj /= wj.sum()
@@ -53,12 +54,20 @@ def emit(center, n):
     off = rng.normal(0, 1, n) * width[j]
     core = rng.random(n) < 0.42
     sp[core] = rng.lognormal(-2.0, 0.75, core.sum()) * (1 + 0.5 * np.cos(rng.integers(5, 9) * rng.uniform(0, 2 * np.pi, core.sum()))); a[core] = rng.uniform(0, 2 * np.pi, core.sum())
-    spat = rng.random(n) < 0.03
-    sp[spat] = rng.uniform(0.3, 1.6, spat.sum()); a[spat] = rng.uniform(0, 2 * np.pi, spat.sum())
+    spat = rng.random(n) < min(0.03 * SPRAY, 0.30)
+    ns = int(spat.sum())
+    # Spritzer als Tropfengruppen: gleiche Bahn, kleine Streuung -> runde Tropfen unterschiedlicher Groesse
+    ng = max(12, int(70 * SPRAY))
+    gw = rng.pareto(1.1, ng) + 0.2; gw /= gw.sum()
+    gi = rng.choice(ng, ns, p=gw)
+    gsp = rng.uniform(0.25, 1.9, ng) * (0.7 + 0.6 * rng.random(ng))
+    gang = rng.uniform(0, 2 * np.pi, ng)
+    sp[spat] = gsp[gi] + rng.normal(0, 0.004, ns); a[spat] = gang[gi] + rng.normal(0, 0.004, ns)
     vz = 0.35 + 0.75 * u + rng.normal(0, 0.03, n)
     vz[core] = rng.uniform(0.05, 0.4, core.sum())
+    vz[spat] = rng.uniform(0.25, 0.9, ns)[gi] if ns else vz[spat]
     m = rng.lognormal(0, 0.5, n)
-    m[spat] *= 0.5
+    m[spat] *= 0.9
     return dict(x=np.full(n, cx), y=np.full(n, cy), vx=np.cos(a) * sp, vy=np.sin(a) * sp,
                 z=np.full(n, 0.002), vz=vz, m=m, air=np.ones(n, bool), u=u, uc=uc, off=off,
                 ca=np.cos(a), sa=np.sin(a), curve=curve[j], core=core | spat, t=0.0, c0=(cx, cy))
