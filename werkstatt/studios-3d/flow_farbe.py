@@ -1,4 +1,4 @@
-# Leotio Studios Flow-Farbe v0.3 · 30.11.2026: v0.3: Wurfrichtung (THROW), gestreckter Klecks mit Zungen ohne Loch, feinere Oberflaeche (14000 Kern-Blobs), gebogene unregelmaessig reissende Faeden, Rille nur beim Einziehen frei, Rand ausgefranst; v0.2: v0.2: Material per Set-Material-Knoten (v0.1 war weiss), unregelmaessiger Klecks, gebogene gerichtete Faecher, weniger Perlen; v0.1: geschleuderte feuchte Farbe: Straenge (Ligamente) aus Blobs, die per Points-to-Volume/Volume-to-Mesh zu zusammenhaengenden Faeden und Tropfen verschmelzen; Klecks mit Kranz, Satellitentropfen; Boden-Faerbung aus den gelandeten Spuren derselben Farbe, kein Materialwechsel. Aufruf: blender -b --python flow_farbe.py -- AUSGABEORDNER
+# Leotio Studios Flow-Farbe v0.4 · 30.11.2026: v0.4: Mesh-Glaettung (Blur Position), schmale zerrissene Zungen mit Tropfen, eigene Blau-Form, Rillen weich (Farbe zieht an der Kante zurueck, Rand satter), lasierend-unregelmaessige Faerbung, Staubhauch aus Spritzern; v0.3: v0.3: Wurfrichtung (THROW), gestreckter Klecks mit Zungen ohne Loch, feinere Oberflaeche (14000 Kern-Blobs), gebogene unregelmaessig reissende Faeden, Rille nur beim Einziehen frei, Rand ausgefranst; v0.2: v0.2: Material per Set-Material-Knoten (v0.1 war weiss), unregelmaessiger Klecks, gebogene gerichtete Faecher, weniger Perlen; v0.1: geschleuderte feuchte Farbe: Straenge (Ligamente) aus Blobs, die per Points-to-Volume/Volume-to-Mesh zu zusammenhaengenden Faeden und Tropfen verschmelzen; Klecks mit Kranz, Satellitentropfen; Boden-Faerbung aus den gelandeten Spuren derselben Farbe, kein Materialwechsel. Aufruf: blender -b --python flow_farbe.py -- AUSGABEORDNER
 import bpy, math, os, sys, time, json, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scene
@@ -48,10 +48,14 @@ def gblur(A, s):
     return np.fft.irfft2(F * np.exp(-2 * np.pi ** 2 * s ** 2 * (fx ** 2 + fy ** 2)), s=A.shape)
 _ug, _vg = (GXg + 1.0) / 0.01, (1.0 - GYg) / 0.01; _W = 7.881; _m = 0.2
 _grd = ((_ug < _W + _m) | (_ug > 200 - _W - _m) | (_vg < _W + _m) | (_vg > 200 - _W - _m) | ((_ug > 54.638 - _m) & (_ug < 62.519 + _m) & (_vg < 145.362 + _m)) | ((_vg > 137.481 - _m) & (_vg < 145.362 + _m) & (_ug > 54.638 - _m)))
-BMASK = np.clip(1.0 - gblur(_grd.astype(np.float32), 1.0), 0, 1) * ((np.abs(GXg) < 1.0) & (np.abs(GYg) < 1.0))
+BMASK = np.clip(1.0 - gblur(_grd.astype(np.float32), 2.2), 0, 1) * ((np.abs(GXg) < 1.0) & (np.abs(GYg) < 1.0))
+GSOFT = np.clip(gblur(_grd.astype(np.float32), 3.0) * 1.8, 0, 1)
+def groove_soft(x, y):   # 0 = weit weg von der Rille, 1 = in der Rille (weicher Uebergang ueber ~1 cm)
+    ix = np.clip(((x + GE) / (2 * GE) * NBD).astype(np.int32), 0, NBD - 1); iy = np.clip(((y + GE) / (2 * GE) * NBD).astype(np.int32), 0, NBD - 1); return GSOFT[iy, ix]
 def in_groove(x, y):   # Rillenmaske fuer Punkte (Logo-Einheiten)
     u, v = (x + 1.0) / 0.01, (1.0 - y) / 0.01
     return (u < _W + 0.5) | (u > 200 - _W - 0.5) | (v < _W + 0.5) | (v > 200 - _W - 0.5) | ((u > 54.638 - 0.5) & (u < 62.519 + 0.5) & (v < 145.362 + 0.5)) | ((v > 137.481 - 0.5) & (v < 145.362 + 0.5) & (u > 54.638 - 0.5))
+LFN = gblur(np.random.default_rng(11).standard_normal((NBD, NBD)).astype(np.float32), 14.0); LFN = LFN / max(float(LFN.std()), 1e-6)   # grosse Flecken: lasierend bis satt
 FRN = gblur(np.random.default_rng(9).standard_normal((NBD, NBD)).astype(np.float32), 2.2); FRN = FRN / max(float(FRN.std()), 1e-6)   # ausgefranster Rand
 PGR = gblur(np.random.default_rng(5).standard_normal((NBD, NBD)).astype(np.float32), 0.8); PGR = PGR / max(float(PGR.std()), 1e-6)
 
@@ -59,7 +63,7 @@ class Wurf:
     """Alle Spuren eines Schlags: Schwall (gestreckt, schraeg), Kern-Klecks mit Zungen, Straenge (gebogen, reissen in ungleiche Tropfen), Spritzer."""
     def __init__(self, hi, h):
         rng = np.random.default_rng(300 + hi); self.h = h; self.hi = hi; px, py = h['p']
-        THR = [float(v) for v in E('THROW', '-0.65,-2.45').split(',')]; TH0 = THR[hi % len(THR)]; self.TH0 = TH0; FANW = float(E('FAN', '0.45'))
+        THR = [float(v) for v in E('THROW', '-0.65,-2.2').split(',')]; TH0 = THR[hi % len(THR)]; self.TH0 = TH0; PHI = [dict(fan=0.40, stretch=0.9, rfin=0.23, nt=7, nth=12), dict(fan=0.85, stretch=1.55, rfin=0.27, nt=9, nth=16)][hi % 2]; FANW = float(E('FAN', PHI['fan']))
         def pick_th():
             u = rng.random()
             if u < float(E('BACKP', '0.10')): return TH0 + np.pi + rng.normal(0, 0.6)   # wenige entgegen
@@ -76,7 +80,7 @@ class Wurf:
                 S.append(add_strand(th0 + np.radians(rng.normal(0, 3.0)) * (k + 1) * 0.6, el0 + np.radians(rng.normal(0, 3)), v0 * rng.uniform(0.9, 1.1), rng.uniform(0.0045, 0.0095) * float(E('TH', '1.0')), rng.uniform(0.07, 0.15))); g += 1
         for si in range(NS):   # einzelne ungleich duenne Faeden
             S.append(add_strand(pick_th(), np.radians(rng.uniform(6, 50)), float(np.exp(rng.normal(np.log(float(E('VSTR', '4.4'))), 0.45))), float(np.exp(rng.normal(np.log(0.0028), 0.35))) * float(E('TH', '1.0')), rng.uniform(0.05, 0.12))); g += 1
-        ND = int(E('NDRP', '2200')); lr = np.exp(rng.normal(np.log(0.0024), 0.5, ND)).clip(0.0012, 0.012)   # Spritzer unterschiedlicher Groesse
+        ND = int(E('NDRP', '4500')); lr = np.exp(rng.normal(np.log(0.0020), 0.55, ND)).clip(0.0011, 0.012)   # Spritzer unterschiedlicher Groesse
         thd = np.array([pick_th() if rng.random() < 0.8 else rng.uniform(0, 6.3) for _ in range(ND)])
         S.append(dict(curv=rng.normal(0, 0.9, ND), th=thd, el=np.radians(rng.uniform(5, 65, ND)), v=np.exp(rng.normal(np.log(4.0), 0.5, ND)), r0=lr, tau=rng.uniform(0, 0.14, ND), grp=np.full(ND, g), idx=np.zeros(ND, int), lam1=np.full(ND, 5.0), lam2=np.full(ND, 12.0), ph1=np.zeros(ND), ph2=np.zeros(ND), kind=np.ones(ND, np.int8)))
         self.A = {k: np.concatenate([s_[k] for s_ in S]) for k in S[0]}; A = self.A; n = len(A['th'])
@@ -85,16 +89,23 @@ class Wurf:
         self.sl = (self.vz + np.sqrt(self.vz ** 2 + 2 * GRAV * (self.z0 - 0.003))) / GRAV
         # Kern-Klecks (gefuellt, in Wurfrichtung gestreckt) und Zungen
         NC = int(E('NCORE', '14000')); u1 = rng.random(NC); ph = rng.uniform(0, 2 * np.pi, NC)
-        hk = rng.integers(2, 11, 6); ha = rng.uniform(0.05, 0.18, 6) * float(E('RIRR', '1.0')); hp = rng.uniform(0, 6.3, 6)
-        env = 1 + sum(ha[i] * np.sin(hk[i] * ph + hp[i]) for i in range(6)) + float(E('STRETCH', '0.9')) * np.clip(np.cos(ph - TH0), 0, 1) ** 2
-        Rf = float(E('RFIN', '0.24')) * env * np.sqrt(u1)
+        hk = rng.integers(2, 9, 6); ha = rng.uniform(0.04, 0.12, 6) * float(E('RIRR', '1.4')); hp = rng.uniform(0, 6.3, 6)
+        env = 1 + sum(ha[i] * np.sin(hk[i] * ph + hp[i]) for i in range(6)) + float(E('STRETCH', PHI['stretch'])) * np.clip(np.cos(ph - TH0), 0, 1) ** 2
+        Rf = float(E('RFIN', PHI['rfin'])) * env * np.sqrt(u1)
         fx = px + Rf * np.cos(ph); fy = py + Rf * np.sin(ph); cr0 = 0.06 * np.sqrt(rng.random(NC)); sx = px + cr0 * np.cos(ph); sy = py + cr0 * np.sin(ph)
         crad = float(E('CRAD', '0.0085')) * rng.uniform(0.8, 1.25, NC); tsc = np.full(NC, 1.0)
-        NT = int(E('NTONG', '6')); NPT = int(E('NPTONG', '1500')); TX, TY, TS, TR = [], [], [], []
+        NT = int(E('NTONG', PHI['nt'])); NPT = int(E('NPTONG', '1300')); NTH = int(E('NTHR', PHI['nth'])); TX, TY, TS, TR = [], [], [], []
         for k in range(NT):
-            tht = TH0 + (np.pi + rng.normal(0, 0.5) if k >= NT - 2 else rng.normal(0, 0.5)); Lt = float(np.exp(rng.normal(np.log(0.55), 0.4))) * (0.35 if k >= NT - 2 else 1.0); wt = rng.uniform(0.022, 0.05)
+            tht = TH0 + (np.pi + rng.normal(0, 0.5) if k >= NT - 2 else rng.normal(0, 0.5)); Lt = float(np.exp(rng.normal(np.log(0.55), 0.4))) * (0.35 if k >= NT - 2 else 1.0); wt = rng.uniform(0.013, 0.030)
             ss = Lt * rng.random(NPT) ** 0.8; lat = rng.normal(0, 1, NPT) * wt * (1 - ss / Lt) ** 0.7; d0 = 0.10 + ss
             TX.append(px + np.cos(tht) * d0 - np.sin(tht) * lat); TY.append(py + np.sin(tht) * d0 + np.cos(tht) * lat); TS.append(0.6 + 2.0 * Lt * (ss / Lt)); TR.append(float(E('CRAD', '0.0085')) * (0.45 + 0.55 * (1 - ss / Lt) ** 0.6) * rng.uniform(0.8, 1.2, NPT))
+            # Tropfen an der Spitze: einzelne Blobs jenseits der Zunge, ungleich gross
+            nd = int(rng.integers(6, 18)); sd = Lt * (1.05 + 0.9 * rng.random(nd)); ld = rng.normal(0, 0.012, nd)
+            TX.append(px + np.cos(tht) * (0.10 + sd) - np.sin(tht) * ld); TY.append(py + np.sin(tht) * (0.10 + sd) + np.cos(tht) * ld); TS.append(0.6 + 2.0 * Lt * np.ones(nd)); TR.append(np.exp(rng.normal(np.log(0.0032), 0.45, nd)).clip(0.0016, 0.008))
+        for k in range(NTH):   # feine Faeden am Klecksrand
+            tht = TH0 + rng.normal(0, 0.9) + (np.pi if rng.random() < 0.15 else 0); Lt = float(np.exp(rng.normal(np.log(0.30), 0.45))); npt = 500; ss = Lt * rng.random(npt) ** 0.9; lat = rng.normal(0, 1, npt) * 0.0035 * (1 - ss / Lt)
+            d0 = 0.09 + ss; hole = (np.sin(ss / Lt * rng.uniform(9, 22) + rng.uniform(0, 6.3)) > rng.uniform(-0.2, 0.6))   # unterbrochen: reisst in Stuecke
+            TX.append((px + np.cos(tht) * d0 - np.sin(tht) * lat)[hole]); TY.append((py + np.sin(tht) * d0 + np.cos(tht) * lat)[hole]); TS.append((0.6 + 2.0 * Lt * (ss / Lt))[hole]); TR.append((0.0020 + 0.0016 * (1 - ss / Lt))[hole])
         TXa, TYa, TSa, TRa = [np.concatenate(v) for v in (TX, TY, TS, TR)]
         self.fx = np.concatenate([fx, TXa]); self.fy = np.concatenate([fy, TYa]); self.sx = np.concatenate([sx, px + 0.04 * rng.standard_normal(len(TXa))]); self.sy = np.concatenate([sy, py + 0.04 * rng.standard_normal(len(TXa))])
         self.crad = np.concatenate([crad, TRa]); self.tsc = np.concatenate([tsc, TSa]); self.fall0 = float(E('FALL', '0.09'))
@@ -110,7 +121,7 @@ class Wurf:
         z = np.where(landed, r * 0.55, np.maximum(z, r)); r = np.where(landed, r * float(E('SPREAD', '1.5')), r)
         ok = on & (r > 3e-4)
         gb = sstep((t - float(E('TG0', '1.4'))) / float(E('TG1', '0.8')))   # Rillen werden erst beim Einziehen frei
-        gr = in_groove(x, y) | (np.abs(x) > 1.0) | (np.abs(y) > 1.0); r = np.where(gr & landed, r * (1 - gb), r); ok &= r > 3e-4
+        gso = np.maximum(groove_soft(x, y), ((np.abs(x) > 1.0) | (np.abs(y) > 1.0)).astype(np.float32)); r = np.where(landed, r * (1 - gb * sstep(gso * 1.5)), r); ok &= r > 3e-4
         # Schwall/Kern: erst gestreckt schraeg einfliegend, dann Auftreffen und Zerfliessen zu Klecks mit Zungen
         impact = t >= 0; fall = np.clip(1 - (t + self.fall0) / self.fall0, 0, 1)
         dxu, dyu = np.cos(TH0), np.sin(TH0); relx, rely = self.sx - px, self.sy - py; al = relx * dxu + rely * dyu
@@ -118,7 +129,7 @@ class Wurf:
         xs = self.sx + (-dxu * 0.5 * fall) + (al * 1.6 * fall) * dxu; ys = self.sy + (-dyu * 0.5 * fall) + (al * 1.6 * fall) * dyu
         xc = np.where(impact, self.sx + (self.fx - self.sx) * spr, xs); yc = np.where(impact, self.sy + (self.fy - self.sy) * spr, ys)
         rcd = self.crad * (1 + 0.8 * spr * impact); zc = np.where(impact, rcd * (0.75 - 0.3 * spr), 0.05 + 0.7 * fall ** 2 + self.crad)
-        grc = in_groove(xc, yc) | (np.abs(xc) > 1.0) | (np.abs(yc) > 1.0); rcd = np.where(grc & impact, rcd * (1 - gb), rcd)
+        gsc = np.maximum(groove_soft(xc, yc), ((np.abs(xc) > 1.0) | (np.abs(yc) > 1.0)).astype(np.float32)); rcd = np.where(impact, rcd * (1 - gb * sstep(gsc * 1.5)), rcd)
         okc = (t > -self.fall0) & (rcd > 3e-4)
         P = np.concatenate([np.stack([x[ok], y[ok], z[ok]], 1), np.stack([xc[okc], yc[okc], zc[okc]], 1)]).astype(np.float32)
         R = np.concatenate([r[ok], rcd[okc]]).astype(np.float32)
@@ -133,10 +144,10 @@ def mk_obj(name, col):
     gt = bpy.data.node_groups.new('Farbe_' + name, 'GeometryNodeTree')
     gt.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); gt.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
     gi = gt.nodes.new('NodeGroupInput'); go = gt.nodes.new('NodeGroupOutput'); p2v = gt.nodes.new('GeometryNodePointsToVolume'); v2m = gt.nodes.new('GeometryNodeVolumeToMesh')
-    sm = gt.nodes.new('GeometryNodeSetShadeSmooth'); smat = gt.nodes.new('GeometryNodeSetMaterial'); na = gt.nodes.new('GeometryNodeInputNamedAttribute'); na.data_type = 'FLOAT'; na.inputs['Name'].default_value = 'rad'
+    sm = gt.nodes.new('GeometryNodeSetShadeSmooth'); bpos = gt.nodes.new('GeometryNodeInputPosition'); blr = gt.nodes.new('GeometryNodeBlurAttribute'); blr.data_type = 'FLOAT_VECTOR'; spos = gt.nodes.new('GeometryNodeSetPosition'); smat = gt.nodes.new('GeometryNodeSetMaterial'); na = gt.nodes.new('GeometryNodeInputNamedAttribute'); na.data_type = 'FLOAT'; na.inputs['Name'].default_value = 'rad'
     p2v.inputs['Resolution Mode'].default_value = 'Size'; p2v.inputs['Voxel Size'].default_value = VOX; p2v.inputs['Density'].default_value = 1.0
     v2m.inputs['Resolution Mode'].default_value = 'Grid'; v2m.inputs['Threshold'].default_value = float(E('THR', '0.5')); v2m.inputs['Adaptivity'].default_value = 0.0
-    gt.links.new(gi.outputs[0], p2v.inputs['Points']); gt.links.new(na.outputs['Attribute'], p2v.inputs['Radius']); gt.links.new(p2v.outputs[0], v2m.inputs['Volume']); gt.links.new(v2m.outputs[0], sm.inputs['Mesh']); gt.links.new(sm.outputs[0], smat.inputs['Geometry']); gt.links.new(smat.outputs[0], go.inputs[0])
+    gt.links.new(gi.outputs[0], p2v.inputs['Points']); gt.links.new(na.outputs['Attribute'], p2v.inputs['Radius']); gt.links.new(p2v.outputs[0], v2m.inputs['Volume']); blr.inputs['Iterations'].default_value = int(E('SMOOTH', '6')); gt.links.new(bpos.outputs[0], blr.inputs['Value']); gt.links.new(v2m.outputs[0], spos.inputs['Geometry']); gt.links.new(blr.outputs[0], spos.inputs['Position']); gt.links.new(spos.outputs[0], sm.inputs['Mesh']); gt.links.new(sm.outputs[0], smat.inputs['Geometry']); gt.links.new(smat.outputs[0], go.inputs[0])
     ob.modifiers.new('farbe', 'NODES').node_group = gt
     m = bpy.data.materials.new('F_' + name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = tuple(col) + (1,)
     b.inputs['Roughness'].default_value = float(E('ROUGH', '0.5')); 
@@ -160,7 +171,8 @@ def update(f):
         me.clear_geometry(); n = len(P)
         if n:
             me.vertices.add(n); me.vertices.foreach_set('co', P.ravel()); a = me.attributes.new('rad', 'FLOAT', 'POINT'); a.data.foreach_set('value', R); me.update()
-        soak = sstep((t - TSOAK0) / TSOAK1); ob.scale = (1, 1, 1 - 0.97 * soak); dry = sstep((t - TDRY0) / TDRY1)
+        soak = sstep((t - TSOAK0) / TSOAK1); ob.scale = (1, 1, 1 - 0.995 * soak); ob.hide_render = bool(soak > 0.97)   # am Ende bleibt nur die Faerbung (kein Z-Fight)
+        dry = sstep((t - TDRY0) / TDRY1)
         bsdf.inputs['Roughness'].default_value = float(E('ROUGH', '0.5')) * (1 - dry) + 0.95 * dry
         try: bsdf.inputs['Specular IOR Level'].default_value = float(E('SPEC', '0.35')) * (1 - dry)
         except Exception: pass
@@ -170,13 +182,13 @@ def update(f):
             ix = np.clip(((sg[:, 0] + GE) / (2 * GE) * NBD).astype(np.int32), 0, NBD - 1); iy = np.clip(((sg[:, 1] + GE) / (2 * GE) * NBD).astype(np.int32), 0, NBD - 1)
             Wt = np.bincount(iy * NBD + ix, weights=(sr ** 2 * 1e5), minlength=NBD * NBD)
         Wt = Wt.reshape(NBD, NBD).astype(np.float32); Wb = 0.6 * gblur(Wt, float(E('BS1', '1.6'))) + 0.4 * gblur(Wt, float(E('BS2', '5.0')))
-        gbl = sstep((t - float(E('TG0', '1.4'))) / float(E('TG1', '0.8'))); BMt = 1 - gbl * (1 - BMASK) * 1.0; BMt = np.where(np.abs(GXg) < 1.0, BMt, 0) * (np.abs(GYg) < 1.0)
-        a_ = float(E('BAM', '0.95')) * (1 - np.exp(-float(E('BK', '2.2')) * Wb * (1 + float(E('FRAY', '0.55')) * FRN))) * BMt
+        dryx = sstep((t - 0.6) / 1.2); gbl = sstep((t - float(E('TG0', '1.4'))) / float(E('TG1', '0.8'))); BMt = 1 - gbl * (1 - BMASK) * 1.0; BMt = np.where(np.abs(GXg) < 1.0, BMt, 0) * (np.abs(GYg) < 1.0)
+        a_ = np.clip(1 + float(E('LASUR', '0.22')) * dryx * LFN, 0.55, 1.15) * float(E('BAM', '0.95')) * (1 - np.exp(-float(E('BK', '2.2')) * Wb * (1 + float(E('FRAY', '0.55')) * FRN))) * BMt
         col = np.array(W_.h['col'], np.float32); thin = float(E('BTHIN', '0.30')) * (1 - a_ / float(E('BAM', '0.95')))
         cols = [np.clip(col[c] * (1 - thin) + 0.93 * thin, 0, 1) for c in range(3)]
         if dry > 0:
             rim = np.clip((a_ - gblur(a_, 7.0)) * 5.0, 0, 1); gr = 1 + float(E('GRAN', '0.05')) * dry * PGR
-            cols = [np.clip(cc * gr * (1 - float(E('RIMD', '0.12')) * dry * rim), 0, 1) for cc in cols]
+            cols = [np.clip(cc * gr * (1 - float(E('RIMD', '0.22')) * dry * rim), 0, 1) for cc in cols]
         arr = np.stack(cols + [a_], -1).astype(np.float32); img.pixels.foreach_set(arr.ravel()); img.update()
 t0 = time.time()
 FL = [int(v) for v in E('FRAMES').split(',') if v.strip()] if E('FRAMES') else list(range(1, TF + 1))
