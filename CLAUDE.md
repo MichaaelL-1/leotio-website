@@ -1,3 +1,5 @@
+Regeln: siehe AGENTS.md (gilt für Claude und Codex gleichermaßen; zentral `MichaaelL-1/klassikkult-app` docs/uebergabe/REGELN.md).
+
 # Hinweise für Claude
 
 Statische Website der Leotio GmbH, siehe `README.md`. Seiten aus `src/` mit `python3 build.py` erzeugen.
