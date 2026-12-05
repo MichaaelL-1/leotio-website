@@ -105,6 +105,7 @@
     cv.width = W; cv.height = H; cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
     var r = z.getBoundingClientRect();
     box = { x: r.left + window.scrollX, y: r.top + window.scrollY, s: r.width };
+    if (typeof window.LeotioFlugStart === 'function') { FL = window.LeotioFlugStart(box) || null; window.LeotioFlugStart = null; }   // Studios: Zeichen beginnt an der Stelle der Startseite
     var m = box.s * 0.12, side = Math.max(8, Math.round((box.s + 2 * m) * dpr));
     var c = document.createElement('canvas'); c.width = side; c.height = side;
     var x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, side, side); x.fillStyle = '#fff';
@@ -330,7 +331,7 @@
   window.LeotioPapier = {
     box: function () { return box && !sheet ? { x: box.x + cur[0], y: box.y + cur[1], s: box.s } : null; },
     praegung: function (v) { PM = v; kick(); },
-    flug: function (dx, dy, sc) { FL = [dx, dy, sc]; kick(); },
+    flug: function (dx, dy, sc) { FL = dx || dy || sc !== 1 ? [dx, dy, sc] : null; kick(); },
     mitte: function (dur, cb) {
       if (!box || sheet) { if (cb) cb(); return; }
       if (playing || leaving) finish();

@@ -214,7 +214,7 @@ body:has(.appbar) > .top, body:has(.appbar) > footer { max-width: 720px; }
 .top .haupt { margin-left: auto; margin-right: 12px; font-size: 13px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
 .top .haupt a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 8px; color: var(--muted); }
 .top .haupt a:hover { color: var(--ink); }
-.zu-studios .hero .text > *, .zu-studios .jetzt .punkt { opacity: 0; transition-duration: .45s; transition-delay: 0s; }
+.zu-studios .hero .text > *, .zu-studios .jetzt .punkt { opacity: 0; transition-duration: .2s; transition-delay: 0s; }
 /* Bühne: Zeichen in der Fenstermitte, gleiche Größe wie auf der Startseite */
 .fw-buehne { position: absolute; left: 0; top: 0; width: 100%; height: 100vh; height: 100svh; display: flex; align-items: center; justify-content: center; padding: 0; pointer-events: none; }
 .fw-buehne .figure { display: flex; }
@@ -223,7 +223,7 @@ html:not(.fw) .fw-buehne { display: none; }
 .fw-film, .fw-blatt { position: absolute; z-index: 2; pointer-events: none; }
 .fw-film video { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; }
 .fw-film canvas, .fw-blatt img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
-.fw-blatt { transform-origin: 0 0; will-change: transform; }
+.fw-film, .fw-blatt { transform-origin: 0 0; will-change: transform; }
 .fw-blatt img { opacity: 0; transition: opacity .2s ease; }
 .fw-blatt.gleich img { transition: none; }
 .fw-blatt.langsam img { transition-duration: .8s; }
