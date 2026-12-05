@@ -5,10 +5,12 @@
    (Außenkontur, Zirkel 1 : √2, Lote, Innenkonturen), das Zeichen wird ins Papier gedrückt, dann erscheint der Druck.
    Klick oder Taste überspringt, Klick auf das kleine Logo oben links spielt erneut (nur hier auf der Startseite), ebenso Adresse #intro.
    Ohne WebGL2 bleibt die CSS-Prägung, bei „Bewegung reduzieren“ entfällt der Auftakt. */
-(function () {
+// Im Kopf geladen (Studios) wartet das Skript auf den Seitenaufbau und zeichnet noch vor dem ersten Bild.
+(function (main) { if (document.body) main(); else document.addEventListener('DOMContentLoaded', main); })(function () {
   var root = document.documentElement;
   var fig = document.querySelector('.hero .figure'), z = fig && fig.querySelector('.zeichen');
   var sheet = !z;
+  if (root.classList.contains('fw') && root.classList.contains('fw-fertig')) return;   // Studios ohne Film: Farbgrund statt Papier
   function plain() { root.classList.remove('intro', 'papier'); }
   var cv = document.createElement('canvas');
   cv.className = 'papier-bg'; cv.setAttribute('aria-hidden', 'true');
@@ -105,6 +107,7 @@
     cv.width = W; cv.height = H; cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
     var r = z.getBoundingClientRect();
     box = { x: r.left + window.scrollX, y: r.top + window.scrollY, s: r.width };
+    if (typeof window.LeotioFlugStart === 'function') { FL = window.LeotioFlugStart(box) || null; window.LeotioFlugStart = null; }   // Studios: Zeichen beginnt an der Stelle der Startseite
     var m = box.s * 0.12, side = Math.max(8, Math.round((box.s + 2 * m) * dpr));
     var c = document.createElement('canvas'); c.width = side; c.height = side;
     var x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, side, side); x.fillStyle = '#fff';
@@ -203,6 +206,9 @@
     return c(0, 1, t);
   }
   var iS = -1e9, playing = false, revealed = true;
+  // Leotio Studios (assets/farbwurf.js): Das Zeichen gleitet in die Fenstermitte (Übergang von der Startseite),
+  // und die Prägung lässt sich ausblenden, sobald das farbige Blatt in den Kopf wandert.
+  var PM = 1, FL = null, tot = false, going = false, gS = 0, gD = 1, gOff = [0, 0], gCb = null;
   function clamp(v) { return Math.max(0, Math.min(1, v)); }
   function play() {
     try { sessionStorage.setItem('leotio-intro', '1'); } catch (e) {}
@@ -253,7 +259,7 @@
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
   function frame(now) {
-    raf = 0; if (!box) return;
+    raf = 0; if (!box || tot) return;
     var e = playing ? now - iS : DONE + 1, more = false, I = 1, Pp = 1, kp;
     if (playing) {
       if (e >= REVEAL) reveal();
@@ -264,19 +270,27 @@
     if (leaving) { kp = clamp((now - lS) / LEAVE); kp = kp * kp * (3 - 2 * kp); Pp = 1 - kp; I = 1 - .75 * kp; more = true; }
     var sp = playing ? glide(clamp((e - SLIDE) / SLIDE_DUR)) : 1;
     cur = [off[0] * (1 - sp), off[1] * (1 - sp)];
+    if (gCb || going || gOff[0] || gOff[1]) {
+      var gt = going ? glide(clamp((now - gS) / gD)) : 1; cur = [gOff[0] * gt, gOff[1] * gt];
+      if (going) { if (now - gS >= gD) { going = false; var cb = gCb; gCb = null; if (cb) setTimeout(cb, 0); } else more = true; }
+    }
     var r = rest(), ax = r[0], ay = r[1];
     if (!playing && tx !== null) { ax = tx; ay = ty; }
-    if (first) { lx = ax; ly = ay; first = false; }
+    if (first) { first = false; lx = ax; ly = ay;
+      var ls = window.LeotioLichtStart;   // Studios: Das Licht steht zuerst dort, wo es auf der Startseite stand
+      if (ls) { window.LeotioLichtStart = null; lx = tx = ls[0] + window.scrollX; ly = ty = ls[1] + window.scrollY; } }
     var f = reduce || (playing && e < SLIDE + SLIDE_DUR) ? 1 : .12; lx += (ax - lx) * f; ly += (ay - ly) * f;
     var nt = darkQ.matches ? 1 : 0; night += (nt - night) * (reduce ? 1 : .08);
     if (Math.abs(ax - lx) + Math.abs(ay - ly) > .3 || Math.abs(nt - night) > .002) more = true;
     var vw = window.innerWidth * dpr, vh = window.innerHeight * dpr;
-    gl.uniform4f(U.uTex, texRect[0] + cur[0] * dpr, texRect[1] - cur[1] * dpr, texRect[2], texRect[3]);
+    if (FL && box) { var fm = box.s * .12;   // Flug: Zeichen verschoben und verkleinert (Bezug: linke obere Ecke)
+      gl.uniform4f(U.uTex, (box.x + cur[0] + FL[0] - fm * FL[2]) * dpr, H - (box.y + cur[1] + FL[1] + (box.s + fm) * FL[2]) * dpr, texRect[2] * FL[2], texRect[3] * FL[2]);
+    } else gl.uniform4f(U.uTex, texRect[0] + cur[0] * dpr, texRect[1] - cur[1] * dpr, texRect[2], texRect[3]);
     gl.uniform2f(U.uVp, vw, vh);
     gl.uniform2f(U.uOff, sheet ? 0 : -cur[0] * dpr, sheet ? -Math.round(window.scrollY * dpr) : cur[1] * dpr);   // Faser gleitet mit dem Zeichen
     if (sheet) gl.uniform2f(U.uAmb, .9, .3); else gl.uniform2f(U.uAmb, .74, .16);
     gl.uniform3f(U.uL, lx * dpr, H - ly * dpr, Math.max(Math.min(vw, vh) * .42, Math.max(vw, vh) * .3));
-    gl.uniform1f(U.uI, I); gl.uniform1f(U.uNight, night); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uP, Pp * tiefe());
+    gl.uniform1f(U.uI, I); gl.uniform1f(U.uNight, night); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uP, Pp * tiefe() * PM);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (more) kick();
   }
@@ -299,7 +313,7 @@
     if (!a || a.classList.contains('home-link')) { ev.preventDefault(); ev.stopPropagation(); }
   }, true);
   document.addEventListener('keydown', function () { if (playing || leaving) finish(); });
-  if (!reduce && !sheet) {
+  if (!reduce && !sheet && !root.classList.contains('fw')) {
     var home = document.querySelector('.top .home-link');
     if (home) home.addEventListener('click', function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || playing || leaving) return;
@@ -318,6 +332,22 @@
     if (playing) { center(); pencil(); var el = performance.now() - iS; anims.forEach(function (a) { a.currentTime = el; }); }
     kick();
   }, 150); });
+  window.LeotioPapier = {
+    box: function () { return box && !sheet ? { x: box.x + cur[0], y: box.y + cur[1], s: box.s } : null; },
+    praegung: function (v) { PM = v; kick(); },
+    flug: function (dx, dy, sc) { FL = dx || dy || sc !== 1 ? [dx, dy, sc] : null; kick(); },
+    mitte: function (dur, cb) {
+      if (!box || sheet) { if (cb) cb(); return; }
+      if (playing || leaving) finish();
+      gOff = [document.documentElement.clientWidth / 2 - (box.x + box.s / 2), window.scrollY + window.innerHeight / 2 - (box.y + box.s / 2)];
+      going = true; gS = performance.now(); gD = Math.max(1, dur); gCb = cb || null; kick();
+    },
+    zurueck: function () { going = false; gCb = null; gOff = [0, 0]; kick(); },
+    licht: function () { return [lx - window.scrollX, ly - window.scrollY]; },
+    blende: function (v) { cv.style.opacity = v; },
+    aus: function () { tot = true; cv.style.display = 'none'; },
+    neu: function () { build(); kick(); }
+  };
   var started = false;
   function go() {
     if (started) return; started = true;
@@ -325,6 +355,8 @@
     if (sheet) { finish(); return; }
     if ((root.classList.contains('intro') || location.hash === '#intro') && !reduce) play(); else finish();
   }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(go, go);
+  // Studios: sofort zeichnen, damit beim Wechsel von der Startseite kein leeres Bild steht (die Bühne hängt nicht an der Schrift)
+  if (root.classList.contains('fw')) { go(); if (box) frame(performance.now()); }
+  else if (document.fonts && document.fonts.ready) document.fonts.ready.then(go, go);
   setTimeout(go, 1500);
-})();
+});
