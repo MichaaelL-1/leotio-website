@@ -1,8 +1,8 @@
-/* Leotio Studios – Farbwurf v2 · 05.12.2026
+/* Leotio Studios – Farbwurf v3 · 05.12.2026
    Studios-Seite: Das geprägte Zeichen steht in der Fenstermitte (wie am Ende des Auftakts der Startseite), der Film wirft
    die fünf Farben darauf, der Falz wird frei, das farbige Blatt wandert verkleinert in den Kopf, die Seite erscheint.
    Erster Besuch: ganzer Film (stumm, mit Ton-Knopf). Danach Kurzfassung (etwa 2 s). Klick oder Taste überspringt.
-   „Bewegung reduzieren“: ohne Animation. Der Film trägt links die Farbe (vormultipliziert), rechts die Deckkraft (1440x720): ein WebGL-Canvas legt die Farbe
+   „Bewegung reduzieren“: ohne Animation. Der Film trägt links die Farbe (vormultipliziert), rechts die Deckkraft (1440x720, 300/7 Bilder je s: bei 1,4-fachem Tempo genau 60): ein WebGL-Canvas legt die Farbe
    deckend über das echte geprägte Zeichen, am Ende gibt sie Falz und Rahmen wieder frei. Stumm läuft er 1,4-fach.
    Startseite: Der Link „Studios“ lässt das Zeichen erst in die Mitte gleiten, dann öffnet sich die Studios-Seite nahtlos. */
 (function () {
