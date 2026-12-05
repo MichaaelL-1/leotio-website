@@ -1,28 +1,35 @@
-/* Leotio Studios – Farbwurf v4 · 05.12.2026
-   Studios-Seite: Die fünf Farben fallen auf das geprägte Zeichen, der Falz reißt wieder auf, das farbige Zeichen wandert
-   verkleinert in den Kopf, die Seite erscheint. Der Film läuft schon, während das Zeichen von seinem Platz auf der
-   Startseite in die Mitte fährt, und noch, während es nach oben links fährt.
+/* Leotio Studios – Farbwurf v5 · 05.12.2026
+   Studios-Seite: Die fünf Farben fallen im gleichmäßigen Takt auf das geprägte Zeichen, Falz und Rahmen öffnen sich als
+   saubere Bahn, das farbige Zeichen wandert verkleinert in den Kopf, das Papier weicht dem hellen Farbgrund, die Seite
+   erscheint. Der Film läuft schon, während das Zeichen von seinem Platz auf der Startseite in die Mitte fährt, und noch,
+   während es nach oben links fährt.
    Film (assets/studios/farbwurf-pack.mp4, 1440x720, 60 Bilder/s, ohne Ton): links Farbe (vormultipliziert), rechts
    Deckkraft; ein WebGL-Canvas legt ihn deckend über das echte Zeichen. Ton (farbwurf-ton.m4a) nur auf Wunsch: Dann
    richtet sich das Tempo des Films nach den Schlägen der Musik.
    Erster Besuch: ganzer Film. Danach Kurzfassung (etwa 2 s). Klick oder Taste überspringt. „Bewegung reduzieren“: ohne. */
-(function () {
+(function (main) { var me = document.currentScript; function go() { main(me); } if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); })(function (me) {
   var root = document.documentElement, KEY = 'leotio-studios-film', VON = 'leotio-zu-studios';
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var me = document.currentScript, base = me ? me.src.replace(/farbwurf\.js.*$/, 'studios/') : 'assets/studios/';
+  var base = me ? me.src.replace(/farbwurf\.js.*$/, 'studios/') : 'assets/studios/';
 
   // ---------- Startseite: Klick auf „Studios“ ----------
   if (!root.classList.contains('fw')) {
+    var warm = false;   // Film schon holen, sobald jemand auf „Studios“ zeigt: Dann beginnt er nach dem Wechsel ohne Wartezeit
+    function waerme(ev) {
+      if (warm || reduce || !(ev.target.closest && ev.target.closest('a[data-zu-studios]'))) return;
+      warm = true; try { fetch(base + 'farbwurf-pack.mp4', { credentials: 'same-origin' }).catch(function () {}); } catch (e) {}
+    }
+    document.addEventListener('pointerover', waerme, { passive: true }); document.addEventListener('touchstart', waerme, { passive: true }); document.addEventListener('focusin', waerme);
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest && ev.target.closest('a[data-zu-studios]');
       if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || reduce) return;
       var P = window.LeotioPapier, b = P && P.box();
       if (!b) return;
       ev.preventDefault();
-      try { sessionStorage.setItem(VON, JSON.stringify({ t: Date.now(), x: b.x - window.scrollX, y: b.y - window.scrollY, s: b.s })); } catch (e) {}
-      var l = document.createElement('link'); l.rel = 'preload'; l.as = 'video'; l.href = base + 'farbwurf-pack.mp4'; document.head.appendChild(l);
+      function merk() { try { sessionStorage.setItem(VON, JSON.stringify({ t: Date.now(), x: b.x - window.scrollX, y: b.y - window.scrollY, s: b.s, l: P.licht ? P.licht() : null })); } catch (e) {} }
+      merk(); waerme(ev);
       root.classList.add('zu-studios');
-      setTimeout(function () { location.href = a.href; }, 220);
+      setTimeout(function () { merk(); location.href = a.href; }, 220);   // Stand des Lichts im Augenblick des Wechsels
     });
     window.addEventListener('pageshow', function (ev) { if (ev.persisted) root.classList.remove('zu-studios'); });
     return;
@@ -46,6 +53,7 @@
   var von = null;
   try { von = JSON.parse(sessionStorage.getItem(VON) || 'null'); sessionStorage.removeItem(VON); } catch (e) {}
   if (!von || !(Date.now() - von.t < 8000) || !von.s) von = null;
+  if (von && von.l && von.l.length === 2) window.LeotioLichtStart = von.l;
   function startPose(b) { return von ? [von.x - (b.x - window.scrollX), von.y - (b.y - window.scrollY), von.s / b.s] : [0, 0, 1]; }
   window.LeotioFlugStart = function (b) { if (!gleitet && !flieg) { pose = startPose(b); setz(pose); } return pose.slice(); };
 
@@ -78,7 +86,8 @@
       if (flieg.film) { tonTakt(); if (now - flieg.t0 > 3500 || video.ended) k = 1; }
       k = Math.min(1, Math.max(0, k)); var e = weich(k), a = flieg.von, b = flieg.nach;
       stell([a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e], flieg.p0 * (1 - Math.min(1, e * 1.6)));
-      if (!flieg.inhalt && k >= .68) { flieg.inhalt = true; root.classList.add('fw-inhalt'); }
+      var Pb = window.LeotioPapier; if (Pb && Pb.blende) Pb.blende(1 - weich(Math.min(1, k / .8)));
+      if (!flieg.inhalt && k >= .8) { flieg.inhalt = true; root.classList.add('fw-inhalt'); }
       if (k >= 1) fertigAb = 1;
     }
     raf = requestAnimationFrame(takt);
@@ -92,6 +101,7 @@
   function fertig() {
     if (zu) return; zu = true;
     root.classList.add('fw-inhalt', 'fw-fertig');
+    setTimeout(function () { var P = window.LeotioPapier; if (P && P.aus) P.aus(); }, 1200);   // der Farbgrund steht, das Papier ruht
     if (video) { try { video.pause(); } catch (e) {} }
     film.remove(); blatt.remove(); if (knoepfe) knoepfe.remove();
     document.removeEventListener('click', klick, true); document.removeEventListener('keydown', taste, true);
@@ -109,6 +119,7 @@
       if (audio) { try { audio.pause(); } catch (e) {} }
       setTimeout(function () { if (video) { try { video.pause(); } catch (e) {} } film.style.display = 'none'; }, 200);
     }
+    root.classList.add('fw-flug');   // ab jetzt liegt der Farbgrund unter dem Papier, das im Flug ausblendet
     flieg = { film: imFilm, t0: performance.now() + (imFilm ? 0 : schnell ? 120 : 0), d: schnell ? 480 : 800, von: pose.slice(), nach: nach, p0: 1, inhalt: false };
     gleit = null; lauf();
   }
@@ -130,10 +141,10 @@
 
   if (modus === 'kurz') { gleit = null; setTimeout(function () { if (von) { gleitLos(); setTimeout(kurz, 500); } else kurz(); }, von ? 60 : 450); return; }
 
-  // Film: Zeiten in Sekunden der Filmdatei (probe/film8.py)
-  var FLUG_AB = 3.8, FERTIG = 4.75;
+  // Film: Zeiten in Sekunden der Filmdatei (film9.py): Würfe ab 0,1 s alle 0,5 s, Bahn 2,65–3,4 s, Ende 3,75 s
+  var FLUG_AB = 2.95, FERTIG = 3.7;
   // Ton: Schläge der Musik (a) und zugehörige Stellen im Film (v); dazwischen weich und monoton
-  var TA = [0, 1.22, 2.23, 3.89, 4.89, 6.58, 7.47, 9.3, 10.6], TV = [0, .25, .75, 1.45, 2.417, 2.983, 3.45, 4.75, 5];
+  var TA = [0, 1.22, 2.23, 3.89, 4.89, 6.58, 7.47, 9.3, 10.6], TV = [0, .2, .7, 1.2, 1.7, 2.2, 2.65, 3.4, 3.75];
   var TM = (function () {   // Steigungen nach Fritsch-Carlson
     var n = TA.length, d = [], m = [], i;
     for (i = 0; i < n - 1; i++) d[i] = (TV[i + 1] - TV[i]) / (TA[i + 1] - TA[i]);
@@ -209,4 +220,4 @@
     wd = setTimeout(function () { if (video && video.currentTime < .1 && !flieg) kurz(); }, 5000);
   }
   setTimeout(los, von ? 30 : 450);
-})();
+});

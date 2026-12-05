@@ -205,11 +205,6 @@ body:has(.appbar) > .top, body:has(.appbar) > footer { max-width: 720px; }
 .slogo .fw-platz img { display: block; width: 100%; height: 100%; }
 .slogo .wort { display: block; height: var(--sh); width: auto; }
 @media (max-width: 520px) { .slogo { --sh: 38px; } }
-.farbleiste { display: flex; gap: 3px; width: 100%; max-width: 560px; height: 3px; margin: 28px 0 8px; }
-.farbleiste i { flex: 1; }
-.farbleiste i:nth-child(1) { background: var(--s-gelb); } .farbleiste i:nth-child(2) { background: var(--s-coelin); }
-.farbleiste i:nth-child(3) { background: var(--s-ultra); } .farbleiste i:nth-child(4) { background: var(--s-violett); }
-.farbleiste i:nth-child(5) { background: var(--s-rot); }
 /* Startseite: Link zu Studios im Kopf, gesetzt wie die Sprachwahl */
 .top .haupt { margin-left: auto; margin-right: 12px; font-size: 13px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
 .top .haupt a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 8px; color: var(--muted); }
@@ -235,3 +230,28 @@ html:not(.fw) .fw-buehne { display: none; }
 .fw-knoepfe.weg { opacity: 0; pointer-events: none; }
 .fw-knoepfe button { min-height: 44px; padding: 6px 14px; border: 0; background: none; color: var(--graphite); font: 500 13px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
 .fw-knoepfe button:hover { color: var(--ink); }
+
+/* Leotio Studios · Farbgrund und App-Liste · 05.12.2026
+   Grund: Ultramarin, 6 % auf kühlem Weiß (nachts 9 % auf Schwarz). Oben die Fünf-Farben-Linie über die ganze Breite.
+   Das Papier der Dachmarke trägt nur den Film; danach weicht es dem Farbgrund. */
+html.studios { --s-grund: #edeff6; --line: rgba(35,55,154,.16); background: var(--s-grund); }
+@media (prefers-color-scheme: dark) { html.studios { --s-grund: #131622; --line: rgba(190,200,245,.18); } }
+/* Solange der Film läuft, liegt unter dem Papier dessen Ton: kein Farbsprung, falls das Papier ein Bild später zeichnet */
+html.studios.fw:not(.fw-flug):not(.fw-fertig) { background: var(--paper); }
+.studios.fw-fertig .papier-bg { opacity: 0; }
+.studios body::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 4px; z-index: 1; transition: opacity .9s cubic-bezier(.25, .1, .25, 1);
+  background: linear-gradient(90deg, var(--s-gelb) 0 20%, var(--s-coelin) 20% 40%, var(--s-ultra) 40% 60%, var(--s-violett) 60% 80%, var(--s-rot) 80% 100%); }
+.studios.fw:not(.fw-inhalt) body::before { opacity: 0; }
+.studios .page h1 { text-shadow: none; }
+.studios .applist { max-width: 720px; margin: 36px 0 0; border-top: 1px solid var(--line); }
+.studios .applist li { flex-wrap: wrap; gap: 12px 16px; padding: 18px 0; margin: 0; border-bottom: 1px solid var(--line); }
+.studios .applist li > img { width: 56px; height: 56px; border-radius: 13px; }
+.studios .applist li > img.rund { border-radius: 50%; box-shadow: none; }
+.studios .applist li > span:first-of-type { flex: 1 1 220px; min-width: 0; }
+.studios .applist b { font-size: 17px; }
+.studios .applist .stores { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.studios .applist .stores .badge { margin-left: 0; }
+.studios .applist a.mehr { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 500; }
+@media (max-width: 520px) {
+  .studios .applist .stores, .studios .applist a.mehr { margin-left: 72px; }
+}

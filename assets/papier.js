@@ -5,10 +5,12 @@
    (Außenkontur, Zirkel 1 : √2, Lote, Innenkonturen), das Zeichen wird ins Papier gedrückt, dann erscheint der Druck.
    Klick oder Taste überspringt, Klick auf das kleine Logo oben links spielt erneut (nur hier auf der Startseite), ebenso Adresse #intro.
    Ohne WebGL2 bleibt die CSS-Prägung, bei „Bewegung reduzieren“ entfällt der Auftakt. */
-(function () {
+// Im Kopf geladen (Studios) wartet das Skript auf den Seitenaufbau und zeichnet noch vor dem ersten Bild.
+(function (main) { if (document.body) main(); else document.addEventListener('DOMContentLoaded', main); })(function () {
   var root = document.documentElement;
   var fig = document.querySelector('.hero .figure'), z = fig && fig.querySelector('.zeichen');
   var sheet = !z;
+  if (root.classList.contains('fw') && root.classList.contains('fw-fertig')) return;   // Studios ohne Film: Farbgrund statt Papier
   function plain() { root.classList.remove('intro', 'papier'); }
   var cv = document.createElement('canvas');
   cv.className = 'papier-bg'; cv.setAttribute('aria-hidden', 'true');
@@ -206,7 +208,7 @@
   var iS = -1e9, playing = false, revealed = true;
   // Leotio Studios (assets/farbwurf.js): Das Zeichen gleitet in die Fenstermitte (Übergang von der Startseite),
   // und die Prägung lässt sich ausblenden, sobald das farbige Blatt in den Kopf wandert.
-  var PM = 1, FL = null, going = false, gS = 0, gD = 1, gOff = [0, 0], gCb = null;
+  var PM = 1, FL = null, tot = false, going = false, gS = 0, gD = 1, gOff = [0, 0], gCb = null;
   function clamp(v) { return Math.max(0, Math.min(1, v)); }
   function play() {
     try { sessionStorage.setItem('leotio-intro', '1'); } catch (e) {}
@@ -257,7 +259,7 @@
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
   function frame(now) {
-    raf = 0; if (!box) return;
+    raf = 0; if (!box || tot) return;
     var e = playing ? now - iS : DONE + 1, more = false, I = 1, Pp = 1, kp;
     if (playing) {
       if (e >= REVEAL) reveal();
@@ -274,7 +276,9 @@
     }
     var r = rest(), ax = r[0], ay = r[1];
     if (!playing && tx !== null) { ax = tx; ay = ty; }
-    if (first) { lx = ax; ly = ay; first = false; }
+    if (first) { first = false; lx = ax; ly = ay;
+      var ls = window.LeotioLichtStart;   // Studios: Das Licht steht zuerst dort, wo es auf der Startseite stand
+      if (ls) { window.LeotioLichtStart = null; lx = tx = ls[0] + window.scrollX; ly = ty = ls[1] + window.scrollY; } }
     var f = reduce || (playing && e < SLIDE + SLIDE_DUR) ? 1 : .12; lx += (ax - lx) * f; ly += (ay - ly) * f;
     var nt = darkQ.matches ? 1 : 0; night += (nt - night) * (reduce ? 1 : .08);
     if (Math.abs(ax - lx) + Math.abs(ay - ly) > .3 || Math.abs(nt - night) > .002) more = true;
@@ -339,6 +343,9 @@
       going = true; gS = performance.now(); gD = Math.max(1, dur); gCb = cb || null; kick();
     },
     zurueck: function () { going = false; gCb = null; gOff = [0, 0]; kick(); },
+    licht: function () { return [lx - window.scrollX, ly - window.scrollY]; },
+    blende: function (v) { cv.style.opacity = v; },
+    aus: function () { tot = true; cv.style.display = 'none'; },
     neu: function () { build(); kick(); }
   };
   var started = false;
@@ -348,6 +355,8 @@
     if (sheet) { finish(); return; }
     if ((root.classList.contains('intro') || location.hash === '#intro') && !reduce) play(); else finish();
   }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(go, go);
+  // Studios: sofort zeichnen, damit beim Wechsel von der Startseite kein leeres Bild steht (die Bühne hängt nicht an der Schrift)
+  if (root.classList.contains('fw')) { go(); if (box) frame(performance.now()); }
+  else if (document.fonts && document.fonts.ready) document.fonts.ready.then(go, go);
   setTimeout(go, 1500);
-})();
+});
