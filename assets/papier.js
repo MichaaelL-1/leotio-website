@@ -205,7 +205,7 @@
   var iS = -1e9, playing = false, revealed = true;
   // Leotio Studios (assets/farbwurf.js): Das Zeichen gleitet in die Fenstermitte (Übergang von der Startseite),
   // und die Prägung lässt sich ausblenden, sobald das farbige Blatt in den Kopf wandert.
-  var PM = 1, going = false, gS = 0, gD = 1, gOff = [0, 0], gCb = null;
+  var PM = 1, FL = null, going = false, gS = 0, gD = 1, gOff = [0, 0], gCb = null;
   function clamp(v) { return Math.max(0, Math.min(1, v)); }
   function play() {
     try { sessionStorage.setItem('leotio-intro', '1'); } catch (e) {}
@@ -278,7 +278,9 @@
     var nt = darkQ.matches ? 1 : 0; night += (nt - night) * (reduce ? 1 : .08);
     if (Math.abs(ax - lx) + Math.abs(ay - ly) > .3 || Math.abs(nt - night) > .002) more = true;
     var vw = window.innerWidth * dpr, vh = window.innerHeight * dpr;
-    gl.uniform4f(U.uTex, texRect[0] + cur[0] * dpr, texRect[1] - cur[1] * dpr, texRect[2], texRect[3]);
+    if (FL && box) { var fm = box.s * .12;   // Flug: Zeichen verschoben und verkleinert (Bezug: linke obere Ecke)
+      gl.uniform4f(U.uTex, (box.x + cur[0] + FL[0] - fm * FL[2]) * dpr, H - (box.y + cur[1] + FL[1] + (box.s + fm) * FL[2]) * dpr, texRect[2] * FL[2], texRect[3] * FL[2]);
+    } else gl.uniform4f(U.uTex, texRect[0] + cur[0] * dpr, texRect[1] - cur[1] * dpr, texRect[2], texRect[3]);
     gl.uniform2f(U.uVp, vw, vh);
     gl.uniform2f(U.uOff, sheet ? 0 : -cur[0] * dpr, sheet ? -Math.round(window.scrollY * dpr) : cur[1] * dpr);   // Faser gleitet mit dem Zeichen
     if (sheet) gl.uniform2f(U.uAmb, .9, .3); else gl.uniform2f(U.uAmb, .74, .16);
@@ -328,6 +330,7 @@
   window.LeotioPapier = {
     box: function () { return box && !sheet ? { x: box.x + cur[0], y: box.y + cur[1], s: box.s } : null; },
     praegung: function (v) { PM = v; kick(); },
+    flug: function (dx, dy, sc) { FL = [dx, dy, sc]; kick(); },
     mitte: function (dur, cb) {
       if (!box || sheet) { if (cb) cb(); return; }
       if (playing || leaving) finish();

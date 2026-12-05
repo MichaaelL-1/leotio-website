@@ -221,12 +221,11 @@ body:has(.appbar) > .top, body:has(.appbar) > footer { max-width: 720px; }
 html:not(.fw) .fw-buehne { display: none; }
 .fw-fertig .fw-buehne { visibility: hidden; }
 .fw-film, .fw-blatt { position: absolute; z-index: 2; pointer-events: none; }
-.fw-film { mix-blend-mode: multiply; }
-.fw-film.fw-deckend { mix-blend-mode: normal; opacity: 0; transition: opacity .5s ease; }
-.fw-film.fw-deckend.laeuft { opacity: 1; }
-.fw-film video, .fw-blatt img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.fw-film video { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; }
+.fw-film canvas, .fw-blatt img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
 .fw-blatt { transform-origin: 0 0; will-change: transform; }
-.fw-blatt img { opacity: 0; transition: opacity .38s ease; }
+.fw-blatt img { opacity: 0; transition: opacity .2s ease; }
+.fw-blatt.gleich img { transition: none; }
 .fw-blatt.langsam img { transition-duration: .8s; }
 .fw-blatt.da img { opacity: 1; }
 .fw main, .fw footer, .fw .top .lang, .fw .slogo .wort { transition: opacity .9s cubic-bezier(.25, .1, .25, 1); }
