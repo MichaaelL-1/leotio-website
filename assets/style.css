@@ -196,3 +196,43 @@ body:has(.appbar) > .top, body:has(.appbar) > footer { max-width: 720px; }
 .applist .storebtn { line-height: 1.1; }
 .applist .storebtn span { display: block; color: inherit; font-size: 11px; }
 .page .applist a.storebtn { min-height: 44px; font-size: 18px; padding: 4px 14px; }
+
+/* Leotio Studios · Farbwurf (assets/farbwurf.js) · 05.12.2026
+   Palette A. Kopf: Zeichen farbig, Schriftmarke U1 (LEOTIO, Fünf-Farben-Linie auf Höhe der Rille, STUDIOS). */
+:root { --s-gelb: #E3A21A; --s-coelin: #2F8FC4; --s-ultra: #23379A; --s-violett: #7B3F98; --s-rot: #CC2E2A; }
+.slogo { --sh: 44px; display: flex; align-items: center; gap: calc(var(--sh) * .382); color: var(--ink); padding: 4px 0; margin: -4px 0; }
+.slogo .fw-platz { display: block; flex: none; width: var(--sh); height: var(--sh); }
+.slogo .fw-platz img { display: block; width: 100%; height: 100%; }
+.slogo .wort { display: block; height: var(--sh); width: auto; }
+@media (max-width: 520px) { .slogo { --sh: 38px; } }
+.farbleiste { display: flex; gap: 3px; width: 100%; max-width: 560px; height: 3px; margin: 28px 0 8px; }
+.farbleiste i { flex: 1; }
+.farbleiste i:nth-child(1) { background: var(--s-gelb); } .farbleiste i:nth-child(2) { background: var(--s-coelin); }
+.farbleiste i:nth-child(3) { background: var(--s-ultra); } .farbleiste i:nth-child(4) { background: var(--s-violett); }
+.farbleiste i:nth-child(5) { background: var(--s-rot); }
+/* Startseite: Link zu Studios im Kopf, gesetzt wie die Sprachwahl */
+.top .haupt { margin-left: auto; margin-right: 12px; font-size: 13px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
+.top .haupt a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 8px; color: var(--muted); }
+.top .haupt a:hover { color: var(--ink); }
+.zu-studios .hero .text > *, .zu-studios .jetzt .punkt { opacity: 0; transition-duration: .45s; transition-delay: 0s; }
+/* Bühne: Zeichen in der Fenstermitte, gleiche Größe wie auf der Startseite */
+.fw-buehne { position: absolute; left: 0; top: 0; width: 100%; height: 100vh; height: 100svh; display: flex; align-items: center; justify-content: center; padding: 0; pointer-events: none; }
+.fw-buehne .figure { display: flex; }
+html:not(.fw) .fw-buehne { display: none; }
+.fw-fertig .fw-buehne { visibility: hidden; }
+.fw-film, .fw-blatt { position: absolute; z-index: 2; pointer-events: none; }
+.fw-film { mix-blend-mode: multiply; }
+.fw-film.fw-deckend { mix-blend-mode: normal; opacity: 0; transition: opacity .5s ease; }
+.fw-film.fw-deckend.laeuft { opacity: 1; }
+.fw-film video, .fw-blatt img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.fw-blatt { transform-origin: 0 0; will-change: transform; }
+.fw-blatt img { opacity: 0; transition: opacity .38s ease; }
+.fw-blatt.langsam img { transition-duration: .8s; }
+.fw-blatt.da img { opacity: 1; }
+.fw main, .fw footer, .fw .top .lang, .fw .slogo .wort { transition: opacity .9s cubic-bezier(.25, .1, .25, 1); }
+.fw:not(.fw-inhalt) main, .fw:not(.fw-inhalt) footer, .fw:not(.fw-inhalt) .top .lang, .fw:not(.fw-inhalt) .slogo .wort { opacity: 0; pointer-events: none; }
+.fw:not(.fw-fertig) .slogo .fw-platz img { visibility: hidden; }
+.fw-knoepfe { position: fixed; left: 0; right: 0; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 3; display: flex; justify-content: center; gap: 8px; transition: opacity .3s ease; }
+.fw-knoepfe.weg { opacity: 0; pointer-events: none; }
+.fw-knoepfe button { min-height: 44px; padding: 6px 14px; border: 0; background: none; color: var(--graphite); font: 500 13px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.fw-knoepfe button:hover { color: var(--ink); }

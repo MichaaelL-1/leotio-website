@@ -203,6 +203,9 @@
     return c(0, 1, t);
   }
   var iS = -1e9, playing = false, revealed = true;
+  // Leotio Studios (assets/farbwurf.js): Das Zeichen gleitet in die Fenstermitte (Übergang von der Startseite),
+  // und die Prägung lässt sich ausblenden, sobald das farbige Blatt in den Kopf wandert.
+  var PM = 1, going = false, gS = 0, gD = 1, gOff = [0, 0], gCb = null;
   function clamp(v) { return Math.max(0, Math.min(1, v)); }
   function play() {
     try { sessionStorage.setItem('leotio-intro', '1'); } catch (e) {}
@@ -264,6 +267,10 @@
     if (leaving) { kp = clamp((now - lS) / LEAVE); kp = kp * kp * (3 - 2 * kp); Pp = 1 - kp; I = 1 - .75 * kp; more = true; }
     var sp = playing ? glide(clamp((e - SLIDE) / SLIDE_DUR)) : 1;
     cur = [off[0] * (1 - sp), off[1] * (1 - sp)];
+    if (gCb || going || gOff[0] || gOff[1]) {
+      var gt = going ? glide(clamp((now - gS) / gD)) : 1; cur = [gOff[0] * gt, gOff[1] * gt];
+      if (going) { if (now - gS >= gD) { going = false; var cb = gCb; gCb = null; if (cb) setTimeout(cb, 0); } else more = true; }
+    }
     var r = rest(), ax = r[0], ay = r[1];
     if (!playing && tx !== null) { ax = tx; ay = ty; }
     if (first) { lx = ax; ly = ay; first = false; }
@@ -276,7 +283,7 @@
     gl.uniform2f(U.uOff, sheet ? 0 : -cur[0] * dpr, sheet ? -Math.round(window.scrollY * dpr) : cur[1] * dpr);   // Faser gleitet mit dem Zeichen
     if (sheet) gl.uniform2f(U.uAmb, .9, .3); else gl.uniform2f(U.uAmb, .74, .16);
     gl.uniform3f(U.uL, lx * dpr, H - ly * dpr, Math.max(Math.min(vw, vh) * .42, Math.max(vw, vh) * .3));
-    gl.uniform1f(U.uI, I); gl.uniform1f(U.uNight, night); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uP, Pp * tiefe());
+    gl.uniform1f(U.uI, I); gl.uniform1f(U.uNight, night); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uP, Pp * tiefe() * PM);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (more) kick();
   }
@@ -299,7 +306,7 @@
     if (!a || a.classList.contains('home-link')) { ev.preventDefault(); ev.stopPropagation(); }
   }, true);
   document.addEventListener('keydown', function () { if (playing || leaving) finish(); });
-  if (!reduce && !sheet) {
+  if (!reduce && !sheet && !root.classList.contains('fw')) {
     var home = document.querySelector('.top .home-link');
     if (home) home.addEventListener('click', function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || playing || leaving) return;
@@ -318,6 +325,18 @@
     if (playing) { center(); pencil(); var el = performance.now() - iS; anims.forEach(function (a) { a.currentTime = el; }); }
     kick();
   }, 150); });
+  window.LeotioPapier = {
+    box: function () { return box && !sheet ? { x: box.x + cur[0], y: box.y + cur[1], s: box.s } : null; },
+    praegung: function (v) { PM = v; kick(); },
+    mitte: function (dur, cb) {
+      if (!box || sheet) { if (cb) cb(); return; }
+      if (playing || leaving) finish();
+      gOff = [document.documentElement.clientWidth / 2 - (box.x + box.s / 2), window.scrollY + window.innerHeight / 2 - (box.y + box.s / 2)];
+      going = true; gS = performance.now(); gD = Math.max(1, dur); gCb = cb || null; kick();
+    },
+    zurueck: function () { going = false; gCb = null; gOff = [0, 0]; kick(); },
+    neu: function () { build(); kick(); }
+  };
   var started = false;
   function go() {
     if (started) return; started = true;
