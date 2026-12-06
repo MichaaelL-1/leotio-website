@@ -1,4 +1,4 @@
-/* Leotio Studios – Farbwurf v8 · 06.12.2026
+/* Leotio Studios – Farbwurf v8.1 · 06.12.2026
    Studios-Seite: Die fünf Farben fallen im gleichmäßigen Takt auf das geprägte Zeichen, Falz und Rahmen öffnen sich als
    saubere Bahn, das farbige Zeichen wandert verkleinert in den Kopf, das Papier weicht dem hellen Farbgrund, die Seite
    erscheint. Der Film läuft schon, während das Zeichen von seinem Platz auf der Startseite in die Mitte fährt, und noch,
@@ -11,13 +11,14 @@
   var root = document.documentElement, KEY = 'leotio-studios-film', VON = 'leotio-zu-studios';
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var base = me ? me.src.replace(/farbwurf\.js.*$/, 'studios/') : 'assets/studios/';
+  var FILM = 'farbwurf-pack.mp4?v=10';   // Fassung des Films (film10.py); bei neuem Film hochzählen, sonst zeigt der Cache den alten
 
   // ---------- Startseite: Klick auf „Studios“ ----------
   if (!root.classList.contains('fw')) {
     var warm = false;   // Film schon holen, sobald jemand auf „Studios“ zeigt: Dann beginnt er nach dem Wechsel ohne Wartezeit
     function waerme(ev) {
       if (warm || reduce || !(ev.target.closest && ev.target.closest('a[data-zu-studios]'))) return;
-      warm = true; try { fetch(base + 'farbwurf-pack.mp4', { credentials: 'same-origin' }).catch(function () {}); } catch (e) {}
+      warm = true; try { fetch(base + FILM, { credentials: 'same-origin' }).catch(function () {}); } catch (e) {}
     }
     document.addEventListener('pointerover', waerme, { passive: true }); document.addEventListener('touchstart', waerme, { passive: true }); document.addEventListener('focusin', waerme);
     document.addEventListener('click', function (ev) {
@@ -183,7 +184,7 @@
   }
   video = document.createElement('video');
   video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.setAttribute('muted', ''); video.preload = 'auto';
-  video.src = base + 'farbwurf-pack.mp4';
+  video.src = base + FILM;
   film.appendChild(cv); film.appendChild(video);
   knoepfe = el('div', 'fw-knoepfe');
   var weiter = el('button', 'fw-weiter'); weiter.type = 'button'; weiter.textContent = T.weiter;
