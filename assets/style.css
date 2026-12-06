@@ -251,7 +251,9 @@ html.studios.fw:not(.fw-flug):not(.fw-fertig) { background: var(--paper); }
 .studios .applist b { font-size: 17px; }
 .studios .applist .stores { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .studios .applist .stores .badge { margin-left: 0; }
-.studios .applist a.mehr { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 500; }
+.studios .applist .mehr { margin-left: auto; display: flex; flex-direction: row; flex-wrap: wrap; gap: 0 18px; font-size: 15px; font-weight: 500; }
+.studios .applist .mehr a { display: inline-flex; align-items: center; min-height: 44px; }
+.fw.fw-geht main, .fw.fw-geht footer, .fw.fw-geht .top .lang, .fw.fw-geht .slogo .wort { transition-duration: .22s; }
 @media (max-width: 520px) {
-  .studios .applist .stores, .studios .applist a.mehr { margin-left: 72px; }
+  .studios .applist .stores, .studios .applist .mehr { margin-left: 72px; }
 }
