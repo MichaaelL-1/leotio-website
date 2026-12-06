@@ -1,4 +1,4 @@
-/* Leotio Studios – Farbwurf v5 · 05.12.2026
+/* Leotio Studios – Farbwurf v6 · 06.12.2026
    Studios-Seite: Die fünf Farben fallen im gleichmäßigen Takt auf das geprägte Zeichen, Falz und Rahmen öffnen sich als
    saubere Bahn, das farbige Zeichen wandert verkleinert in den Kopf, das Papier weicht dem hellen Farbgrund, die Seite
    erscheint. Der Film läuft schon, während das Zeichen von seinem Platz auf der Startseite in die Mitte fährt, und noch,
@@ -6,7 +6,8 @@
    Film (assets/studios/farbwurf-pack.mp4, 1440x720, 60 Bilder/s, ohne Ton): links Farbe (vormultipliziert), rechts
    Deckkraft; ein WebGL-Canvas legt ihn deckend über das echte Zeichen. Ton (farbwurf-ton.m4a) nur auf Wunsch: Dann
    richtet sich das Tempo des Films nach den Schlägen der Musik.
-   Erster Besuch: ganzer Film. Danach Kurzfassung (etwa 2 s). Klick oder Taste überspringt. „Bewegung reduzieren“: ohne. */
+   Erster Besuch: ganzer Film. Danach Kurzfassung (etwa 2 s). Klick oder Taste überspringt. Klick auf das Logo im Kopf
+   spielt den ganzen Film erneut. „Bewegung reduzieren“: ohne. */
 (function (main) { var me = document.currentScript; function go() { main(me); } if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); })(function (me) {
   var root = document.documentElement, KEY = 'leotio-studios-film', VON = 'leotio-zu-studios';
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,6 +39,15 @@
   // ---------- Studios-Seite ----------
   var buehne = document.querySelector('.fw-buehne'), platz = document.querySelector('.fw-platz');
   var modus = root.classList.contains('fw-voll') ? 'voll' : root.classList.contains('fw-kurz') ? 'kurz' : 'aus';
+  // Klick auf das Logo im Kopf: der ganze Film noch einmal (die Seite lädt dafür neu und beginnt im Modus „voll“)
+  var logo = document.querySelector('.slogo');
+  if (logo && !reduce) logo.addEventListener('click', function (ev) {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || !root.classList.contains('fw-fertig')) return;
+    ev.preventDefault();
+    try { sessionStorage.setItem('leotio-studios-nochmal', '1'); } catch (e) {}
+    root.classList.add('fw-geht'); root.classList.remove('fw-inhalt');
+    setTimeout(function () { window.scrollTo(0, 0); location.reload(); }, 240);
+  });
   function sofort() { if (buehne) buehne.remove(); root.classList.add('fw-inhalt', 'fw-fertig'); }
   if (modus === 'aus' || !buehne || !platz) { sofort(); return; }
   var z = buehne.querySelector('.zeichen');
