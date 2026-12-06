@@ -1,4 +1,4 @@
-/* Leotio Studios – Farbwurf v7 · 06.12.2026
+/* Leotio Studios – Farbwurf v8 · 06.12.2026
    Studios-Seite: Die fünf Farben fallen im gleichmäßigen Takt auf das geprägte Zeichen, Falz und Rahmen öffnen sich als
    saubere Bahn, das farbige Zeichen wandert verkleinert in den Kopf, das Papier weicht dem hellen Farbgrund, die Seite
    erscheint. Der Film läuft schon, während das Zeichen von seinem Platz auf der Startseite in die Mitte fährt, und noch,
@@ -89,6 +89,7 @@
       stell([gleit.von[0] * q, gleit.von[1] * q, 1 + (gleit.von[2] - 1) * q]);
       if (g >= 1) gleit = null;
     }
+    if (video && !zWeg && video.currentTime >= DECKT) zeichenWeg();
     if (video && !flieg && video.currentTime >= FLUG_AB) flug(false);
     if (flieg && !fertigAb) {
       var k = flieg.film ? (video.currentTime - FLUG_AB) / (FERTIG - FLUG_AB) : (now - flieg.t0) / flieg.d;
@@ -107,6 +108,10 @@
   place();
 
   var video = null, knoepfe = null, wd = 0;
+  // Wiederholung (Klick aufs Logo): Das Strichzeichen der Bühne ist sichtbar und wird beworfen. Ab DECKT liegt die Farbe
+  // deckend darüber (gemessen: Deckkraft über dem Strich mindestens 0,94), dann geht es weg, bevor die Bahn den Falz öffnet.
+  var DECKT = 2.6, zWeg = false;
+  function zeichenWeg() { if (!zWeg) { zWeg = true; z.classList.add('weg'); } }
   function fertig() {
     if (zu) return; zu = true;
     root.classList.add('fw-inhalt', 'fw-fertig');
@@ -118,7 +123,7 @@
   }
   // Flug in den Kopf. Im Film: Fortschritt nach der Filmzeit (der Falz reißt währenddessen auf). Sonst nach der Uhr.
   function flug(schnell, ohneFilm) {
-    if (flieg) return; clearTimeout(wd);
+    if (flieg) return; clearTimeout(wd); zeichenWeg();
     if (knoepfe) knoepfe.classList.add('weg');
     var b0 = place(), b = platz.getBoundingClientRect();
     var nach = [b.left + window.scrollX - b0.x, b.top + window.scrollY - b0.y, b.width / b0.s];
@@ -132,7 +137,7 @@
     gleit = null; lauf();
   }
   function kurz() {
-    if (flieg) return; clearTimeout(wd);
+    if (flieg) return; clearTimeout(wd); zeichenWeg();
     laeuft = false; if (video) { try { video.pause(); } catch (e) {} film.style.display = 'none'; }
     if (knoepfe) knoepfe.classList.add('weg');
     place(); blatt.classList.add('langsam', 'da');

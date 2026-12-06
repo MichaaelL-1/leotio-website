@@ -238,24 +238,40 @@ html.studios { --s-grund: #edeff6; --line: rgba(35,55,154,.16); background: var(
 @media (prefers-color-scheme: dark) { html.studios { --s-grund: #131622; --line: rgba(190,200,245,.18); } }
 /* Solange der Film läuft, liegt unter dem Papier dessen Ton: kein Farbsprung, falls das Papier ein Bild später zeichnet */
 html.studios.fw:not(.fw-flug):not(.fw-fertig):not(.fw-nochmal) { background: var(--paper); }
-/* Noch einmal (Klick aufs Logo): Film gleich auf dem Farbgrund, ohne Papier und ohne Prägung */
-.fw-nochmal .fw-buehne .zeichen { visibility: hidden; }
+/* Noch einmal (Klick aufs Logo): Film gleich auf dem Farbgrund, ohne Papier. Das Zeichen steht als Strichzeichen da und wird beworfen;
+   farbwurf.js nimmt es weg, sobald die Farbe es ganz deckt. */
+.fw-nochmal .fw-buehne .zeichen { visibility: visible; width: clamp(200px, 30vw, 380px); color: var(--ink); filter: none; animation: fw-zeichen .28s ease both; }
+.fw-nochmal .fw-buehne .zeichen.weg { visibility: hidden; }
+@keyframes fw-zeichen { from { opacity: 0; } }
+@media (max-width: 520px) { .fw-nochmal .fw-buehne .zeichen { width: min(56vw, 260px); } }
 .studios.fw-fertig .papier-bg { opacity: 0; }
 .studios body::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 4px; z-index: 1; transition: opacity .9s cubic-bezier(.25, .1, .25, 1);
   background: linear-gradient(90deg, var(--s-gelb) 0 20%, var(--s-coelin) 20% 40%, var(--s-ultra) 40% 60%, var(--s-violett) 60% 80%, var(--s-rot) 80% 100%); }
 .studios.fw:not(.fw-inhalt) body::before { opacity: 0; }
 .studios .page h1 { text-shadow: none; }
-.studios .applist { max-width: 720px; margin: 36px 0 0; border-top: 1px solid var(--line); }
-.studios .applist li { flex-wrap: wrap; gap: 12px 16px; padding: 18px 0; margin: 0; border-bottom: 1px solid var(--line); }
-.studios .applist li > img { width: 56px; height: 56px; border-radius: 13px; }
-.studios .applist li > img.rund { border-radius: 50%; box-shadow: none; }
-.studios .applist li > span:first-of-type { flex: 1 1 220px; min-width: 0; }
-.studios .applist b { font-size: 17px; }
-.studios .applist .stores { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; margin-left: auto; }
-.studios .applist .stores .badge { margin-left: 0; }
-.studios .applist .mehr { margin-left: auto; display: flex; flex-direction: row; flex-wrap: wrap; gap: 0 18px; font-size: 15px; font-weight: 500; }
-.studios .applist .mehr a { display: inline-flex; align-items: center; min-height: 44px; }
+/* App-Karten v2 · 06.12.2026: Symbol, Name, Zeile; offizielle Store-Knöpfe; Website und soziale Netze nur, wo es sie gibt */
+.studios .sapps { list-style: none; padding: 0; margin: 36px 0 0; max-width: 720px; display: grid; gap: 16px; }
+.studios .sapps li { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin: 0; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,.62); }
+@media (prefers-color-scheme: dark) { .studios .sapps li { background: rgba(255,255,255,.045); } }
+.studios .sapps li > img { width: 64px; height: 64px; border-radius: 15px; box-shadow: 0 0 0 1px var(--line); flex: none; }
+.studios .sapps li > img.rund { border-radius: 50%; box-shadow: none; }
+.studios .sapps .txt { flex: 1 1 180px; min-width: 0; }
+.studios .sapps h2 { margin: 0 0 2px; padding: 0; border: 0; color: var(--ink); font: 600 18px/1.3 var(--sans); letter-spacing: 0; }
+.studios .sapps p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.studios .sapps .stores { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+.studios .sapps .stores a { display: block; line-height: 0; border-radius: 7px; transition: opacity .15s ease; }
+.studios .sapps .stores a:hover { opacity: .82; }
+.studios .sapps .stores img { display: block; height: 40px; width: auto; }
+.studios .sapps .mehr { flex: 1 0 100%; display: flex; align-items: center; gap: 4px; margin: 2px 0 -8px; padding-left: 82px; font-size: 15px; font-weight: 500; }
+.studios .sapps .mehr a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+.studios .sapps .mehr a:first-child { margin-right: 12px; }
+.studios .sapps .mehr a.soc { width: 44px; color: var(--graphite); text-decoration: none; }
+.studios .sapps .mehr a.soc:hover, .studios .sapps .mehr a.soc:focus-visible { color: var(--ink); }
+.page .store a.storebadge { display: inline-block; line-height: 0; border-radius: 9px; }
+.page .store a.storebadge img { display: block; height: 48px; width: auto; }
 .fw.fw-geht main, .fw.fw-geht footer, .fw.fw-geht .top .lang, .fw.fw-geht .slogo .wort { transition-duration: .22s; }
-@media (max-width: 520px) {
-  .studios .applist .stores, .studios .applist .mehr { margin-left: 72px; }
+@media (max-width: 560px) {
+  .studios .sapps li { padding: 18px 16px; }
+  .studios .sapps .stores { flex: 1 0 100%; margin-left: 0; }
+  .studios .sapps .mehr { padding-left: 0; margin-left: -2px; }
 }
