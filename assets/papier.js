@@ -10,7 +10,7 @@
   var root = document.documentElement;
   var fig = document.querySelector('.hero .figure'), z = fig && fig.querySelector('.zeichen');
   var sheet = !z;
-  if (root.classList.contains('fw') && root.classList.contains('fw-fertig')) return;   // Studios ohne Film: Farbgrund statt Papier
+  if (root.classList.contains('fw') && (root.classList.contains('fw-fertig') || root.classList.contains('fw-nochmal'))) return;   // Studios ohne Film: Farbgrund statt Papier
   function plain() { root.classList.remove('intro', 'papier'); }
   var cv = document.createElement('canvas');
   cv.className = 'papier-bg'; cv.setAttribute('aria-hidden', 'true');

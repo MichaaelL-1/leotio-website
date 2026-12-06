@@ -237,7 +237,9 @@ html:not(.fw) .fw-buehne { display: none; }
 html.studios { --s-grund: #edeff6; --line: rgba(35,55,154,.16); background: var(--s-grund); }
 @media (prefers-color-scheme: dark) { html.studios { --s-grund: #131622; --line: rgba(190,200,245,.18); } }
 /* Solange der Film läuft, liegt unter dem Papier dessen Ton: kein Farbsprung, falls das Papier ein Bild später zeichnet */
-html.studios.fw:not(.fw-flug):not(.fw-fertig) { background: var(--paper); }
+html.studios.fw:not(.fw-flug):not(.fw-fertig):not(.fw-nochmal) { background: var(--paper); }
+/* Noch einmal (Klick aufs Logo): Film gleich auf dem Farbgrund, ohne Papier und ohne Prägung */
+.fw-nochmal .fw-buehne .zeichen { visibility: hidden; }
 .studios.fw-fertig .papier-bg { opacity: 0; }
 .studios body::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 4px; z-index: 1; transition: opacity .9s cubic-bezier(.25, .1, .25, 1);
   background: linear-gradient(90deg, var(--s-gelb) 0 20%, var(--s-coelin) 20% 40%, var(--s-ultra) 40% 60%, var(--s-violett) 60% 80%, var(--s-rot) 80% 100%); }
