@@ -19,7 +19,7 @@ const T={de:{
  st1h:'Foto ansehen',st1p:'Echte Aufnahmen von 1838 bis heute: Erfindungen, Aufbrüche, große Momente aus aller Welt.',
  st2h:'Jahr einstellen',st2p:'Die Anzeige klappt wie eine alte Flughafentafel mit. Fein nachstellen geht Jahr für Jahr.',
  st3h:'Auflösen und sammeln',st3p:'Die Karte dreht sich und erzählt in zwei Sätzen, was zu sehen ist. Treffer wandern ins Album.',
- s2h:'Über 700 Fotos. Jedes mit Geschichte.',s2p:'Alle Bilder sind frei verwendbar und mit Bildnachweis versehen. Tippe eine Karte an, dann dreht sie sich um.',
+ s2h:'Mehr als 1.000 Fotos. Jedes mit Geschichte.',s2p:'Alle Bilder sind frei verwendbar und mit Bildnachweis versehen. Tippe eine Karte an, dann dreht sie sich um.',
  cih:'Sechs Arten zu spielen.',cip:'Allein in der Bahn, zu sechst am Tisch oder nur ein Blick aufs Handy. So sieht es in der App aus.',app:'When in History',
  meye:'Für Museen und Archive',mh2:'Ihre Sammlung als Spiel.',msub:'When in History gibt es auch mit Ihren Fotos, in Ihren Farben und unter Ihrem Namen. Besucher spielen vor Ort oder zu Hause und lernen Ihre Bestände kennen.',
  ml1:'Ihre Bilder und Texte, auf Deutsch und Englisch',ml2:'Eigene Runden zu Ausstellungen, per QR-Code im Haus',ml3:'Für iPhone und Android, ohne eigene Entwicklung',ml4:'Bildnachweis und Rechte sauber an jeder Karte',
@@ -27,7 +27,7 @@ const T={de:{
  foot:'When in History ist ein Spiel von Leotio Studios · Leotio GmbH, Düsseldorf',f1:'Datenschutz',f2:'Impressum',
  count:(a,b)=>'Foto '+a+' von '+b,done:'Geschafft',son:'Ton an',soff:'Ton aus',go:'Tipp abgeben',next:'Nächstes Foto',res:'Ergebnis',again:'Noch einmal',
  start:'Zieh den Regler auf dein Jahr.',hit:'Volltreffer!',off:d=>d+(d===1?' Jahr':' Jahre')+' daneben.',pts:p=>p+(p===1?' Punkt':' Punkte'),
- end:t=>t+' von 9 Punkten. In der App warten über 700 Fotos.',hint:'Antippen dreht die Karte',alt:'Historisches Foto, Jahr gesucht',slider:'Jahr schätzen',photo:'Foto',via:'über Wikimedia Commons',unk:'unbekannt',cred:'Bildnachweise'
+ end:t=>t+' von 9 Punkten. In der App warten mehr als 1.000 Fotos.',hint:'Antippen dreht die Karte',alt:'Historisches Foto, Jahr gesucht',slider:'Jahr schätzen',photo:'Foto',via:'über Wikimedia Commons',unk:'unbekannt',cred:'Bildnachweise'
 },en:{
  
  brand:'When in History',by:'a game by Leotio Studios',eyebrow:'The photo game about world history',h1:'When <em>was</em> that?',
@@ -37,7 +37,7 @@ const T={de:{
  st1h:'Look at the photo',st1p:'Real pictures from 1838 to today: inventions, departures and great moments from around the world.',
  st2h:'Set the year',st2p:'The display flips along like an old airport board. Fine-tune it year by year.',
  st3h:'Reveal and collect',st3p:'The card turns over and tells you in two sentences what you are looking at. Hits go into your album.',
- s2h:'Over 700 photos. Each with a story.',s2p:'All pictures are free to use and carry a credit. Tap a card and it turns over.',
+ s2h:'More than 1,000 photos. Each with a story.',s2p:'All pictures are free to use and carry a credit. Tap a card and it turns over.',
  cih:'Six ways to play.',cip:'Alone on the train, six of you around a table, or just a glance at your phone. This is how it looks in the app.',app:'When in History',
  meye:'For museums and archives',mh2:'Your collection as a game.',msub:'When in History is also available with your photos, in your colours and under your name. Visitors play on site or at home and get to know your holdings.',
  ml1:'Your pictures and texts, in English and German',ml2:'Rounds for your exhibitions, by QR code in the building',ml3:'For iPhone and Android, with no development on your side',ml4:'Credits and rights clearly shown on every card',
@@ -45,7 +45,7 @@ const T={de:{
  foot:'When in History is a game by Leotio Studios · Leotio GmbH, Düsseldorf',f1:'Privacy',f2:'Legal notice',
  count:(a,b)=>'Photo '+a+' of '+b,done:'Done',son:'Sound on',soff:'Sound off',go:'Submit guess',next:'Next photo',res:'Result',again:'Play again',
  start:'Drag the slider to your year.',hit:'Spot on!',off:d=>d+(d===1?' year':' years')+' off.',pts:p=>p+(p===1?' point':' points'),
- end:t=>t+' of 9 points. Over 700 photos are waiting in the app.',hint:'Tap to turn the card',alt:'Historical photo, year wanted',slider:'Guess the year',photo:'Photo',via:'via Wikimedia Commons',unk:'unknown',cred:'Photo credits'
+ end:t=>t+' of 9 points. More than 1,000 photos are waiting in the app.',hint:'Tap to turn the card',alt:'Historical photo, year wanted',slider:'Guess the year',photo:'Photo',via:'via Wikimedia Commons',unk:'unknown',cred:'Photo credits'
 }};
 /* Texte der Museums-Variante (überschreiben die allgemeinen) */
 const mkTM=()=>{const M=MUSEUM,D=l=>M.dat?M.dat[l]:M.name[l],O=M.ort?', '+M.ort:'',F=l=>M.dat?(l==='de'?'für ':'for ')+M.dat[l]:(l==='de'?'für: ':'for: ')+M.name[l];return {de:{
