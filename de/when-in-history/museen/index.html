@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When in History für Museen – Ihre Sammlung als Spiel</title>
+<meta name="description" content="Ihre Besucher sehen ein Foto aus Ihrem Bestand und schätzen das Jahr. When in History als eigene App für Museen, Archive und Gedenkstätten, im Erscheinungsbild Ihres Hauses.">
+<link rel="canonical" href="https://leotio.com/de/when-in-history/museen/">
+<link rel="alternate" hreflang="en" href="https://leotio.com/when-in-history/museums/">
+<link rel="alternate" hreflang="de" href="https://leotio.com/de/when-in-history/museen/">
+<link rel="alternate" hreflang="x-default" href="https://leotio.com/when-in-history/museums/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Leotio Studios">
+<meta property="og:title" content="When in History für Museen – Ihre Sammlung als Spiel">
+<meta property="og:description" content="Ihre Besucher sehen ein Foto aus Ihrem Bestand und schätzen das Jahr. When in History als eigene App für Museen, Archive und Gedenkstätten, im Erscheinungsbild Ihres Hauses.">
+<meta property="og:url" content="https://leotio.com/de/when-in-history/museen/">
+<meta property="og:locale" content="de_DE">
+<meta property="og:image" content="https://leotio.com/when-in-history/og.jpg">
+<meta name="theme-color" content="#14110E">
+<link rel="icon" href="/when-in-history/icon-256.jpg">
+<link rel="apple-touch-icon" href="/when-in-history/icon-256.jpg">
+<style>
+@font-face{font-family:"Libre Franklin";src:url("/assets/fonts/libre-franklin.woff2") format("woff2");font-weight:400 600;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url("/assets/fonts/source-serif-4-semibold.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url("/assets/fonts/source-serif-4-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{--bg:#14110E;--bg2:#211E1B;--card:#2A2520;--ink:#F3ECDF;--mute:#B9AD9B;--acc:#E0A458;--acc2:#C96B3C;--paper:#F3ECDF;--paperink:#1D1A16;--serif:"Source Serif 4",Georgia,serif;--sans:"Libre Franklin",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.preview{background:#0d0b09;font-size:13px;color:var(--mute);padding:8px 0;border-bottom:1px solid rgba(243,236,223,.08)}
+.preview .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.preview button{background:transparent;border:1px solid rgba(243,236,223,.25);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:13px}
+.preview button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--paperink);font-weight:600}
+header{padding:20px 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-family:var(--serif);font-weight:700;font-size:21px;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand i{display:inline-flex;gap:2px}.brand i b{display:block;width:13px;height:19px;border-radius:3px;background:linear-gradient(#2A2520 49%,#0d0b09 49%,#0d0b09 53%,#221E1A 53%)}
+.brand i b:nth-child(n+3){background:linear-gradient(#EDB56C 49%,#0d0b09 49%,#0d0b09 53%,#E0A458 53%)}
+.by{font-size:13px;color:var(--mute);text-decoration:none}
+.hero{position:relative;padding:26px 0 70px}
+.hero::before{content:"";position:absolute;inset:-120px 0 0;background:radial-gradient(60% 55% at 72% 30%,rgba(224,164,88,.2),transparent 70%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:600;margin:0 0 14px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(44px,7.4vw,86px);line-height:1.02;margin:0 0 20px;letter-spacing:-.01em;text-wrap:balance}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(18px,2vw,21px);color:#DDD2C0;max-width:34em;margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:13px 22px;font-weight:600;font-size:16px;text-decoration:none;border:0}
+.pill.main{background:linear-gradient(90deg,var(--acc),var(--acc2));color:var(--paperink)}
+.pill.ghost{background:rgba(243,236,223,.08);color:var(--ink)}
+.soon{font-size:14px;color:var(--mute);margin-top:16px}
+/* Telefon mit Spiel */
+.phone{justify-self:center;width:100%;max-width:372px;background:radial-gradient(120% 70% at 50% 0,#3a2f25,#211E1B 70%);border-radius:38px;padding:16px 16px 20px;box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 1px rgba(243,236,223,.08);transform:rotate(1.2deg)}
+.pbar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin:2px 4px 10px}
+.pbar button{background:rgba(243,236,223,.1);border:0;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600}
+.board{display:flex;justify-content:center;gap:6px;padding:10px;background:#0d0b09;border-radius:16px;box-shadow:inset 0 2px 8px rgba(0,0,0,.8),0 1px 0 rgba(243,236,223,.08);width:max-content;margin:14px auto 0}
+.d{--w:50px;--h:72px;position:relative;width:var(--w);height:var(--h);font-family:var(--serif);font-weight:700;font-size:54px;font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}
+.half{position:absolute;left:0;width:100%;height:50%;overflow:hidden;background:#2A2520;transition:background .3s,color .3s}
+.half span{position:absolute;left:0;width:100%;height:var(--h);line-height:var(--h);text-align:center}
+.top,.ft{top:0;border-radius:8px 8px 0 0;transform-origin:50% 100%}.top span,.ft span{top:0}
+.bot,.fb{bottom:0;border-radius:0 0 8px 8px;background:#221E1A;transform-origin:50% 0}.bot span,.fb span{bottom:0}
+.ft,.fb{visibility:hidden;z-index:2}
+.d::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#0d0b09;z-index:3}
+.board.hit .half{background:#EDB56C;color:var(--paperink)}.board.hit .bot,.board.hit .fb{background:#E0A458}
+.board.big{gap:10px;padding:16px;border-radius:22px}.board.big .d{--w:clamp(52px,9vw,96px);--h:clamp(76px,13vw,138px);font-size:clamp(56px,9.6vw,104px)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:10px 0 0;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:var(--paper);border:4px solid var(--acc);margin-top:-14px;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--paper);border:4px solid var(--acc)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.go{width:100%;margin-top:12px;height:52px;border-radius:16px;border:0;background:linear-gradient(90deg,var(--acc),var(--acc2));color:var(--paperink);font-size:17px;font-weight:700}
+.msg{min-height:24px;text-align:center;font-size:14px;color:var(--acc);margin-top:10px;font-weight:500}
+section{padding:76px 0}
+h2{font-family:var(--serif);font-weight:700;font-size:clamp(30px,4.4vw,48px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+.sub{color:var(--mute);max-width:40em;margin:0 0 36px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{background:var(--bg2);border-radius:22px;padding:26px;border:1px solid rgba(243,236,223,.06)}
+.step .n{font-family:var(--serif);font-weight:700;font-size:44px;line-height:1;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.step h3,.mode h3{font-family:var(--serif);font-size:21px;margin:12px 0 6px}
+.step p,.mode p{margin:0;color:#CFC4B2;font-size:16px}
+.strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 22px 18px;margin:0 -22px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.museum{background:linear-gradient(180deg,#211E1B,#14110E)}
+.museum .wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.museum ul{list-style:none;padding:0;margin:0 0 28px}
+.museum li{padding:12px 0 12px 34px;position:relative;border-bottom:1px solid rgba(243,236,223,.08);color:#DDD2C0}
+.museum li::before{content:"";position:absolute;left:2px;top:19px;width:18px;height:10px;border-radius:2px;background:linear-gradient(var(--acc) 45%,#14110E 45%,#14110E 55%,var(--acc2) 55%)}
+.ticket{background:var(--paper);color:var(--paperink);border-radius:24px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.55);transform:rotate(-1.2deg)}
+.ticket small{letter-spacing:.14em;text-transform:uppercase;font-weight:700;font-size:12px;color:#7a6d5c}
+.ticket h3{font-family:var(--serif);font-size:30px;line-height:1.1;margin:8px 0 16px}
+.ticket .board{margin:0 0 16px}.ticket p{margin:0;font-size:15px;color:#4a4238}
+footer{padding:44px 0 60px;border-top:1px solid rgba(243,236,223,.08);font-size:14px;color:var(--mute)}
+footer .cols{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+footer a{color:var(--ink);text-decoration:none;margin-right:18px}footer a:hover{text-decoration:underline}
+.credits{font-size:12.5px;line-height:1.6}
+[hidden]{display:none!important}
+@media(max-width:860px){.brand{font-size:18px;white-space:nowrap}.by{font-size:12px;text-align:right}.hero .wrap,.museum .wrap{grid-template-columns:1fr;gap:38px}.steps,.modes{grid-template-columns:1fr}.hero{padding-bottom:40px}section{padding:56px 0}.phone{transform:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.photo img,.half{transition:none}}
+
+/* Sprache */
+.right{display:flex;align-items:center;gap:14px}
+.lang{display:inline-flex;border:1px solid rgba(243,236,223,.25);border-radius:999px;overflow:hidden}
+.lang button{background:transparent;border:0;color:var(--mute);font-size:13px;font-weight:600;padding:6px 11px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--paperink)}
+.draft{margin-left:auto;font-size:12px;opacity:.8}
+/* Karte, die sich dreht (wie in der App) */
+.flip{position:relative;perspective:1200px;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;display:block;width:100%}
+.flip .inner{position:relative;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,.9,.3,1.15)}
+.flip.rev .inner{transform:rotateY(180deg)}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.front{padding:8px}.front img{display:block;width:100%;aspect-ratio:56/52;object-fit:cover;border-radius:11px}
+.back{position:absolute;inset:0;transform:rotateY(180deg);color:var(--paperink);padding:18px 18px 14px;display:flex;flex-direction:column;overflow:hidden}
+.back .yr{font-family:var(--serif);font-weight:700;font-size:56px;line-height:1;font-variant-numeric:lining-nums;background:linear-gradient(90deg,var(--acc2),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent;filter:brightness(.8)}
+.back h4{font-family:var(--serif);font-size:20px;line-height:1.15;margin:8px 0 6px}
+.back p{margin:0;font-size:14.5px;line-height:1.45;color:#3d362d}
+.back small{margin-top:auto;padding-top:8px;font-size:11.5px;color:#7a6d5c}
+.hint{position:absolute;right:14px;top:14px;background:rgba(13,11,9,.72);color:var(--ink);font-size:12px;font-weight:600;border-radius:999px;padding:5px 10px;pointer-events:none}
+.strip .flip{flex:0 0 228px;scroll-snap-align:center;cursor:pointer}
+.strip .flip:nth-child(odd){transform:rotate(-1.6deg)}.strip .flip:nth-child(even){transform:rotate(1.4deg) translateY(10px)}
+.strip .front{padding:7px}.strip .front img{aspect-ratio:56/66;border-radius:10px}
+.strip .face{border-radius:16px}.strip .back{padding:14px 14px 10px}.strip .back .yr{font-size:44px}.strip .back h4{font-size:17px}.strip .back p{font-size:13.5px}
+@media(hover:hover){.strip .flip:hover .inner{transform:rotateY(180deg)}}
+/* Spielmodi */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.mode{background:linear-gradient(160deg,#2c2620,#1c1916);border-radius:22px;border:1px solid rgba(243,236,223,.06);overflow:hidden}
+.mode .txt{padding:6px 24px 24px}
+.mode .tag{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);letter-spacing:.06em;text-transform:uppercase}
+.mode h3{margin-top:4px}
+.mini{height:132px;display:flex;align-items:center;justify-content:center;gap:8px;background:radial-gradient(80% 90% at 50% 0,rgba(224,164,88,.13),transparent 70%)}
+.mini img{width:54px;height:66px;object-fit:cover;border-radius:7px;border:3px solid var(--paper);box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.mini .dot{width:26px;height:26px;border-radius:50%;border:2px solid rgba(243,236,223,.3);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--paperink)}
+.mini .dot.on{background:var(--acc);border-color:var(--acc)}.mini .dot.now{border-color:var(--acc);color:var(--acc)}
+.mini.fan img:nth-child(1){transform:rotate(-12deg) translate(14px,6px)}.mini.fan img:nth-child(2){transform:rotate(-4deg) translate(5px,0)}.mini.fan img:nth-child(3){transform:rotate(5deg) translate(-5px,0)}
+.mini .gap{width:54px;height:66px;border-radius:7px;border:2px dashed rgba(243,236,223,.35);display:grid;place-items:center;color:var(--mute);font-family:var(--serif);font-size:24px;transform:rotate(12deg) translate(-12px,6px)}
+.mini .arr{color:var(--acc);font-size:20px}
+.mini .tile{width:30px;height:42px;border-radius:5px;background:linear-gradient(#2A2520 48%,#0d0b09 48%,#0d0b09 52%,#221E1A 52%);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:24px;box-shadow:0 0 0 3px #0d0b09}
+.mini .who{display:flex;margin-left:14px}.mini .who i{width:26px;height:26px;border-radius:50%;border:2px solid #1c1916;margin-left:-8px;background:var(--acc)}.mini .who i:nth-child(2){background:#7FB6A6}.mini .who i:nth-child(3){background:var(--acc2)}.mini .who i:nth-child(4){background:var(--paper)}
+.mini .wid{width:104px;height:104px;border-radius:24px;overflow:hidden;position:relative;box-shadow:0 8px 20px rgba(0,0,0,.55)}.mini .wid img{width:100%;height:100%;border:0;border-radius:0}
+.mini .wid b{position:absolute;left:8px;bottom:8px;background:rgba(13,11,9,.8);border-radius:6px;padding:1px 7px;font-family:var(--serif);font-size:17px}
+.mini .inf{font-family:var(--serif);font-weight:700;font-size:40px;color:var(--acc);margin-left:6px}
+@media(max-width:860px){.brand{min-width:0;font-size:16px}.brand span{overflow:hidden;text-overflow:ellipsis}.modes{grid-template-columns:1fr}.draft{display:none}.by{display:none}}
+@media(prefers-reduced-motion:reduce){.flip .inner{transition:none}}
+
+/* ===== Museums-Variante: Erscheinungsbild des Hauses ===== */
+.mnav,.apphead{display:none}
+.mlogo{position:relative;display:inline-block;width:30px;height:30px;flex:none}
+.mlogo b{position:absolute;width:12px;height:12px}.mlogo b:nth-child(1){right:0;top:0;background:#1d1d1b}.mlogo b:nth-child(2){left:9px;top:9px;background:#e30613}.mlogo b:nth-child(3){left:0;bottom:0;background:#ffcc00}
+.mlogo.mono{display:inline-grid;place-items:center;background:var(--mc);color:#fff;font:700 12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.02em}
+body[data-v=museum]{--bg:#fff;--bg2:#fff;--ink:#222;--mute:#7a7a7a;--paper:#fff;--paperink:#222;--mc2:color-mix(in srgb,var(--mc) 88%,#000);--mc3:color-mix(in srgb,var(--mc) 62%,#000);--mring:color-mix(in srgb,var(--mcta) 50%,transparent);--serif:var(--mfont,"Helvetica Neue",Helvetica,Arial,sans-serif);--sans:var(--mfont,"Helvetica Neue",Helvetica,Arial,sans-serif);font-size:16px}
+body[data-v=museum] header{padding:14px 0;border-bottom:1px solid #ccc}
+body[data-v=museum] .brand{font-weight:400;font-size:19px;gap:12px}body[data-v=museum] .brand>i{display:none}body[data-v=museum] .brand strong{font-weight:700}
+body[data-v=museum] .mnav{display:block;border-bottom:1px solid #ccc;box-shadow:0 2px 4px rgba(0,0,0,.08)}
+.mnav .wrap{display:flex;gap:48px;overflow-x:auto}.mnav a{padding:14px 0;text-transform:uppercase;letter-spacing:.09em;font-weight:700;font-size:15px;color:#7a7a7a;text-decoration:none;white-space:nowrap}.mnav a:hover{color:var(--mc)}
+body[data-v=museum] .lang{border-color:#ccc;border-radius:0}body[data-v=museum] .lang button[aria-pressed=true]{background:var(--mc);color:#fff}
+body[data-v=museum] .hero::before{display:none}body[data-v=museum] .hero{padding-top:48px}
+body[data-v=museum] .eyebrow{font-weight:700;letter-spacing:.09em;font-size:15px}
+body[data-v=museum] h1{font-weight:500;color:var(--mc);font-size:clamp(38px,5.6vw,64px);line-height:1.08;letter-spacing:0}body[data-v=museum] h1 em{background:none;color:#222;-webkit-text-fill-color:#222}
+body[data-v=museum] h2{font-weight:400;color:var(--mc);font-size:clamp(28px,3.4vw,35px)}
+body[data-v=museum] .lead,body[data-v=museum] .sub,body[data-v=museum] .step p,body[data-v=museum] .mode p,body[data-v=museum] .museum li{color:#222}
+body[data-v=museum] .pill{border-radius:0;font-weight:700;letter-spacing:.06em;font-size:15px}body[data-v=museum] .pill.main{background:var(--mc);color:#fff}
+body[data-v=museum] .pill.ghost{background:none;color:var(--mc);padding:0 0 3px;border-bottom:1px solid var(--mc)}body[data-v=museum] .pill.ghost::after{content:"→"}
+body[data-v=museum] .steps{gap:0}body[data-v=museum] .step{border:1px solid var(--mc);border-radius:0;margin-right:-1px}
+body[data-v=museum] .step .n{background:none;color:var(--mc);-webkit-text-fill-color:var(--mc);font-weight:400}
+body[data-v=museum] .step h3,body[data-v=museum] .mode h3{font-size:15px;text-transform:uppercase;letter-spacing:.09em;color:var(--mc);font-weight:700}
+body[data-v=museum] .face{border-radius:0;box-shadow:0 2px 14px rgba(0,0,0,.18);border:1px solid #dcdcdc}body[data-v=museum] .front img{border-radius:0}
+body[data-v=museum] .back .yr{background:none;color:var(--mc);-webkit-text-fill-color:var(--mc);filter:none;font-weight:500}body[data-v=museum] .back h4{font-weight:700}body[data-v=museum] .back p{color:#222}
+body[data-v=museum] .strip .flip:nth-child(n){transform:none}
+body[data-v=museum] .modes{gap:0}body[data-v=museum] .mode{background:#fff;border:1px solid var(--mc);border-radius:0;margin:0 -1px -1px 0}
+body[data-v=museum] .mini{background:#eef4f9}body[data-v=museum] .mini img{border-radius:0;border-color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+body[data-v=museum] .mini .dot{border-color:#9db4c6;color:#fff}body[data-v=museum] .mini .dot.now{color:var(--mc);border-color:var(--mc)}body[data-v=museum] .mini .gap{border-color:#7a7a7a;border-radius:0}
+body[data-v=museum] .mode .tag{color:#7a7a7a}body[data-v=museum] .mini .wid{border-radius:18px}
+body[data-v=museum] .museum{background:#f5f5f5}body[data-v=museum] .museum li{border-color:#dcdcdc}body[data-v=museum] .museum li::before{background:var(--mc);width:10px;height:10px;border-radius:0;top:20px}
+body[data-v=museum] .ticket{border:1px solid var(--mc);border-radius:0;box-shadow:none;transform:none}body[data-v=museum] .ticket h3{font-weight:400;color:var(--mc)}body[data-v=museum] .ticket p{color:#222}
+body[data-v=museum] footer{border-color:#ccc}body[data-v=museum] footer a{color:var(--mc)}
+/* Telefon im Stil des Hauses */
+body[data-v=museum] .phone{background:#fff;border:9px solid #1d1d1b;border-radius:40px;padding:0 14px 18px;box-shadow:0 24px 60px rgba(0,0,0,.28);transform:none;overflow:hidden}
+body[data-v=museum] .apphead{display:flex;align-items:center;gap:10px;margin:0 -14px 8px;padding:14px 16px 12px;border-bottom:1px solid #ccc;font-size:15px}.apphead .mlogo{transform:scale(.8)}.apphead strong{font-weight:700}
+body[data-v=museum] .pbar{text-transform:uppercase;letter-spacing:.09em;font-weight:700;font-size:12px;color:var(--mc)}body[data-v=museum] .pbar button{background:#dcdcdc;color:#333;border-radius:0;text-transform:none;letter-spacing:0}
+body[data-v=museum] .board{border-radius:4px;background:#1d1d1b;box-shadow:none}body[data-v=museum] .d{color:#fff;font-weight:700}body[data-v=museum] .half{background:#2c2c2a}body[data-v=museum] .bot,body[data-v=museum] .fb{background:#262624}
+body[data-v=museum] .top,body[data-v=museum] .ft{border-radius:3px 3px 0 0}body[data-v=museum] .bot,body[data-v=museum] .fb{border-radius:0 0 3px 3px}
+body[data-v=museum] .board.hit .half{background:var(--mc);color:#fff}body[data-v=museum] .board.hit .bot,body[data-v=museum] .board.hit .fb{background:var(--mc2)}
+body[data-v=museum] input[type=range]::-webkit-slider-runnable-track{background:var(--mc);height:4px}body[data-v=museum] input[type=range]::-moz-range-track{background:var(--mc);height:4px}
+body[data-v=museum] input[type=range]::-webkit-slider-thumb{background:#fff;border:3px solid var(--mc);margin-top:-15px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+body[data-v=museum] .go{background:var(--mc);color:#fff;border-radius:0;text-transform:uppercase;letter-spacing:.09em;font-size:15px}
+body[data-v=museum] .hint{border-radius:0;color:#fff}body[data-v=museum] .mini .tile,body[data-v=museum] .mini .wid b{color:#fff}.brand .mlogo{margin-right:12px;vertical-align:middle}.brand>span{display:flex;align-items:center}.preview{--ink:#F3ECDF;--mute:#B9AD9B;--paperink:#1D1A16;font-family:"Libre Franklin",sans-serif}
+/* Karussell: App-Ansichten (allgemein dunkel wie die App, je Museum im Stil des Hauses) */
+#ci{display:block;padding:20px 0 30px;--sb:#211E1B;--si:#F3ECDF;--sa:#E0A458;--sat:#1D1A16;--sl:rgba(243,236,223,.14);--sm:#B9AD9B;--sr:12px;--sf:var(--serif);--bz:#0d0b09;--ar:var(--acc)}
+body[data-v=museum] #ci{padding:64px 0 30px;background:#f5f5f5;border-top:1px solid #dcdcdc;--sb:#fff;--si:#222;--sa:var(--mc);--sat:#fff;--sl:#ccc;--sm:#7a7a7a;--sr:0px;--sf:var(--sans);--bz:#1d1d1b}
+.cihead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}.cihead .sub{margin-bottom:26px}
+.arrows{display:flex;gap:8px;margin-bottom:26px}.arrows button{width:44px;height:44px;border:1px solid var(--ar);background:transparent;color:var(--ar);font-size:20px;border-radius:var(--sr)}.arrows button:hover{background:var(--ar);color:var(--sat)}
+.shots{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 22px 26px;margin:0 -22px;scrollbar-width:none}.shots::-webkit-scrollbar{display:none}
+.shot{flex:0 0 262px;scroll-snap-align:center;margin:0}
+.shot figcaption{margin-top:14px;font-size:14px;color:var(--ink)}.shot figcaption b{display:block;text-transform:uppercase;letter-spacing:.09em;color:var(--acc);font-size:13px;margin-bottom:2px}
+.scr{height:540px;background:var(--sb);border:8px solid var(--bz);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 14px 34px rgba(0,0,0,.3),0 0 0 1px rgba(243,236,223,.1);font-size:13px;color:var(--si)}
+.scr .ah{display:flex;align-items:center;gap:8px;padding:12px 12px 9px;border-bottom:1px solid var(--sl);font-size:12.5px;font-family:var(--sf);font-weight:600}.scr .ah .mlogo{transform:scale(.7);margin:-4px}
+.wl{display:inline-flex;gap:1px}.wl b{width:8px;height:12px;border-radius:2px;background:linear-gradient(#3a332c 46%,#0d0b09 46%,#0d0b09 54%,#2e2822 54%)}.wl b:nth-child(n+3){background:linear-gradient(#EDB56C 46%,#0d0b09 46%,#0d0b09 54%,#E0A458 54%)}
+.scr .bd{flex:1;padding:14px 14px 0;display:flex;flex-direction:column;gap:10px;min-height:0}
+.scr .lbl{text-transform:uppercase;letter-spacing:.09em;font-weight:700;font-size:11px;color:var(--sa)}.scr .lbl.g{color:var(--sm)}
+.scr .ttl{font-size:22px;line-height:1.12;color:var(--sa);font-weight:600;font-family:var(--sf)}
+.scr .ph{width:100%;object-fit:cover;display:block;border:1px solid var(--sl);border-radius:var(--sr)}
+.scr .bt{background:var(--sa);color:var(--sat);text-align:center;padding:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;font-size:12px;border-radius:var(--sr)}
+.scr .ln{color:var(--lnk,var(--mc));font-weight:700;border-bottom:1px solid var(--lnk,var(--mc));align-self:flex-start;padding-bottom:1px;font-size:12.5px}
+.scr .tabs{display:flex;border-top:1px solid var(--sl);margin-top:auto}.scr .tabs span{flex:1;text-align:center;padding:10px 0 12px;font-size:9.5px;text-transform:uppercase;letter-spacing:.07em;font-weight:700;color:var(--sm)}.scr .tabs .on{color:var(--sa);box-shadow:inset 0 3px 0 var(--sa)}
+.scr .row{display:flex;gap:6px;align-items:center;justify-content:center}
+.scr .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--sm);display:grid;place-items:center;font-size:10px;color:var(--sat);font-weight:700}.scr .dot.on{background:var(--sa);border-color:var(--sa)}
+.scr .tile{width:38px;height:52px;border-radius:4px;background:linear-gradient(#3a332c 48%,#0d0b09 48%,#0d0b09 52%,#2e2822 52%);color:#F3ECDF;display:grid;place-items:center;font-weight:700;font-size:30px;font-family:var(--sf);box-shadow:0 0 0 3px #0d0b09}
+.scr .tile.b{background:linear-gradient(#EDB56C 48%,#0d0b09 48%,#0d0b09 52%,#E0A458 52%);color:#1D1A16}
+body[data-v=museum] .scr .tile{background:linear-gradient(#2c2c2a 48%,#111 48%,#111 52%,#262624 52%);box-shadow:none;border-radius:3px}body[data-v=museum] .scr .tile.b{background:linear-gradient(var(--mc) 48%,var(--mc3) 48%,var(--mc3) 52%,var(--mc2) 52%);color:#fff}
+.scr .sl{height:4px;background:var(--sa);position:relative;margin:14px 4px 6px}.scr .sl::after{content:"";position:absolute;left:58%;top:-12px;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--sa)}
+.scr .bk{flex:1;display:flex;flex-direction:column;gap:8px;background:#F3ECDF;color:#1D1A16;border-radius:var(--sr);padding:14px;min-height:0}body[data-v=museum] .scr .bk{background:#fff;padding:0;color:#222}
+.scr .bk b{font-size:16px;font-family:var(--sf);line-height:1.2}.scr .bk .cr{margin-top:auto;font-size:10.5px;color:#7a6d5c}
+.scr .yr{font-size:46px;line-height:1;color:#A8672A;font-weight:700;font-family:var(--sf)}body[data-v=museum] .scr .yr{color:var(--mc);font-weight:500}
+.scr .tl{display:flex;align-items:center;gap:8px;border:1px solid var(--sl);border-radius:var(--sr);padding:6px 8px}.scr .tl b{color:var(--sa);font-family:var(--sf);font-size:18px;width:14px}.scr .tl img{width:54px;height:54px;object-fit:cover;border-radius:var(--sr)}.scr .tl span{flex:1;font-size:12px;line-height:1.25}.scr .tl i{font-style:normal;color:var(--sm);font-size:18px}
+.scr .q{border:1px solid var(--sl);border-radius:var(--sr);padding:8px}body[data-v=museum] .scr .q{border-color:var(--mc)}.scr .q .row{justify-content:flex-start;margin-top:6px}.scr .q img{width:42px;height:42px;object-fit:cover;border-radius:calc(var(--sr)/2)}.scr .q .e{width:42px;height:42px;border:1px dashed var(--sm);display:grid;place-items:center;color:var(--sm);border-radius:calc(var(--sr)/2)}
+.scr .q .hd{display:flex;justify-content:space-between;font-weight:700}.scr .q .hd span{color:var(--sa)}
+.scr .pl{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--sl)}.scr .pl b{color:var(--sa)}
+.scr .qr{width:74px;height:74px;align-self:center;background:conic-gradient(#1d1d1b 25%,#fff 0 50%,#1d1d1b 0 75%,#fff 0) 0 0/14px 14px;border:5px solid #fff;outline:1px solid #ccc}
+.scr .home{flex:1;padding:34px 18px;background:linear-gradient(160deg,#5b6b7a,#2d3640 55%,#3c2f3a);display:flex;flex-direction:column;gap:20px}
+.scr .icons{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 14px}.scr .icons i{aspect-ratio:1;border-radius:11px;background:rgba(255,255,255,.22)}
+.scr .wdg{position:relative;aspect-ratio:1;border-radius:22px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.4)}.scr .wdg img{width:100%;height:100%;object-fit:cover;display:block}
+.scr .wlbl{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;background:rgba(13,11,9,.72);color:#fff;border-radius:999px;padding:4px 9px;font-size:10.5px;font-weight:700}.scr .wlbl .mlogo{transform:scale(.55);margin:-8px -6px}
+.scr .wt{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:3px;padding:4px;background:#0d0b09;border-radius:7px}.scr .wt i{font-style:normal;width:28px;height:38px;border-radius:4px;background:linear-gradient(#3a332c 47%,#0d0b09 47%,#0d0b09 53%,#2e2822 53%);color:#F3ECDF;display:grid;place-items:center;font-family:var(--sf);font-weight:700;font-size:24px}
+.band .who{margin-top:8px;font-size:15px}
+@media(max-width:860px){body[data-v=museum] .step{margin:0 0 -1px}.mnav .wrap{gap:28px}.arrows{display:none}}
+.mini .wid .wt{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:2px;padding:3px;background:#0d0b09;border-radius:6px}.mini .wid .wt i{font-style:normal;width:17px;height:24px;border-radius:3px;background:linear-gradient(#2A2520 47%,#0d0b09 47%,#0d0b09 53%,#221E1A 53%);color:#F3ECDF;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:16px}
+.offer,.obox{display:none}
+body[data-v=museum] .offer{display:block;background:var(--mc);color:#fff;font-size:14.5px;padding:11px 0}.offer .wrap{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:baseline}.offer strong{text-transform:uppercase;letter-spacing:.09em;font-size:13px}
+body[data-v=museum] .obox{display:block;border-left:4px solid var(--mc);background:#fff;padding:14px 16px;margin:0 0 24px;font-size:15px}.obox strong{display:block;text-transform:uppercase;letter-spacing:.09em;font-size:13px;color:var(--mc);margin-bottom:4px}
+.leo{display:flex;align-items:baseline;gap:12px}.leo strong{font-family:"Libre Franklin",sans-serif;font-weight:700;font-size:22px;letter-spacing:-.01em;color:#222}.leo em{font-style:normal;font-size:13px;color:#7a7a7a;text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+.usp,.hcta,.band,.stick{display:none}
+.szeichen{height:36px;width:36px;display:block;flex:none;margin-right:-4px}.leologo{flex:none}@media(max-width:520px){.leo em{display:none}}.leologo{height:30px;width:auto;color:#222;display:block;align-self:center}
+body[data-v=museum] .usp{display:block;list-style:none;padding:0;margin:0 0 26px;max-width:36em}.usp li{padding:7px 0 7px 26px;position:relative}.usp li::before{content:"";position:absolute;left:0;top:15px;width:10px;height:10px;background:var(--mc)}.usp b{color:var(--mc)}
+body[data-v=museum] .hcta{display:inline-flex;padding:9px 16px;font-size:13px}
+body[data-v=museum] .band{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:#fff;border:1px solid var(--mc);padding:24px 28px;margin:14px 0 34px}.band h3{margin:0 0 4px;font-size:24px;font-weight:400;color:var(--mc)}.band p{margin:0;max-width:38em}
+@media(max-width:860px){body[data-v=museum] .hcta{display:none}body[data-v=museum] .stick{display:flex;justify-content:center;position:fixed;left:12px;right:12px;bottom:12px;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.3)}body[data-v=museum] footer{padding-bottom:110px}.leo em{font-size:11px}.leologo{height:22px}}
+/* Allgemeine Museums-Seite (ohne einzelnes Haus), im Stil der App */
+body[data-v=museen] .usp{display:block;list-style:none;padding:0;margin:0 0 26px;max-width:36em;color:#DDD2C0}body[data-v=museen] .usp li::before{background:linear-gradient(var(--acc) 45%,#14110E 45%,#14110E 55%,var(--acc2) 55%);width:16px;border-radius:2px}body[data-v=museen] .usp li{padding-left:30px}body[data-v=museen] .usp b{color:var(--acc)}
+body[data-v=museen] .hcta{display:inline-flex;padding:9px 16px;font-size:13px}
+body[data-v=museen] .band{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:var(--bg2);border:1px solid rgba(243,236,223,.1);border-radius:22px;padding:24px 28px;margin:14px 0 34px}body[data-v=museen] .band h3{font-family:var(--serif);font-weight:700;color:var(--ink)}body[data-v=museen] .band p{color:#CFC4B2}
+body[data-v=museen] .obox{display:block;border-left:4px solid var(--acc);background:var(--bg2);border-radius:0 14px 14px 0;padding:14px 16px;margin:0 0 24px;font-size:15px;color:#DDD2C0}body[data-v=museen] .obox strong{color:var(--acc)}
+body[data-v=museen] #ci{--lnk:#A8672A}
+@media(max-width:860px){body[data-v=museen] .hcta{display:none}body[data-v=museen] .stick{display:flex;justify-content:center;position:fixed;left:12px;right:12px;bottom:12px;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.5)}body[data-v=museen] footer{padding-bottom:110px}}
+/* „Gespräch vereinbaren“ sticht heraus: eigene Farbe, Pfeil, ruhiger Puls */
+body[data-v=museen] .call,body[data-v=museum] .call{position:relative;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+body[data-v=museen] .call{background:#F3ECDF;color:#1D1A16}
+body[data-v=museum] .pill.main.call{background:var(--mcta);color:var(--mctat)}
+.call::after{content:"→";display:inline-block;margin-left:2px;animation:nudge 2.8s ease-in-out infinite}
+.call::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:ring 2.8s ease-out infinite}
+body[data-v=museen] .call::before{box-shadow:0 0 0 0 rgba(243,236,223,.55)}body[data-v=museum] .call::before{box-shadow:0 0 0 0 var(--mring)}
+@keyframes ring{0%{box-shadow:0 0 0 0 var(--ringc,rgba(243,236,223,.55))}60%,100%{box-shadow:0 0 0 14px rgba(0,0,0,0)}}
+body[data-v=museum] .call{--ringc:var(--mring)}
+@keyframes nudge{0%,70%,100%{transform:translateX(0)}82%{transform:translateX(5px)}}
+.pill.main.call:hover{filter:brightness(1.08);transform:translateY(-1px)}
+body:not([data-v=museen]):not([data-v=museum]) .call::after,body:not([data-v=museen]):not([data-v=museum]) .call::before{content:none}
+@media(prefers-reduced-motion:reduce){.call::after,.call::before{animation:none}}
+body.wait>*{visibility:hidden}body.wait{min-height:100vh}
+</style></head><body data-v="museen">
+<header><div class="wrap"><a class="brand" href="#top"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span data-t="brand"></span></a><div class="right"><a class="pill main hcta mail call" href="mailto:info@leotio.com" data-t="hcta"></a><a class="by" href="https://leotio.com/de/" data-t="by"></a><div class="lang" role="group" aria-label="Sprache / Language"><button data-l="de">DE</button><button data-l="en">EN</button></div></div></div></header>
+<div class="offer"><div class="wrap"><strong data-t="off1"></strong><span data-t="off2"></span></div></div>
+<nav class="mnav" aria-label="Seite"><div class="wrap"><a href="#spiel" data-t="n1"></a><a href="#ci" data-t="n2"></a><a href="#museen" data-t="n4"></a></div></nav>
+<main id="top">
+<div class="hero"><div class="wrap">
+ <div>
+  <p class="eyebrow" data-t="eyebrow"></p>
+  <h1 data-t="h1"></h1>
+  <p class="lead" data-t="lead"></p>
+  <ul class="usp" data-t="usp"></ul>
+  <div class="cta"><a class="pill main" id="c1" href="#spiel" data-t="cta"></a><a class="pill ghost" id="c2" href="#modi" data-t="cta2"></a></div>
+  <p class="soon" data-t="soon"></p>
+ </div>
+ <div class="phone" id="spiel">
+  <div class="apphead"><span id="alogo"></span><span data-t="app"></span></div>
+  <div class="pbar"><span id="count"></span><button id="snd" aria-pressed="false"></button></div>
+  <button class="flip" id="photo" aria-live="polite"><div class="inner"><div class="face front"><img id="img" alt=""></div><div class="face back"><span class="yr" id="byr"></span><h4 id="bh"></h4><p id="bp"></p><small id="bc"></small></div></div><span class="hint" id="hint" hidden></span></button>
+  <div class="board" id="board" aria-hidden="true"></div>
+  <input id="r" type="range" min="1835" max="2025" value="1960">
+  <div class="ends"><span id="e0"></span><span id="e1"></span></div>
+  <button class="go" id="go"></button>
+  <div class="msg" id="msg" role="status"></div>
+ </div>
+</div></div>
+
+
+
+<section><div class="wrap">
+ <h2 data-t="s1h"></h2><p class="sub" data-t="s1p"></p>
+ <div class="steps">
+  <div class="step"><div class="n">1</div><h3 data-t="st1h"></h3><p data-t="st1p"></p></div>
+  <div class="step"><div class="n">2</div><h3 data-t="st2h"></h3><p data-t="st2p"></p></div>
+  <div class="step"><div class="n">3</div><h3 data-t="st3h"></h3><p data-t="st3p"></p></div>
+ </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+ <h2 data-t="s2h"></h2><p class="sub" data-t="s2p"></p>
+ <div class="strip" id="strip"></div>
+</div></section>
+
+<section id="ci"><span id="modi"></span><div class="wrap">
+ <div class="cihead"><div><h2 data-t="cih"></h2><p class="sub" data-t="cip"></p></div><div class="arrows"><button id="cl" aria-label="‹">‹</button><button id="cr" aria-label="›">›</button></div></div>
+ <div class="shots" id="shots"></div>
+ <div class="band"><div><h3 data-t="bandh"></h3><p data-t="bandp"></p><p class="who" data-t="who"></p></div><a class="pill main mail call" href="mailto:info@leotio.com" data-t="mcta"></a></div>
+</div></section>
+
+<section class="museum" id="museen"><div class="wrap">
+ <div>
+  <p class="eyebrow" data-t="meye"></p>
+  <h2 data-t="mh2"></h2>
+  <p class="sub" style="margin-bottom:18px" data-t="msub"></p>
+  <ul><li data-t="ml1"></li><li data-t="ml2"></li><li data-t="ml3"></li><li data-t="ml4"></li></ul>
+  <div class="obox"><strong data-t="box1"></strong><span data-t="box2"></span></div>
+  <a class="pill main mail call" href="mailto:info@leotio.com" data-t="mcta"></a>
+  <p class="soon"><span data-t="who"></span> · info@leotio.com</p>
+ </div>
+ <div class="ticket">
+  <small data-t="tsmall"></small>
+  <h3 data-t="th3"></h3>
+  <div class="board" id="mboard" aria-hidden="true"></div>
+  <p data-t="tp"></p>
+ </div>
+</div></section>
+</main>
+<a class="stick pill main mail call" href="mailto:info@leotio.com" data-t="mcta"></a>
+<footer><div class="wrap">
+ <div class="cols"><div data-t="foot"></div><div><a href="https://leotio.com/de/datenschutz/" data-t="f1"></a><a href="https://leotio.com/de/impressum/" data-t="f2"></a><a href="mailto:info@leotio.com">info@leotio.com</a></div></div>
+ <p class="credits" id="credits"></p>
+</div></footer>
+<script>
+/* Karten: allgemeine Seite */
+const BASE_CARDS=[
+ {f:'eiffel',y:1888,de:['Der Eiffelturm wächst','In Paris entsteht für die Weltausstellung der höchste Turm der Welt. Noch fehlt die Spitze.'],en:['The Eiffel Tower rises',"In Paris the world's tallest tower is being built for the World's Fair. The top is still missing."],c:'Louis-Emile Durandelle',l:0},
+ {f:'erde',y:1972,de:['Blue Marble: die ganze Erde','Die Besatzung von Apollo 17 fotografiert auf dem Weg zum Mond die voll beleuchtete Erde.'],en:['The Blue Marble','On the way to the Moon the Apollo 17 crew photographs the fully lit Earth.'],c:'Harrison Schmitt, NASA',l:0},
+ {f:'zeppelin',y:1900,de:['Der erste Zeppelin steigt auf','Am Bodensee hebt das Luftschiff LZ 1 zum ersten Mal ab. Kinder schauen vom Ufer aus zu.'],en:['The first Zeppelin takes off','At Lake Constance the airship LZ 1 lifts off for the first time. Children watch from the shore.'],c:'',l:0},
+ {f:'shuttle',y:1981,de:['Erster Start eines Space Shuttle','Die Raumfähre Columbia hebt in Florida ab, noch mit weiß lackiertem Tank.'],en:['The first space shuttle launch','The shuttle Columbia lifts off in Florida, its tank still painted white.'],c:'NASA',l:0},
+ {f:'mondauto',y:1971,de:['Das erste Auto auf dem Mond','James Irwin grüßt neben dem Mondauto von Apollo 15 die Flagge.'],en:['The first car on the Moon',"James Irwin salutes the flag beside Apollo 15's lunar rover."],c:'David R. Scott, NASA',l:0},
+ {f:'tour',y:1903,de:['Die erste Tour de France','Maurice Garin gewinnt das neue Radrennen quer durch Frankreich.'],en:['The first Tour de France','Maurice Garin wins the new bicycle race across France.'],c:'',l:0}];
+let MUSEUM={cards:[],game:[],jahre:[],thema:{de:'',en:''},name:{de:'',en:''},min:1900,max:2025,start:1960};
+const LIC={de:['gemeinfrei','CC0','CC BY 3.0','CC BY 2.0','CC BY 4.0'],en:['public domain','CC0','CC BY 3.0','CC BY 2.0','CC BY 4.0']};
+const T={de:{
+ 
+ brand:'When in History',by:'ein Spiel von Leotio Studios',eyebrow:'Das Fotospiel zur Weltgeschichte',h1:'Wann <em>war</em> das?',
+ lead:'Ein Foto aus der Geschichte. Kein Jahr dabei. Du schaust auf Kleidung, Technik und Bildqualität und stellst dein Jahr ein. Je näher du liegst, desto mehr Punkte.',
+ cta:'Gleich ausprobieren',cta2:'Spielmodi ansehen',soon:'Bald für iPhone und Android. Auf Deutsch und Englisch.',
+ s1h:'Drei Handgriffe, ein Aha.',s1p:'Keine Anmeldung, keine Regeln zum Lernen. Eine Runde dauert zwei Minuten.',
+ st1h:'Foto ansehen',st1p:'Echte Aufnahmen von 1838 bis heute: Erfindungen, Aufbrüche, große Momente aus aller Welt.',
+ st2h:'Jahr einstellen',st2p:'Die Anzeige klappt wie eine alte Flughafentafel mit. Fein nachstellen geht Jahr für Jahr.',
+ st3h:'Auflösen und sammeln',st3p:'Die Karte dreht sich und erzählt in zwei Sätzen, was zu sehen ist. Treffer wandern ins Album.',
+ s2h:'Über 700 Fotos. Jedes mit Geschichte.',s2p:'Alle Bilder sind frei verwendbar und mit Bildnachweis versehen. Tippe eine Karte an, dann dreht sie sich um.',
+ cih:'Sechs Arten zu spielen.',cip:'Allein in der Bahn, zu sechst am Tisch oder nur ein Blick aufs Handy. So sieht es in der App aus.',app:'When in History',
+ meye:'Für Museen und Archive',mh2:'Ihre Sammlung als Spiel.',msub:'When in History gibt es auch mit Ihren Fotos, in Ihren Farben und unter Ihrem Namen. Besucher spielen vor Ort oder zu Hause und lernen Ihre Bestände kennen.',
+ ml1:'Ihre Bilder und Texte, auf Deutsch und Englisch',ml2:'Eigene Runden zu Ausstellungen, per QR-Code im Haus',ml3:'Für iPhone und Android, ohne eigene Entwicklung',ml4:'Bildnachweis und Rechte sauber an jeder Karte',
+ mcta:'Vorschau anfragen',tsmall:'Beispiel',th3:'Wann war das, in Ihrem Haus?',tp:'Jedes Museum hat Fotos, bei denen Besucher staunen, wie alt oder wie jung sie sind. Daraus wird Ihre Tagesrunde.',
+ foot:'When in History ist ein Spiel von Leotio Studios · Leotio GmbH, Düsseldorf',f1:'Datenschutz',f2:'Impressum',
+ count:(a,b)=>'Foto '+a+' von '+b,done:'Geschafft',son:'Ton an',soff:'Ton aus',go:'Tipp abgeben',next:'Nächstes Foto',res:'Ergebnis',again:'Noch einmal',
+ start:'Zieh den Regler auf dein Jahr.',hit:'Volltreffer!',off:d=>d+(d===1?' Jahr':' Jahre')+' daneben.',pts:p=>p+(p===1?' Punkt':' Punkte'),
+ end:t=>t+' von 9 Punkten. In der App warten über 700 Fotos.',hint:'Antippen dreht die Karte',alt:'Historisches Foto, Jahr gesucht',slider:'Jahr schätzen',photo:'Foto',via:'über Wikimedia Commons',unk:'unbekannt',cred:'Bildnachweise'
+},en:{
+ 
+ brand:'When in History',by:'a game by Leotio Studios',eyebrow:'The photo game about world history',h1:'When <em>was</em> that?',
+ lead:'One photo from history. No year given. You look at clothes, technology and picture quality and set your year. The closer you are, the more points you get.',
+ cta:'Try it now',cta2:'See the game modes',soon:'Coming soon for iPhone and Android. In English and German.',
+ s1h:'Three moves, one aha.',s1p:'No sign-up, no rules to learn. A round takes two minutes.',
+ st1h:'Look at the photo',st1p:'Real pictures from 1838 to today: inventions, departures and great moments from around the world.',
+ st2h:'Set the year',st2p:'The display flips along like an old airport board. Fine-tune it year by year.',
+ st3h:'Reveal and collect',st3p:'The card turns over and tells you in two sentences what you are looking at. Hits go into your album.',
+ s2h:'Over 700 photos. Each with a story.',s2p:'All pictures are free to use and carry a credit. Tap a card and it turns over.',
+ cih:'Six ways to play.',cip:'Alone on the train, six of you around a table, or just a glance at your phone. This is how it looks in the app.',app:'When in History',
+ meye:'For museums and archives',mh2:'Your collection as a game.',msub:'When in History is also available with your photos, in your colours and under your name. Visitors play on site or at home and get to know your holdings.',
+ ml1:'Your pictures and texts, in English and German',ml2:'Rounds for your exhibitions, by QR code in the building',ml3:'For iPhone and Android, with no development on your side',ml4:'Credits and rights clearly shown on every card',
+ mcta:'Request a preview',tsmall:'Example',th3:'When was that, at your museum?',tp:'Every museum has photos that make visitors marvel at how old or how recent they are. They become your daily round.',
+ foot:'When in History is a game by Leotio Studios · Leotio GmbH, Düsseldorf',f1:'Privacy',f2:'Legal notice',
+ count:(a,b)=>'Photo '+a+' of '+b,done:'Done',son:'Sound on',soff:'Sound off',go:'Submit guess',next:'Next photo',res:'Result',again:'Play again',
+ start:'Drag the slider to your year.',hit:'Spot on!',off:d=>d+(d===1?' year':' years')+' off.',pts:p=>p+(p===1?' point':' points'),
+ end:t=>t+' of 9 points. Over 700 photos are waiting in the app.',hint:'Tap to turn the card',alt:'Historical photo, year wanted',slider:'Guess the year',photo:'Photo',via:'via Wikimedia Commons',unk:'unknown',cred:'Photo credits'
+}};
+/* Texte der Museums-Variante (überschreiben die allgemeinen) */
+const mkTM=()=>({de:{},en:{}});
+let TM=mkTM();
+const TG={de:{
+ by:'für Museen, Archive und Gedenkstätten',ttl:'When in History für Museen',eyebrow:'Für Museen, Archive und Gedenkstätten',h1:'Ihre Sammlung. <em>Als Spiel.</em>',
+ lead:'Ihre Besucher sehen ein Foto aus Ihrem Bestand und schätzen das Jahr. Die Karte dreht sich und erzählt die Geschichte dahinter. Als eigene App, in Ihrem Erscheinungsbild.',
+ cta:'Gespräch vereinbaren',cta2:'Erst ausprobieren',hcta:'Gespräch vereinbaren',soon:'Unverbindlich: 20 Minuten am Telefon oder per Video genügen.',
+ usp:'<li><b>Neue Besucher erreichen.</b> Ein Spiel, das man täglich öffnet und weiterschickt.</li><li><b>Ihre Sammlung zeigen.</b> Jedes Foto führt in Ihre Ausstellung.</li><li><b>Kein Aufwand im Haus.</b> Sie wählen Fotos aus, alles andere übernehmen wir.</li>',
+ st1p:'Aufnahmen aus Ihrer Sammlung. Sie wählen aus, wir bereiten auf. 50 bis 100 Fotos reichen für den Start.',s2h:'Ihre Fotos. Ihre Geschichten.',s2p:'Hier sechs Beispielkarten aus unserem Spiel. In Ihrer Fassung stehen Bilder und Texte aus Ihrem Haus. Tippen Sie eine Karte an, dann dreht sie sich um.',
+ cih:'So sieht es in der App aus.',cip:'Sechs Spielarten, vom täglichen Rätsel bis zur Runde mit der Schulklasse. Farben, Schrift und Logo passen wir an Ihr Haus an.',
+ bandh:'Passt das zu Ihrem Haus?',bandp:'In 20 Minuten zeigen wir Ihnen, wie daraus Ihre App wird, was wir dafür von Ihnen brauchen und was es kostet. Unverbindlich.',who:'Ihr Ansprechpartner: <strong>Michael Leicht</strong>, Leotio GmbH',
+ box1:'Erst sehen, dann entscheiden',box2:'Auf Wunsch bauen wir Ihnen vor dem Gespräch einen persönlichen Entwurf: diese Seite und die App im Erscheinungsbild Ihres Hauses, nur für Sie sichtbar.',
+ meye:'Unser Angebot',mh2:'When in History für Ihr Haus.',msub:'Wir bauen die App mit Ihren Fotos, in Ihren Farben und unter Ihrem Namen. Besucher spielen vor Ort oder zu Hause und lernen Ihre Bestände kennen.',
+ ml2:'Eigene Runden zur Dauerausstellung und zu Wechselausstellungen, per QR-Code im Haus',mcta:'Gespräch vereinbaren',subj:'When in History für unser Haus',end:t=>t+' von 9 Punkten. So endet jede Runde mit Lust auf die Ausstellung.'
+},en:{
+ by:'for museums, archives and memorial sites',ttl:'When in History for museums',eyebrow:'For museums, archives and memorial sites',h1:'Your collection. <em>As a game.</em>',
+ lead:'Your visitors see a photo from your holdings and guess the year. The card turns over and tells the story behind it. As your own app, in your own look.',
+ cta:'Arrange a call',cta2:'Try it first',hcta:'Arrange a call',soon:'No obligation: 20 minutes by phone or video are enough.',
+ usp:'<li><b>Reach new visitors.</b> A game people open every day and pass on.</li><li><b>Show your collection.</b> Every photo leads into your exhibition.</li><li><b>No extra work for your team.</b> You choose photos, we take care of everything else.</li>',
+ st1p:'Pictures from your collection. You choose, we prepare them. 50 to 100 photos are enough to start.',s2h:'Your photos. Your stories.',s2p:'Here are six sample cards from our game. Your version shows pictures and texts from your museum. Tap a card and it turns over.',
+ cih:'This is how it looks in the app.',cip:'Six ways to play, from the daily puzzle to a round with a school class. We match colours, typeface and logo to your museum.',
+ bandh:'Would this suit your museum?',bandp:'In 20 minutes we show you how it becomes your app, what we need from you and what it costs. No obligation.',who:'Your contact: <strong>Michael Leicht</strong>, Leotio GmbH',
+ box1:'See it first, then decide',box2:'If you like, we build a personal draft before the call: this page and the app in your museum’s look, visible only to you.',
+ meye:'Our offer',mh2:'When in History for your museum.',msub:'We build the app with your photos, in your colours and under your name. Visitors play on site or at home and get to know your holdings.',
+ ml2:'Rounds for the permanent and temporary exhibitions, by QR code in the building',mcta:'Arrange a call',subj:'When in History for our museum',end:t=>t+' of 9 points. Every round ends with an appetite for the exhibition.'
+}};
+const TV={museum:TM,museen:TG};
+const mlogo=()=>MUSEUM.logo==='sq3'?'<span class="mlogo"><b></b><b></b><b></b></span>':'<span class="mlogo mono">'+(MUSEUM.mono||'')+'</span>';
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lang='de',V='';
+const H=()=>V==='museum';
+const tx=k=>(V&&k in TV[V][lang])?TV[V][lang][k]:(T[lang][k]??'');
+const cards=()=>H()?MUSEUM.cards:BASE_CARDS, game=()=>H()?MUSEUM.game:[0,1,3];
+const credit=c=>tx('photo')+': '+(c.c||tx('unk'))+' · '+LIC[lang][c.l];
+/* Ton */
+let soundOn=false,ctx=null,buf=null,lastT=0;
+function initAudio(){if(ctx||!soundOn)return;try{ctx=new (window.AudioContext||window.webkitAudioContext)();fetch('/when-in-history/klack.mp3').then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a,b=>{buf=b},()=>{})).catch(()=>{})}catch(e){ctx=null}}
+function clack(){if(!soundOn||!ctx||!buf)return;const t=ctx.currentTime;if(t-lastT<.03)return;lastT=t;try{if(ctx.state==='suspended')ctx.resume();const g=ctx.createGain();g.gain.value=.5+Math.random()*.3;g.connect(ctx.destination);const s=ctx.createBufferSource();s.buffer=buf;s.playbackRate.value=.9+Math.random()*.3;s.connect(g);s.start()}catch(e){}}
+/* Klappanzeige */
+const SET='0123456789?';
+function makeBoard(el,n,sound){const ds=[];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='d';d.innerHTML='<div class="half top"><span></span></div><div class="half bot"><span></span></div><div class="half ft"><span></span></div><div class="half fb"><span></span></div>';el.appendChild(d);const q=c=>d.querySelector(c+' span');const o={top:q('.top'),bot:q('.bot'),ft:q('.ft'),fb:q('.fb'),cur:10,target:10,busy:false};o.top.textContent=o.bot.textContent='?';ds.push(o)}
+ function put(o,k){o.top.textContent=o.bot.textContent=SET[k];o.cur=k}
+ function run(o){if(o.busy||o.cur===o.target)return;const N=SET.length,fwd=(o.target-o.cur+N)%N,dir=fwd<=N/2?1:-1,dist=Math.min(fwd,N-fwd),next=(o.cur+dir+N)%N;
+  if(reduce){put(o,next);return run(o)}o.busy=true;const T=dist>2?70:120;o.ft.textContent=SET[o.cur];o.fb.textContent=SET[next];o.top.textContent=SET[next];const ft=o.ft.parentNode,fb=o.fb.parentNode;ft.style.visibility='visible';
+  ft.animate([{transform:'rotateX(0deg)'},{transform:'rotateX(-90deg)'}],{duration:T/2,easing:'ease-in',fill:'forwards'}).onfinish=()=>{ft.style.visibility='hidden';fb.style.visibility='visible';
+   fb.animate([{transform:'rotateX(90deg)'},{transform:'rotateX(0deg)'}],{duration:T/2,easing:'ease-out',fill:'forwards'}).onfinish=()=>{o.bot.textContent=SET[next];fb.style.visibility='hidden';o.cur=next;o.busy=false;if(sound)clack();run(o)}}}
+ return{show(s,instant){[...String(s)].forEach((c,i)=>{const k=SET.indexOf(c);ds[i].target=k;if(instant)put(ds[i],k);else run(ds[i])})}}}
+/* Spiel */
+const board=makeBoard($('board'),4,true),r=$('r'),msg=$('msg'),photo=$('photo');
+let round=0,total=0,revealed=false;
+function fillBack(c){$('byr').textContent=c.y;$('bh').textContent=c[lang][0];$('bp').textContent=c[lang][1];$('bc').textContent='ⓘ '+credit(c)}
+function load(){const G=game(),c=cards()[G[round]];photo.classList.remove('rev');$('hint').hidden=true;
+ setTimeout(()=>{$('img').src='/when-in-history/img/'+c.f+'.jpg';fillBack(c)},reduce||!revealed?0:300);$('img').alt=tx('alt');$('board').classList.remove('hit');$('count').textContent=tx('count')(round+1,G.length);revealed=false;r.disabled=false;board.show(r.value);goLabel()}
+function goLabel(){$('go').textContent=tx('go')+' · '+r.value}
+function reset(){round=0;total=0;revealed=false;const mn=H()?MUSEUM.min:1835,mx=H()?MUSEUM.max:2025;r.min=mn;r.max=mx;r.value=H()?MUSEUM.start:1960;$('e0').textContent=mn;$('e1').textContent=mx;r.setAttribute('aria-label',tx('slider'));load();msg.textContent=tx('start');$('snd').textContent=tx(soundOn?'son':'soff');$('hint').textContent=tx('hint')}
+r.addEventListener('input',()=>{if(!revealed){board.show(r.value);goLabel();msg.textContent=''}});
+r.addEventListener('pointerdown',initAudio);
+photo.onclick=()=>{if(revealed)photo.classList.toggle('rev')};
+$('go').onclick=()=>{initAudio();const G=game();
+ if(round>=G.length){reset();return}
+ if(!revealed){const c=cards()[G[round]],g=+r.value,d=Math.abs(g-c.y),p=d===0?3:d<=2?2:d<=5?1:0;total+=p;revealed=true;r.disabled=true;board.show(c.y);
+  setTimeout(()=>{$('board').classList.add('hit');photo.classList.add('rev');$('hint').hidden=false;msg.textContent=(d===0?tx('hit'):tx('off')(d))+' '+tx('pts')(p)},reduce?0:650);
+  $('go').textContent=tx(round===G.length-1?'res':'next')}
+ else{round++;if(round>=G.length){msg.textContent=tx('end')(total);$('go').textContent=tx('again');$('count').textContent=tx('done')}else{load();msg.textContent=''}}};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=tx(soundOn?'son':'soff');$('snd').setAttribute('aria-pressed',soundOn);initAudio()};
+/* Karten-Streifen, Spielmodi, Nachweise */
+
+/* Karussell: die Spielarten als App-Ansichten, allgemein im App-Stil, je Museum in dessen Stil */
+const SH={de:{tabs:['Heute','Spielen','Sammlung','Party'],gtab:'Gruppe',day:'Tagesrunde',play:'Heute spielen',wk:'Diese Woche',n:'Foto 2 von 5',lock:'Tipp abgeben',pts:'+2 Punkte · 2 Jahre daneben',see:'In der Ausstellung ansehen →',tl:'Zeitleiste',tlh:'Was war zuerst?',chk:'Reihenfolge prüfen',col:'Sammlung',got:'38 % gesammelt',q:['Raumfahrt','Erfindungen','Sport'],qm:['Nachkriegsjahre','Geteiltes Land','Einheit'],grp:'Partymodus',grpm:'Gruppenmodus',code:'Raum-Code',join:'5 spielen mit',pl:['Anna','Ben','Carla'],plm:['Klasse 9b','Team Rhein','Anna & Ben'],wd:'Foto des Tages',
+ cap:[['Tagesrunde','Fünf Fotos, für alle dieselben. Ergebnis teilen und die Serie halten.'],['Freies Spiel','So viele Runden, wie du magst. Regler ziehen, die Anzeige klappt mit.'],['Auflösung','Die Karte dreht sich und erzählt, was zu sehen ist.'],['Zeitleiste','Fotos in die richtige Reihenfolge schieben. Klingt leicht, ist es nicht.'],['Quartette','Jeder Treffer landet im Album. Vier Karten ergeben ein Quartett.'],['Partymodus','Raum öffnen, Code weitersagen, alle tippen am eigenen Handy.'],['Widget','Das Foto des Tages auf dem Startbildschirm.']],
+ capm:[['Tagesrunde','Jeden Tag fünf Fotos aus Ihrer Sammlung, für alle dieselben.'],['Freies Spiel','Foto, Klappanzeige und Regler, in Ihren Farben.'],['Auflösung','Ihr Text auf der Rückseite, mit Weg in die Ausstellung.'],['Zeitleiste','Besucher ordnen Ihre Fotos in die richtige Reihenfolge.'],['Quartette','Sammeln nach Ihren Ausstellungsbereichen.'],['Gruppenmodus','Für Führungen und Schulklassen: Code an die Wand, alle raten mit.'],['Widget','Ihr Foto des Tages auf dem Startbildschirm Ihrer Besucher.']]},
+en:{tabs:['Today','Play','Collection','Party'],gtab:'Group',day:'Daily round',play:'Play today',wk:'This week',n:'Photo 2 of 5',lock:'Submit guess',pts:'+2 points · 2 years off',see:'See it in the exhibition →',tl:'Timeline',tlh:'What came first?',chk:'Check the order',col:'Collection',got:'38 % collected',q:['Spaceflight','Inventions','Sport'],qm:['Post-war years','A divided country','Unity'],grp:'Party mode',grpm:'Group mode',code:'Room code',join:'5 playing',pl:['Anna','Ben','Carla'],plm:['Class 9b','Team Rhine','Anna & Ben'],wd:'Photo of the day',
+ cap:[['Daily round','Five photos, the same for everyone. Share your result and keep your streak.'],['Free play','As many rounds as you like. Drag the slider and the display flips along.'],['Reveal','The card turns over and tells you what you are looking at.'],['Timeline','Put photos in the right order. Sounds easy. It is not.'],['Quartets','Every hit goes into your album. Four cards make a quartet.'],['Party mode','Open a room, pass on the code, everyone guesses on their own phone.'],['Widget','The photo of the day on your home screen.']],
+ capm:[['Daily round','Five photos from your collection every day, the same for everyone.'],['Free play','Photo, flap display and slider, in your colours.'],['Reveal','Your text on the back, with a path into the exhibition.'],['Timeline','Visitors put your photos in the right order.'],['Quartets','Collecting by your exhibition areas.'],['Group mode','For tours and school classes: code on the wall, everyone joins in.'],['Widget','Your photo of the day on your visitors’ home screens.']]}};
+function shots(){const L=SH[lang],c=cards(),N=c.length,C=k=>c[k%N],im=(k,h)=>`<img class="ph" style="height:${h}px" alt="" src="/when-in-history/img/${C(k).f}.jpg">`,sm=(k,i)=>`<img alt="" style="object-position:${i*33}% 50%" src="/when-in-history/img/${C(k).f}.jpg">`,
+ logo=H()?mlogo():'<span class="wl"><b></b><b></b><b></b><b></b></span>',ah=`<div class="ah">${logo}<span>${tx('app')}</span></div>`,tb=V?[...L.tabs.slice(0,3),L.gtab]:L.tabs,
+ tabs=i=>'<div class="tabs">'+tb.map((t,k)=>`<span${k===i?' class="on"':''}>${t}</span>`).join('')+'</div>',tiles=(t,b)=>'<div class="row">'+[...String(t)].map(x=>`<span class="tile${b?' b':''}">${x}</span>`).join('')+'</div>';
+ const a=C(1),ord=[4,0,1].map(C),thema=H()?MUSEUM.thema[lang]:V?(lang==='de'?'Ihr Thema. Jeden Tag.':'Your theme. Every day.'):(lang==='de'?'Fünf Fotos. Ein Tag.':'Five photos. One day.');
+ const S=[
+ `<div class="bd"><span class="lbl">${L.day}</span><span class="ttl">${thema}</span>${im(4,200)}<div class="bt">${L.play}</div><span class="lbl g">${L.wk}</span><div class="row"><span class="dot on">✓</span><span class="dot on">✓</span><span class="dot on">✓</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>${tabs(0)}`,
+ `<div class="bd"><span class="lbl">${L.n}</span>${im(1,226)}${tiles(a.y-2)}<div class="sl"></div><div class="bt">${L.lock} · ${a.y-2}</div></div>${tabs(1)}`,
+ `<div class="bd"><div class="bk"><span class="yr">${a.y}</span><b>${a[lang][0]}</b><span>${a[lang][1]}</span>${V?`<span class="ln">${L.see}</span>`:''}<span class="cr">ⓘ ${credit(a)}</span></div>${tiles(a.y,1)}<span class="lbl" style="text-align:center;padding-bottom:10px">${L.pts}</span></div>${tabs(1)}`,
+ `<div class="bd"><span class="lbl">${L.tl}</span><span class="ttl">${L.tlh}</span>`+ord.map((x,i)=>`<div class="tl"><b>${i+1}</b><img alt="" src="/when-in-history/img/${x.f}.jpg"><span>${x[lang][0]}</span><i>≡</i></div>`).join('')+`<div class="bt" style="margin-top:auto;margin-bottom:12px">${L.chk}</div></div>${tabs(1)}`,
+ `<div class="bd"><span class="lbl">${L.col}</span><span class="ttl">${L.got}</span>`+[[0,'4/4',[0,2,3,5]],[1,'3/4',[1,2,3]],[2,'1/4',[4]]].map(q=>`<div class="q"><div class="hd">${(H()?(MUSEUM.q?MUSEUM.q[lang]:L.qm):L.q)[q[0]]}<span>${q[1]}</span></div><div class="row">${q[2].map(sm).join('')}${'<span class="e">?</span>'.repeat(4-q[2].length)}</div></div>`).join('')+`</div>${tabs(2)}`,
+ `<div class="bd"><span class="lbl">${V?L.grpm:L.grp}</span><span class="lbl g">${L.code}</span>${tiles('K7QX')}<div class="qr"></div><span class="lbl g">${L.join}</span><div>`+(V?L.plm:L.pl).map((n,i)=>`<div class="pl"><span>${i+1}. ${n}</span><b>${[11,9,8][i]}</b></div>`).join('')+`</div></div>${tabs(3)}`,
+ `<div class="home"><div class="icons">${'<i></i>'.repeat(8)}</div><div class="wdg"><img alt="" src="/when-in-history/img/${C(0).f}.jpg"><span class="wlbl">${logo}${L.wd}</span><div class="wt">${'<i>1</i><i>9</i><i>?</i><i>?</i>'}</div></div><div class="icons">${'<i></i>'.repeat(4)}</div></div>`];
+ const cap=V?L.capm:L.cap;
+ return S.map((h,i)=>`<figure class="shot"><div class="scr">${i<6?ah:''}${h}</div><figcaption><b>${cap[i][0]}</b>${cap[i][1]}</figcaption></figure>`).join('')}
+$('cl').onclick=()=>$('shots').scrollBy({left:-290,behavior:'smooth'});$('cr').onclick=()=>$('shots').scrollBy({left:290,behavior:'smooth'});
+function render(){
+ document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=tx(e.dataset.t));
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+ $('strip').innerHTML=cards().map(c=>`<button class="flip" aria-label="${c[lang][0].replace(/"/g,'')}"><div class="inner"><div class="face front"><img loading="lazy" src="/when-in-history/img/${c.f}.jpg" alt=""></div><div class="face back"><span class="yr">${c.y}</span><h4>${c[lang][0]}</h4><p>${c[lang][1]}</p><small>ⓘ ${credit(c)}</small></div></div></button>`).join('');
+ $('strip').querySelectorAll('.flip').forEach(b=>b.onclick=()=>b.classList.toggle('rev'));
+ $('credits').textContent=tx('cred')+': '+cards().map(c=>c[lang][0]+' ('+c.y+'): '+credit(c)+', '+tx('via')).join(' · ');
+ document.title=V?tx('ttl'):(lang==='de'?'When in History – Wann war das?':'When in History – When was that?');
+ $('shots').innerHTML=shots();const al=$('alogo');if(al)al.innerHTML=mlogo();
+ if(MODE){const e=lang==='en',H=(q,u)=>document.querySelectorAll(q).forEach(x=>x.href=u);H('a.by',e?'/studios/':'/de/studios/');H('footer a[data-t=f1]',e?'/privacy/':'/de/datenschutz/');H('footer a[data-t=f2]',e?'/imprint/':'/de/impressum/')}
+ const mail='mailto:info@leotio.com'+(V?'?subject='+encodeURIComponent(tx('subj')):'');document.querySelectorAll('.mail').forEach(a=>a.href=mail);$('c1').classList.toggle('call',!!V);$('c1').href=V?mail:'#spiel';$('c2').href=V?'#spiel':'#ci';
+ reset()}
+/* Tafel im Museums-Teil blättert durch Jahre */
+const mb=makeBoard($('mboard'),4,false);let mi=0;const YEARS=['19??','1888','1903','1972','18??','1900','1981'];mb.show(YEARS[0],true);
+if(!reduce)setInterval(()=>{const Y=H()?MUSEUM.jahre:YEARS;mi=(mi+1)%Y.length;mb.show(Y[mi])},2600);
+/* Varianten und Sprache */
+function variant(v){V=v;document.body.dataset.v=v;document.querySelectorAll('#preview button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));const st=document.documentElement.style,m=v==='museum',M=MUSEUM;st.setProperty('--acc',m?M.acc:'#E0A458');st.setProperty('--acc2',m?M.acc2||M.acc:'#C96B3C');
+ [['--mc',M.acc],['--mcta',M.cta||M.acc],['--mctat',M.ctat||'#fff'],['--mfont',M.font]].forEach(([k,x])=>m&&x?st.setProperty(k,x):st.removeProperty(k));render()}
+function setMuseum(m){MUSEUM=m;TM=mkTM();TV.museum=TM}
+
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{if(b.dataset.l!==lang)location.href=(b.dataset.l==='de'?'/de/when-in-history/museen/':'/when-in-history/museums/')+location.search});
+/* Start. MODE '' = Vorschau mit Schalter, 'museen' = allgemeine Museums-Seite, 'p' = persönliche Seite unter /p/CODE/ (Daten und Zählung über den Zähldienst) */
+const MODE='museen',API='https://leotio-seiten.michaelleicht.workers.dev';
+let CODE='';
+const NZ=(()=>{try{const q=new URLSearchParams(location.search);if(q.has('nz')){q.get('nz')==='0'?localStorage.removeItem('wih-nz'):localStorage.setItem('wih-nz','1')}return localStorage.getItem('wih-nz')==='1'}catch(e){return false}})();
+function hit(kind){if(NZ||!CODE)return;try{fetch(API+'/h/'+CODE+'/'+kind,{method:'POST',keepalive:true,mode:'cors'}).catch(()=>{})}catch(e){}}
+document.addEventListener('click',e=>{if(MODE&&e.target.closest&&e.target.closest('.mail'))hit('kontakt')});
+if(MODE==='p'){CODE=(location.pathname.match(/\/p\/(\d{6})(\/|$)/)||[])[1]||'';let done=false;
+ const fin=m=>{if(done)return;done=true;if(m&&m.name){setMuseum(m);if(m.lang)lang=m.lang;variant('museum')}else variant('museen');document.body.classList.remove('wait')};
+ setTimeout(()=>fin(null),4000);
+ fetch(API+'/m/'+CODE+(NZ?'?nz=1':''),{mode:'cors'}).then(r=>r.ok?r.json():null).then(fin).catch(()=>fin(null))}
+else if(MODE==='museen'){const c=new URLSearchParams(location.search).get('c');CODE=/^\d{6}$/.test(c||'')?c:'museen-'+lang;variant('museen');hit('aufruf')}
+else render();
+</script></body></html>
