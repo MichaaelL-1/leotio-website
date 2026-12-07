@@ -1,0 +1,4 @@
+inter.woff2, jost.woff2, barlow-400.woff2, barlow-700.woff2, barlow-condensed-700.woff2, roboto-slab.woff2:
+SIL Open Font License 1.1 (Inter: The Inter Project Authors; Jost: The Jost Project Authors; Barlow: The Barlow Project Authors).
+Roboto Slab: Apache License 2.0 (Google).
+Lateinischer Zeichensatz, bezogen über Google Fonts, hier selbst ausgeliefert.
