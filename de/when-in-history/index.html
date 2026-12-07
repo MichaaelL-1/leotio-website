@@ -156,7 +156,7 @@ footer a{color:var(--ink);text-decoration:none;margin-right:18px}footer a:hover{
 .scr .ttl{font-size:22px;line-height:1.12;color:var(--sa);font-weight:600;font-family:var(--sf)}
 .scr .ph{width:100%;object-fit:cover;display:block;border:1px solid var(--sl);border-radius:var(--sr)}
 .scr .bt{background:var(--sa);color:var(--sat);text-align:center;padding:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;font-size:12px;border-radius:var(--sr)}
-.scr .ln{color:#0064AA;font-weight:700;border-bottom:1px solid #0064AA;align-self:flex-start;padding-bottom:1px;font-size:12.5px}
+.scr .ln{color:var(--lnk,#0064AA);font-weight:700;border-bottom:1px solid var(--lnk,#0064AA);align-self:flex-start;padding-bottom:1px;font-size:12.5px}
 .scr .tabs{display:flex;border-top:1px solid var(--sl);margin-top:auto}.scr .tabs span{flex:1;text-align:center;padding:10px 0 12px;font-size:9.5px;text-transform:uppercase;letter-spacing:.07em;font-weight:700;color:var(--sm)}.scr .tabs .on{color:var(--sa);box-shadow:inset 0 3px 0 var(--sa)}
 .scr .row{display:flex;gap:6px;align-items:center;justify-content:center}
 .scr .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--sm);display:grid;place-items:center;font-size:10px;color:var(--sat);font-weight:700}.scr .dot.on{background:var(--sa);border-color:var(--sa)}
@@ -182,7 +182,7 @@ footer a{color:var(--ink);text-decoration:none;margin-right:18px}footer a:hover{
 .offer,.obox{display:none}
 .leo{display:flex;align-items:baseline;gap:12px}.leo strong{font-family:"Libre Franklin",sans-serif;font-weight:700;font-size:22px;letter-spacing:-.01em;color:#222}.leo em{font-style:normal;font-size:13px;color:#7a7a7a;text-transform:uppercase;letter-spacing:.09em;font-weight:700}
 .usp,.hcta,.band,.stick{display:none}
-.leologo{height:26px;width:auto;color:#222;display:block;align-self:center}
+.szeichen{height:36px;width:36px;display:block;margin-right:-4px}.leologo{height:30px;width:auto;color:#222;display:block;align-self:center}
 @media(max-width:860px){.leo em{font-size:11px}.leologo{height:22px}}
 </style></head><body>
 <header><div class="wrap"><a class="brand" href="#top"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span data-t="brand"></span></a><div class="right"><a class="by" href="/de/studios/" data-t="by"></a><div class="lang" role="group" aria-label="Sprache / Language"><button data-l="de">DE</button><button data-l="en">EN</button></div></div></div></header>
@@ -234,7 +234,7 @@ footer a{color:var(--ink);text-decoration:none;margin-right:18px}footer a:hover{
   <h2 data-t="mh2"></h2>
   <p class="sub" style="margin-bottom:18px" data-t="msub"></p>
   <ul><li data-t="ml1"></li><li data-t="ml2"></li><li data-t="ml3"></li><li data-t="ml4"></li></ul>
-    <a class="pill main mail" href="mailto:info@leotio.com" data-t="mcta"></a>
+    <a class="pill main mail call" href="mailto:info@leotio.com" data-t="mcta"></a>
   <p class="soon">info@leotio.com</p>
  </div>
  <div class="ticket">
@@ -297,12 +297,13 @@ const T={de:{
  start:'Drag the slider to your year.',hit:'Spot on!',off:d=>d+(d===1?' year':' years')+' off.',pts:p=>p+(p===1?' point':' points'),
  end:t=>t+' of 9 points. Over 700 photos are waiting in the app.',hint:'Tap to turn the card',alt:'Historical photo, year wanted',slider:'Guess the year',photo:'Photo',via:'via Wikimedia Commons',unk:'unknown',cred:'Photo credits'
 }};
-const TM={de:{},en:{}};
+const TM={de:{},en:{}},TV={museum:TM};
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lang='de',V='';
-const tx=k=>(V&&k in TM[lang])?TM[lang][k]:(T[lang][k]??'');
-const cards=()=>V?MUSEUM.cards:BASE_CARDS, game=()=>V?MUSEUM.game:[0,1,3];
+const H=()=>V==='museum';
+const tx=k=>(V&&k in TV[V][lang])?TV[V][lang][k]:(T[lang][k]??'');
+const cards=()=>H()?MUSEUM.cards:BASE_CARDS, game=()=>H()?MUSEUM.game:[0,1,3];
 const credit=c=>tx('photo')+': '+(c.c||tx('unk'))+' · '+LIC[lang][c.l];
 /* Ton */
 let soundOn=false,ctx=null,buf=null,lastT=0;
@@ -310,7 +311,7 @@ function initAudio(){if(ctx||!soundOn)return;try{ctx=new (window.AudioContext||w
 function clack(){if(!soundOn||!ctx||!buf)return;const t=ctx.currentTime;if(t-lastT<.03)return;lastT=t;try{if(ctx.state==='suspended')ctx.resume();const g=ctx.createGain();g.gain.value=.5+Math.random()*.3;g.connect(ctx.destination);const s=ctx.createBufferSource();s.buffer=buf;s.playbackRate.value=.9+Math.random()*.3;s.connect(g);s.start()}catch(e){}}
 /* Klappanzeige */
 const SET='0123456789?';
-function makeBoard(el,n,sound){const ds=[];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='d';d.innerHTML='<div class="half top"><span></span></div><div class="half bot"><span></span></div><div class="half ft"><span></span></div><div class="half fb"><span></span></div>';el.appendChild(d);const q=c=>d.querySelector(c+' span');ds.push({top:q('.top'),bot:q('.bot'),ft:q('.ft'),fb:q('.fb'),cur:0,target:0,busy:false})}
+function makeBoard(el,n,sound){const ds=[];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='d';d.innerHTML='<div class="half top"><span></span></div><div class="half bot"><span></span></div><div class="half ft"><span></span></div><div class="half fb"><span></span></div>';el.appendChild(d);const q=c=>d.querySelector(c+' span');const o={top:q('.top'),bot:q('.bot'),ft:q('.ft'),fb:q('.fb'),cur:10,target:10,busy:false};o.top.textContent=o.bot.textContent='?';ds.push(o)}
  function put(o,k){o.top.textContent=o.bot.textContent=SET[k];o.cur=k}
  function run(o){if(o.busy||o.cur===o.target)return;const N=SET.length,fwd=(o.target-o.cur+N)%N,dir=fwd<=N/2?1:-1,dist=Math.min(fwd,N-fwd),next=(o.cur+dir+N)%N;
   if(reduce){put(o,next);return run(o)}o.busy=true;const T=dist>2?70:120;o.ft.textContent=SET[o.cur];o.fb.textContent=SET[next];o.top.textContent=SET[next];const ft=o.ft.parentNode,fb=o.fb.parentNode;ft.style.visibility='visible';
@@ -324,7 +325,7 @@ function fillBack(c){$('byr').textContent=c.y;$('bh').textContent=c[lang][0];$('
 function load(){const G=game(),c=cards()[G[round]];photo.classList.remove('rev');$('hint').hidden=true;
  setTimeout(()=>{$('img').src='/when-in-history/img/'+c.f+'.jpg';fillBack(c)},reduce||!revealed?0:300);$('img').alt=tx('alt');$('board').classList.remove('hit');$('count').textContent=tx('count')(round+1,G.length);revealed=false;r.disabled=false;board.show(r.value);goLabel()}
 function goLabel(){$('go').textContent=tx('go')+' · '+r.value}
-function reset(){round=0;total=0;revealed=false;const mn=V?MUSEUM.min:1835,mx=V?MUSEUM.max:2025;r.min=mn;r.max=mx;r.value=V?MUSEUM.start:1960;$('e0').textContent=mn;$('e1').textContent=mx;r.setAttribute('aria-label',tx('slider'));load();msg.textContent=tx('start');$('snd').textContent=tx(soundOn?'son':'soff');$('hint').textContent=tx('hint')}
+function reset(){round=0;total=0;revealed=false;const mn=H()?MUSEUM.min:1835,mx=H()?MUSEUM.max:2025;r.min=mn;r.max=mx;r.value=H()?MUSEUM.start:1960;$('e0').textContent=mn;$('e1').textContent=mx;r.setAttribute('aria-label',tx('slider'));load();msg.textContent=tx('start');$('snd').textContent=tx(soundOn?'son':'soff');$('hint').textContent=tx('hint')}
 r.addEventListener('input',()=>{if(!revealed){board.show(r.value);goLabel();msg.textContent=''}});
 r.addEventListener('pointerdown',initAudio);
 photo.onclick=()=>{if(revealed)photo.classList.toggle('rev')};
@@ -345,15 +346,15 @@ en:{tabs:['Today','Play','Collection','Party'],gtab:'Group',day:'Daily round',pl
  cap:[['Daily round','Five photos, the same for everyone. Share your result and keep your streak.'],['Free play','As many rounds as you like. Drag the slider and the display flips along.'],['Reveal','The card turns over and tells you what you are looking at.'],['Timeline','Put photos in the right order. Sounds easy. It is not.'],['Quartets','Every hit goes into your album. Four cards make a quartet.'],['Party mode','Open a room, pass on the code, everyone guesses on their own phone.'],['Widget','The photo of the day on your home screen.']],
  capm:[['Daily round','Five photos from your collection every day, the same for everyone.'],['Free play','Photo, flap display and slider, in your colours.'],['Reveal','Your text on the back, with a path into the exhibition.'],['Timeline','Visitors put your photos in the right order.'],['Quartets','Collecting by your exhibition areas.'],['Group mode','For tours and school classes: code on the wall, everyone joins in.'],['Widget','Your photo of the day on your visitors’ home screens.']]}};
 function shots(){const L=SH[lang],c=cards(),N=c.length,C=k=>c[k%N],im=(k,h)=>`<img class="ph" style="height:${h}px" alt="" src="/when-in-history/img/${C(k).f}.jpg">`,sm=(k,i)=>`<img alt="" style="object-position:${i*33}% 50%" src="/when-in-history/img/${C(k).f}.jpg">`,
- logo=V?'<span class="mlogo"><b></b><b></b><b></b></span>':'<span class="wl"><b></b><b></b><b></b><b></b></span>',ah=`<div class="ah">${logo}<span>${tx('app')}</span></div>`,tb=V?[...L.tabs.slice(0,3),L.gtab]:L.tabs,
+ logo=H()?'<span class="mlogo"><b></b><b></b><b></b></span>':'<span class="wl"><b></b><b></b><b></b><b></b></span>',ah=`<div class="ah">${logo}<span>${tx('app')}</span></div>`,tb=V?[...L.tabs.slice(0,3),L.gtab]:L.tabs,
  tabs=i=>'<div class="tabs">'+tb.map((t,k)=>`<span${k===i?' class="on"':''}>${t}</span>`).join('')+'</div>',tiles=(t,b)=>'<div class="row">'+[...String(t)].map(x=>`<span class="tile${b?' b':''}">${x}</span>`).join('')+'</div>';
- const a=C(1),ord=[4,0,1].map(C),thema=V?MUSEUM.thema[lang]:(lang==='de'?'Fünf Fotos. Ein Tag.':'Five photos. One day.');
+ const a=C(1),ord=[4,0,1].map(C),thema=H()?MUSEUM.thema[lang]:V?(lang==='de'?'Ihr Thema. Jeden Tag.':'Your theme. Every day.'):(lang==='de'?'Fünf Fotos. Ein Tag.':'Five photos. One day.');
  const S=[
  `<div class="bd"><span class="lbl">${L.day}</span><span class="ttl">${thema}</span>${im(4,200)}<div class="bt">${L.play}</div><span class="lbl g">${L.wk}</span><div class="row"><span class="dot on">✓</span><span class="dot on">✓</span><span class="dot on">✓</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>${tabs(0)}`,
  `<div class="bd"><span class="lbl">${L.n}</span>${im(1,226)}${tiles(a.y-2)}<div class="sl"></div><div class="bt">${L.lock} · ${a.y-2}</div></div>${tabs(1)}`,
  `<div class="bd"><div class="bk"><span class="yr">${a.y}</span><b>${a[lang][0]}</b><span>${a[lang][1]}</span>${V?`<span class="ln">${L.see}</span>`:''}<span class="cr">ⓘ ${credit(a)}</span></div>${tiles(a.y,1)}<span class="lbl" style="text-align:center;padding-bottom:10px">${L.pts}</span></div>${tabs(1)}`,
  `<div class="bd"><span class="lbl">${L.tl}</span><span class="ttl">${L.tlh}</span>`+ord.map((x,i)=>`<div class="tl"><b>${i+1}</b><img alt="" src="/when-in-history/img/${x.f}.jpg"><span>${x[lang][0]}</span><i>≡</i></div>`).join('')+`<div class="bt" style="margin-top:auto;margin-bottom:12px">${L.chk}</div></div>${tabs(1)}`,
- `<div class="bd"><span class="lbl">${L.col}</span><span class="ttl">${L.got}</span>`+[[0,'4/4',[0,2,3,5]],[1,'3/4',[1,2,3]],[2,'1/4',[4]]].map(q=>`<div class="q"><div class="hd">${(V?L.qm:L.q)[q[0]]}<span>${q[1]}</span></div><div class="row">${q[2].map(sm).join('')}${'<span class="e">?</span>'.repeat(4-q[2].length)}</div></div>`).join('')+`</div>${tabs(2)}`,
+ `<div class="bd"><span class="lbl">${L.col}</span><span class="ttl">${L.got}</span>`+[[0,'4/4',[0,2,3,5]],[1,'3/4',[1,2,3]],[2,'1/4',[4]]].map(q=>`<div class="q"><div class="hd">${(H()?L.qm:L.q)[q[0]]}<span>${q[1]}</span></div><div class="row">${q[2].map(sm).join('')}${'<span class="e">?</span>'.repeat(4-q[2].length)}</div></div>`).join('')+`</div>${tabs(2)}`,
  `<div class="bd"><span class="lbl">${V?L.grpm:L.grp}</span><span class="lbl g">${L.code}</span>${tiles('K7QX')}<div class="qr"></div><span class="lbl g">${L.join}</span><div>`+(V?L.plm:L.pl).map((n,i)=>`<div class="pl"><span>${i+1}. ${n}</span><b>${[11,9,8][i]}</b></div>`).join('')+`</div></div>${tabs(3)}`,
  `<div class="home"><div class="icons">${'<i></i>'.repeat(8)}</div><div class="wdg"><img alt="" src="/when-in-history/img/${C(0).f}.jpg"><span class="wlbl">${logo}${L.wd}</span><div class="wt">${'<i>1</i><i>9</i><i>?</i><i>?</i>'}</div></div><div class="icons">${'<i></i>'.repeat(4)}</div></div>`];
  const cap=V?L.capm:L.cap;
@@ -365,15 +366,15 @@ function render(){
  $('strip').innerHTML=cards().map(c=>`<button class="flip" aria-label="${c[lang][0].replace(/"/g,'')}"><div class="inner"><div class="face front"><img loading="lazy" src="/when-in-history/img/${c.f}.jpg" alt=""></div><div class="face back"><span class="yr">${c.y}</span><h4>${c[lang][0]}</h4><p>${c[lang][1]}</p><small>ⓘ ${credit(c)}</small></div></div></button>`).join('');
  $('strip').querySelectorAll('.flip').forEach(b=>b.onclick=()=>b.classList.toggle('rev'));
  $('credits').textContent=tx('cred')+': '+cards().map(c=>c[lang][0]+' ('+c.y+'): '+credit(c)+', '+tx('via')).join(' · ');
- document.title=V?TM[lang].ttl:(lang==='de'?'When in History – Wann war das?':'When in History – When was that?');
+ document.title=V?tx('ttl'):(lang==='de'?'When in History – Wann war das?':'When in History – When was that?');
  $('shots').innerHTML=shots();
- const mail='mailto:info@leotio.com'+(V?'?subject='+encodeURIComponent(tx('subj')):'');document.querySelectorAll('.mail').forEach(a=>a.href=mail);$('c1').href=V?mail:'#spiel';$('c2').href=V?'#spiel':'#ci';
+ const mail='mailto:info@leotio.com'+(V?'?subject='+encodeURIComponent(tx('subj')):'');document.querySelectorAll('.mail').forEach(a=>a.href=mail);$('c1').classList.toggle('call',!!V);$('c1').href=V?mail:'#spiel';$('c2').href=V?'#spiel':'#ci';
  reset()}
 /* Tafel im Museums-Teil blättert durch Jahre */
 const mb=makeBoard($('mboard'),4,false);let mi=0;const YEARS=['19??','1888','1903','1972','18??','1900','1981'];mb.show(YEARS[0],true);
-if(!reduce)setInterval(()=>{const Y=V?MUSEUM.jahre:YEARS;mi=(mi+1)%Y.length;mb.show(Y[mi])},2600);
+if(!reduce)setInterval(()=>{const Y=H()?MUSEUM.jahre:YEARS;mi=(mi+1)%Y.length;mb.show(Y[mi])},2600);
 /* Varianten und Sprache */
-function variant(v){V=v;document.body.dataset.v=v;document.querySelectorAll('#preview button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));const st=document.documentElement.style;st.setProperty('--acc',v?MUSEUM.acc:'#E0A458');st.setProperty('--acc2',v?MUSEUM.acc2:'#C96B3C');render()}
+function variant(v){V=v;document.body.dataset.v=v;document.querySelectorAll('#preview button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));const st=document.documentElement.style;st.setProperty('--acc',v==='museum'?MUSEUM.acc:'#E0A458');st.setProperty('--acc2',v==='museum'?MUSEUM.acc2:'#C96B3C');render()}
 
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{if(b.dataset.l!==lang)location.href=b.dataset.l==='de'?'/de/when-in-history/':'/when-in-history/'});
 render();
