@@ -72,4 +72,16 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/foldfortune/datenschutz/"/>
     <lastmod>2026-11-14</lastmod>
   </url>
+  <url>
+    <loc>https://leotio.com/when-in-history/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leotio.com/when-in-history/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/when-in-history/"/>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://leotio.com/de/when-in-history/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leotio.com/when-in-history/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/when-in-history/"/>
+    <lastmod>2026-12-07</lastmod>
+  </url>
 </urlset>
