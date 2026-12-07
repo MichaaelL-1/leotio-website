@@ -84,4 +84,16 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/when-in-history/"/>
     <lastmod>2026-12-07</lastmod>
   </url>
+  <url>
+    <loc>https://leotio.com/when-in-history/museums/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leotio.com/when-in-history/museums/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/when-in-history/museen/"/>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://leotio.com/de/when-in-history/museen/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leotio.com/when-in-history/museums/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/when-in-history/museen/"/>
+    <lastmod>2026-12-07</lastmod>
+  </url>
 </urlset>
