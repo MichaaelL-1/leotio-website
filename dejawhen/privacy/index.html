@@ -19,11 +19,11 @@
   <div class="wrap appbar"><a class="appname" href="../../dejawhen/"><img src="../../dejawhen/icon-256.jpg" alt="" width="40" height="40">Déjà-when</a><nav class="appnav" aria-label="Déjà-when"><a href="../../dejawhen/">Overview</a><a href="../../dejawhen/support/">Support</a><a href="../../dejawhen/privacy/" aria-current="page">Privacy</a></nav></div>
   <main class="wrap page">
     <h1>Déjà-when Privacy</h1>
-    <p class="lead">Déjà-when does not collect any personal data. Your photos, results and settings stay on your device.</p>
+    <p class="lead">Déjà-when has no account, no analytics and no tracking. Your photos, results and settings are processed on your device. Only three optional features send data off it: the video ad (Google), the Plus purchase (Apple) and the online Slide room (end-to-end encrypted).</p>
     <h2>Controller</h2>
     <p>Leotio GmbH, Fährstraße 217, 40221 Düsseldorf, Germany. Email: <a href="mailto:info@leotio.com">info@leotio.com</a>.</p>
     <h2>What the app does and does not do</h2>
-    <p>Déjà-when has no account, no server of its own, no advertising, no tracking and no analytics SDK. It never uploads your photos and contains no network code of its own.</p>
+    <p>Déjà-when has no account, no analytics SDK and no tracking. The only third-party SDK is Google Mobile Ads, started only when you ask for a video. Photos leave your device only when you choose them for a Slide round.</p>
     <ul>
       <li><b>Photos:</b> the app reads photos and their metadata (capture date, location) from your library to build puzzles. Image analysis (motif, unsuitable content) runs on the device with Apple’s Vision and SensitiveContentAnalysis frameworks. You can give full or limited access and change it at any time in Settings.</li>
       <li><b>On your device:</b> puzzles, guesses, points, streaks, statistics, blocked photos and settings are stored in the app’s local database (iCloud sync off). Device backups you enable (iCloud or computer) may include this data; that is governed by your Apple settings.</li>
@@ -32,15 +32,37 @@
       <li><b>iCloud Photos:</b> with “Optimize iPhone Storage”, iOS may download the full-resolution photo from your own iCloud library when the app shows it, just like in the Photos app.</li>
       <li><b>Notifications:</b> the daily reminder is a local notification; no push service is used.</li>
       <li><b>Sharing:</b> only when you tap “Send postcard” does the app create a newly drawn postcard image with the photo you chose and a short greeting, without GPS or EXIF data and without points. Battle results are shared as plain text without a photo. What happens next depends on the app you choose.</li>
-      <li><b>Shared round (SharePlay):</b> photos for a shared round are newly encoded without EXIF or GPS data and sent directly between the participants’ devices via Apple SharePlay. After each round all participants see the solution (place and year).</li>
+      <li><b>Slide round (SharePlay):</b> photos for a shared round are newly encoded without EXIF or GPS data and sent between the participants’ devices via Apple SharePlay. Players share nicknames, guesses and scores. After each round all participants see the solution (place and year).</li>
       <li><b>Deletion:</b> deleting the app removes all its data from your device. Your photos in the library are never changed.</li>
     </ul>
-    <p>No access to your current location, contacts, camera or microphone is needed, and no tracking permission is requested.</p>
+    <p>No access to your current location, contacts, camera or microphone is needed, and no tracking permission is requested. Without it, Google does not receive the advertising identifier (IDFA).</p>
+    <h2>Video ads (Google AdMob)</h2>
+    <p>Extra rounds (Stopwatch, one more photo, hosting a Slide round) can be unlocked with a short video ad, or permanently with Déjà-when Plus. The daily puzzle needs neither.</p>
+    <ul>
+      <li>The Google Mobile Ads SDK starts only when you tap “Watch video”. Before that, the app does not contact Google.</li>
+      <li>Provider: Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland, and Google LLC, USA. Google is an independent controller for its ad processing.</li>
+      <li>To load and show the video, Google receives your IP address, an app- or device-bound identifier, device and performance information, and which ad was shown and how you interacted with it (<a href="https://developers.google.com/admob/ios/privacy/data-disclosure">Google’s disclosure</a>).</li>
+      <li>The app requests non-personalised ads only and switches off approximate-location collection, SDK crash reporting and the publisher first-party identifier. It never sends Google photos, photo metadata, guesses, scores or nicknames.</li>
+      <li>Google may process data in the USA; Google LLC is certified under the EU-U.S. Data Privacy Framework. More: <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from apps that use its services</a>.</li>
+    </ul>
+    <h2>In-app purchase “Déjà-when Plus”</h2>
+    <p>Plus is a one-time purchase (no subscription) that unlocks all extra rounds without ads. Purchase, payment and “Restore purchase” are handled entirely by Apple. The app only checks on your device, via Apple’s StoreKit, whether a valid purchase exists. We receive no payment details and no Apple Account data.</p>
+    <h2>Online Slide room</h2>
+    <p>Besides SharePlay, a Slide round can be played in an online room: the host creates it and shares a four-letter code or an invitation link, the other players join with it.</p>
+    <ul>
+      <li><b>End-to-end encrypted:</b> the photos chosen for the round (at most 10, re-encoded to at most 1024 pixels, without original GPS/EXIF data) and all game messages (nicknames, guesses, scores, solutions). The key is created on the host’s device and never reaches the room server, so neither we nor our hosting provider can read them.</li>
+      <li><b>Processed unencrypted:</b> a random room ID, a random participant ID and access token per room (no device ID, no account), one-time public keys used to pass the room key to a joining player, the four-letter code while the room is open, your IP address and connection times.</li>
+      <li><b>Deletion:</b> photos are deleted on a rematch or when the room closes, at the latest when the room expires after two hours. A join request expires after 60 seconds, the code after two hours or when the room ends; as a fallback, storage deletes remaining objects after one day. Your IP address is used only for the connection and to limit requests (abuse and code guessing); we do not log it.</li>
+      <li><b>Honest limits:</b> anyone who knows or guesses an open code can ask to join; the host sees every player in the lobby. The key exchange for joining by code protects against eavesdroppers, but not against a server deliberately manipulated to insert its own key. The invitation link carries the key directly and is not affected.</li>
+      <li><b>Hosting:</b> Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA (Workers and R2), as our processor under a data processing agreement. Cloudflare is certified under the EU-U.S. Data Privacy Framework; standard contractual clauses also apply.</li>
+    </ul>
+    <h2>Legal basis</h2>
+    <p>Apple Maps search and place names, the online Slide room and the in-app purchase are needed to provide the game and features you request (Art. 6(1)(b) GDPR). The video ad is shown because you request it to unlock a round (Art. 6(1)(b) GDPR); accessing device information for it is strictly necessary for the service you explicitly asked for (Section 25(2) no. 2 TDDDG). Limiting requests by IP address protects the room server (Art. 6(1)(f) GDPR).</p>
     <h2>Contact by email</h2>
     <p>If you write to us, we process your information to answer your request (Art. 6(1)(b) or (f) GDPR). Emails are stored with our provider STRATO GmbH, Otto-Ostrowski-Straße 7, 10249 Berlin, Germany, under a data processing agreement. We delete the data once it is no longer needed and no statutory retention obligations apply.</p>
     <h2>Your rights</h2>
-    <p>You have the right of access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and objection (Art. 21 GDPR). You may also lodge a complaint with a supervisory authority, for example the State Commissioner for Data Protection and Freedom of Information of North Rhine-Westphalia.</p>
-    <p class="meta">Last updated: 14 November 2026 · Privacy policy for this website: <a href="../../privacy/">leotio.com/privacy</a></p>
+    <p>You have the right of access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and objection (Art. 21 GDPR). You may also lodge a complaint with a supervisory authority, for example the State Commissioner for Data Protection and Freedom of Information of North Rhine-Westphalia. We keep no account or profile about you; room data is encrypted, tied only to random IDs and deleted within hours. For ad processing you can also contact Google directly.</p>
+    <p class="meta">Last updated: 8 December 2026 · Privacy policy for this website: <a href="../../privacy/">leotio.com/privacy</a></p>
   </main>
   <footer class="wrap"><div class="foot"><span>Provider: Leotio GmbH, Düsseldorf</span><span class="links"><a href="../../dejawhen/support/">Support</a><a href="../../dejawhen/privacy/">Privacy</a><a href="../../imprint/">Imprint</a><a href="mailto:support@leotio.com">support@leotio.com</a></span></div></footer>
 </body>

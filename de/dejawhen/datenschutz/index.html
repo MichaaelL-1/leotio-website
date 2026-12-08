@@ -19,11 +19,11 @@
   <div class="wrap appbar"><a class="appname" href="../../../de/dejawhen/"><img src="../../../dejawhen/icon-256.jpg" alt="" width="40" height="40">Déjà-when</a><nav class="appnav" aria-label="Déjà-when"><a href="../../../de/dejawhen/">Überblick</a><a href="../../../de/dejawhen/support/">Support</a><a href="../../../de/dejawhen/datenschutz/" aria-current="page">Datenschutz</a></nav></div>
   <main class="wrap page">
     <h1>Déjà-when Datenschutz</h1>
-    <p class="lead">Déjà-when erhebt keine personenbezogenen Daten. Deine Fotos, Ergebnisse und Einstellungen bleiben auf deinem Gerät.</p>
+    <p class="lead">Déjà-when hat kein Konto, keine Analyse und kein Tracking. Deine Fotos, Ergebnisse und Einstellungen werden auf deinem Gerät verarbeitet. Nur drei freiwillige Funktionen senden Daten: das Werbevideo (Google), der Plus-Kauf (Apple) und der Online-Dia-Raum (Ende-zu-Ende-verschlüsselt).</p>
     <h2>Verantwortlicher</h2>
     <p>Leotio GmbH, Fährstraße 217, 40221 Düsseldorf. E-Mail: <a href="mailto:info@leotio.com">info@leotio.com</a>.</p>
     <h2>Was die App tut und was nicht</h2>
-    <p>Déjà-when hat kein Konto, keinen eigenen Server, keine Werbung, kein Tracking und kein Analyse-SDK. Die App lädt deine Fotos nie hoch und enthält keinen eigenen Netzwerkcode.</p>
+    <p>Déjà-when hat kein Konto, kein Analyse-SDK und kein Tracking. Einziges Drittanbieter-SDK ist Google Mobile Ads, gestartet nur, wenn du ein Video anforderst. Fotos verlassen dein Gerät nur, wenn du sie für eine Dia-Runde wählst.</p>
     <ul>
       <li><b>Fotos:</b> Die App liest Fotos und ihre Metadaten (Aufnahmedatum, Aufnahmeort) aus deiner Mediathek, um Rätsel zu bauen. Die Bildanalyse (Motiv, ungeeignete Inhalte) läuft auf dem Gerät mit Apples Frameworks Vision und SensitiveContentAnalysis. Du kannst vollen oder eingeschränkten Zugriff geben und ihn jederzeit in den Einstellungen ändern.</li>
       <li><b>Auf deinem Gerät:</b> Rätsel, Tipps, Punkte, Serien, Statistik, gesperrte Fotos und Einstellungen liegen in der lokalen App-Datenbank (iCloud-Synchronisierung aus). Gerätebackups, die du aktivierst (iCloud oder Computer), können diese Daten enthalten; das regeln deine Apple-Einstellungen.</li>
@@ -32,15 +32,37 @@
       <li><b>iCloud-Fotos:</b> Mit „iPhone-Speicher optimieren“ kann iOS beim Anzeigen die Originalversion aus deiner eigenen iCloud-Mediathek laden, genau wie in der Fotos-App.</li>
       <li><b>Mitteilungen:</b> Die tägliche Erinnerung ist eine lokale Mitteilung; es wird kein Push-Dienst verwendet.</li>
       <li><b>Teilen:</b> Nur wenn du auf „Postkarte schicken“ tippst, erstellt die App ein neu gezeichnetes Postkartenbild mit dem gewählten Foto und einem kurzen Gruß, ohne GPS- und EXIF-Daten und ohne Punkte. Ergebnisse der Blitzrunde werden als reiner Text ohne Foto geteilt. Was danach passiert, hängt von der gewählten App ab.</li>
-      <li><b>Dia-Runde (SharePlay):</b> Fotos einer gemeinsamen Runde werden ohne EXIF- und GPS-Daten neu kodiert und über Apple SharePlay direkt zwischen den Geräten der Teilnehmer übertragen. Nach jeder Runde sehen alle die Lösung (Ort und Jahr).</li>
+      <li><b>Dia-Runde (SharePlay):</b> Fotos einer gemeinsamen Runde werden ohne EXIF- und GPS-Daten neu kodiert und über Apple SharePlay zwischen den Geräten der Teilnehmer übertragen. Spieler teilen Spitznamen, Tipps und Punkte. Nach jeder Runde sehen alle die Lösung (Ort und Jahr).</li>
       <li><b>Löschen:</b> Wenn du die App löschst, werden alle ihre Daten auf deinem Gerät entfernt. Deine Fotos in der Mediathek werden nie verändert.</li>
     </ul>
-    <p>Zugriff auf deinen aktuellen Standort, Kontakte, Kamera oder Mikrofon ist nicht nötig, und es wird keine Tracking-Erlaubnis abgefragt.</p>
+    <p>Zugriff auf deinen aktuellen Standort, Kontakte, Kamera oder Mikrofon ist nicht nötig, und es wird keine Tracking-Erlaubnis abgefragt. Ohne sie erhält Google die Werbe-ID (IDFA) nicht.</p>
+    <h2>Werbevideos (Google AdMob)</h2>
+    <p>Zusatzrunden (Stoppuhr, noch ein Foto, eine Dia-Runde ausrichten) lassen sich mit einem kurzen Werbevideo freischalten oder dauerhaft mit Déjà-when Plus. Das Tagesrätsel braucht beides nicht.</p>
+    <ul>
+      <li>Das Google-Mobile-Ads-SDK startet erst, wenn du „Video ansehen“ tippst. Vorher verbindet sich die App nicht mit Google.</li>
+      <li>Anbieter: Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland, und Google LLC, USA. Google ist für seine Werbeverarbeitung eigenständig verantwortlich.</li>
+      <li>Um das Video zu laden und zu zeigen, erhält Google deine IP-Adresse, eine app- oder gerätebezogene Kennung, Geräte- und Leistungsinformationen sowie, welche Anzeige gezeigt wurde und wie du damit interagiert hast (<a href="https://developers.google.com/admob/ios/privacy/data-disclosure?hl=de">Googles Angaben</a>).</li>
+      <li>Die App fordert nur nicht personalisierte Anzeigen an und schaltet die Erfassung des ungefähren Standorts, die Absturzberichte des SDK und die Publisher-Kennung ab. Sie sendet Google keine Fotos, Fotometadaten, Tipps, Punkte oder Spitznamen.</li>
+      <li>Google kann Daten in den USA verarbeiten; Google LLC ist nach dem EU-US Data Privacy Framework zertifiziert. Mehr: <a href="https://policies.google.com/technologies/partner-sites?hl=de">Wie Google Daten von Apps nutzt, die Google-Dienste verwenden</a>.</li>
+    </ul>
+    <h2>In-App-Kauf „Déjà-when Plus“</h2>
+    <p>Plus ist ein einmaliger Kauf (kein Abo), der alle Zusatzrunden ohne Werbung freischaltet. Kauf, Bezahlung und „Kauf wiederherstellen“ wickelt Apple ab. Die App prüft nur auf deinem Gerät über Apples StoreKit, ob ein gültiger Kauf vorliegt. Wir erhalten keine Zahlungsdaten und keine Daten deines Apple Accounts.</p>
+    <h2>Online-Dia-Raum</h2>
+    <p>Neben SharePlay lässt sich eine Dia-Runde in einem Online-Raum spielen: Der Gastgeber erstellt ihn und teilt einen Code aus vier Buchstaben oder einen Einladungslink, die anderen treten damit bei.</p>
+    <ul>
+      <li><b>Ende-zu-Ende verschlüsselt:</b> die für die Runde gewählten Fotos (höchstens 10, neu kodiert auf höchstens 1024 Pixel, ohne ursprüngliche GPS-/EXIF-Daten) und alle Spielnachrichten (Spitznamen, Tipps, Punkte, Lösungen). Der Schlüssel entsteht auf dem Gerät des Gastgebers und erreicht den Raumserver nie, deshalb können weder wir noch unser Hosting-Anbieter sie lesen.</li>
+      <li><b>Unverschlüsselt verarbeitet:</b> eine zufällige Raumkennung, eine zufällige Teilnehmerkennung und ein Zugangstoken je Raum (keine Gerätekennung, kein Konto), öffentliche Einmal-Schlüssel, mit denen ein Beitretender den Raumschlüssel erhält, der Code aus vier Buchstaben, solange der Raum offen ist, deine IP-Adresse und Verbindungszeiten.</li>
+      <li><b>Löschung:</b> Fotos werden bei einer Revanche oder beim Schließen des Raums gelöscht, spätestens wenn der Raum nach zwei Stunden abläuft. Eine Beitrittsanfrage verfällt nach 60 Sekunden, der Code nach zwei Stunden oder mit dem Ende des Raums; als Rückfall löscht der Speicher verbliebene Objekte nach einem Tag. Deine IP-Adresse dient nur der Verbindung und der Begrenzung von Anfragen (Missbrauch, Erraten von Codes); wir protokollieren sie nicht.</li>
+      <li><b>Ehrliche Grenzen:</b> Wer einen offenen Code kennt oder errät, kann um Beitritt bitten; der Gastgeber sieht jeden Mitspieler in der Lobby. Der Schlüsseltausch beim Beitritt per Code schützt gegen Mitlesende, aber nicht gegen einen gezielt manipulierten Server, der einen eigenen Schlüssel einschleust. Der Einladungslink enthält den Schlüssel direkt und ist davon nicht betroffen.</li>
+      <li><b>Hosting:</b> Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA (Workers und R2), als unser Auftragsverarbeiter mit Auftragsverarbeitungsvertrag. Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert; zusätzlich gelten Standardvertragsklauseln.</li>
+    </ul>
+    <h2>Rechtsgrundlage</h2>
+    <p>Suche und Ortsnamen über Apple Karten, der Online-Dia-Raum und der In-App-Kauf sind erforderlich, um das gewünschte Spiel und die gewählten Funktionen bereitzustellen (Art. 6 Abs. 1 lit. b DSGVO). Das Werbevideo wird gezeigt, weil du es anforderst, um eine Runde freizuschalten (Art. 6 Abs. 1 lit. b DSGVO); der Zugriff auf Geräteinformationen dafür ist für den ausdrücklich gewünschten Dienst unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Die Begrenzung von Anfragen per IP-Adresse schützt den Raumserver (Art. 6 Abs. 1 lit. f DSGVO).</p>
     <h2>Kontakt per E-Mail</h2>
     <p>Wenn du uns schreibst, verarbeiten wir deine Angaben, um die Anfrage zu beantworten (Art. 6 Abs. 1 lit. b bzw. f DSGVO). Die E-Mails liegen bei unserem Anbieter STRATO GmbH, Otto-Ostrowski-Straße 7, 10249 Berlin, mit dem ein Auftragsverarbeitungsvertrag besteht. Wir löschen die Daten, wenn sie nicht mehr benötigt werden und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>
     <h2>Deine Rechte</h2>
-    <p>Du hast das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21 DSGVO). Außerdem kannst du dich bei einer Aufsichtsbehörde beschweren, etwa bei der Landesbeauftragten für Datenschutz und Informationsfreiheit Nordrhein-Westfalen.</p>
-    <p class="meta">Stand: 14. November 2026 · Datenschutzerklärung dieser Website: <a href="../../datenschutz/">leotio.com/de/datenschutz</a></p>
+    <p>Du hast das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21 DSGVO). Außerdem kannst du dich bei einer Aufsichtsbehörde beschweren, etwa bei der Landesbeauftragten für Datenschutz und Informationsfreiheit Nordrhein-Westfalen. Wir führen kein Konto und kein Profil über dich; Raumdaten sind verschlüsselt, nur an Zufallskennungen gebunden und nach Stunden gelöscht. Für die Werbeverarbeitung kannst du dich auch direkt an Google wenden.</p>
+    <p class="meta">Stand: 8. Dezember 2026 · Datenschutzerklärung dieser Website: <a href="../../datenschutz/">leotio.com/de/datenschutz</a></p>
   </main>
   <footer class="wrap"><div class="foot"><span>Anbieter: Leotio GmbH, Düsseldorf</span><span class="links"><a href="../../../de/dejawhen/support/">Support</a><a href="../../../de/dejawhen/datenschutz/">Datenschutz</a><a href="../../../de/impressum/">Impressum</a><a href="mailto:support@leotio.com">support@leotio.com</a></span></div></footer>
 </body>
