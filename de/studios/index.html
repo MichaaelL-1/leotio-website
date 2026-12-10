@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://leotio.com/og-image.png">
   <meta name="theme-color" content="#edeff6" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#131622" media="(prefers-color-scheme: dark)">
-  <script>try{var d=document.documentElement,m=matchMedia('(prefers-reduced-motion: reduce)').matches?'aus':(sessionStorage.getItem('leotio-studios-nochmal')?(sessionStorage.removeItem('leotio-studios-nochmal'),d.classList.add('fw-nochmal'),'voll'):localStorage.getItem('leotio-studios-film')?'kurz':'voll');d.classList.add('fw','fw-'+m);setTimeout(function(){document.documentElement.classList.add('fw-inhalt','fw-fertig')},16000)}catch(e){}</script>
+  <script>try{var d=document.documentElement,m=matchMedia('(prefers-reduced-motion: reduce)').matches?'aus':(sessionStorage.getItem('leotio-studios-nochmal')?(sessionStorage.removeItem('leotio-studios-nochmal'),d.classList.add('fw-nochmal'),'voll'):localStorage.getItem('leotio-studios-film')?'kurz':'voll');var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],r=false;try{r=document.referrer&&new URL(document.referrer).origin===location.origin&&!sessionStorage.getItem('leotio-zu-studios')}catch(e){}if(m!=='aus'&&(r||(n&&n.type==='back_forward'))&&localStorage.getItem('leotio-studios-film')&&!d.classList.contains('fw-nochmal')){m='aus'}d.classList.add('fw','fw-'+m);if(m==='aus')d.classList.add('fw-inhalt','fw-fertig');setTimeout(function(){document.documentElement.classList.add('fw-inhalt','fw-fertig')},16000)}catch(e){}</script>
   <link rel="stylesheet" href="../../assets/style.css?v=202612061130">
   <script src="../../assets/farbwurf.js?v=202612061010"></script>
   <script src="../../assets/papier.js?v=202612061000"></script>
