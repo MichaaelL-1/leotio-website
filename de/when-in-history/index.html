@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When in History – Wann war das?</title>
-<meta name="description" content="When in History: Ein Foto aus der Geschichte, kein Jahr dabei. Schätze, wann es war. Bald für iPhone und Android.">
+<meta name="description" content="When in History: Ein Foto aus der Geschichte, kein Jahr dabei. Schätze, wann es war. Jetzt fürs iPhone erhältlich.">
 <link rel="canonical" href="https://leotio.com/de/when-in-history/">
 <link rel="alternate" hreflang="en" href="https://leotio.com/when-in-history/">
 <link rel="alternate" hreflang="de" href="https://leotio.com/de/when-in-history/">
@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Leotio Studios">
 <meta property="og:title" content="When in History – Wann war das?">
-<meta property="og:description" content="When in History: Ein Foto aus der Geschichte, kein Jahr dabei. Schätze, wann es war. Bald für iPhone und Android.">
+<meta property="og:description" content="When in History: Ein Foto aus der Geschichte, kein Jahr dabei. Schätze, wann es war. Jetzt fürs iPhone erhältlich.">
 <meta property="og:url" content="https://leotio.com/de/when-in-history/">
 <meta property="og:locale" content="de_DE">
 <meta property="og:image" content="https://leotio.com/when-in-history/og.jpg">
@@ -69,6 +69,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
 input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--paper);border:4px solid var(--acc)}
 .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .go{width:100%;margin-top:12px;height:52px;border-radius:16px;border:0;background:linear-gradient(90deg,var(--acc),var(--acc2));color:var(--paperink);font-size:17px;font-weight:700}
+.store-result{text-align:center}.store-result .pill:not([hidden]){margin-top:8px}
 .msg{min-height:24px;text-align:center;font-size:14px;color:var(--acc);margin-top:10px;font-weight:500}
 section{padding:76px 0}
 h2{font-family:var(--serif);font-weight:700;font-size:clamp(30px,4.4vw,48px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
@@ -193,7 +194,7 @@ footer a{color:var(--ink);text-decoration:none;margin-right:18px}footer a:hover{
   <p class="eyebrow" data-t="eyebrow"></p>
   <h1 data-t="h1"></h1>
   <p class="lead" data-t="lead"></p>
-    <div class="cta"><a class="pill main" id="c1" href="#spiel" data-t="cta"></a><a class="pill ghost" id="c2" href="#modi" data-t="cta2"></a></div>
+    <div class="cta"><a class="pill main" id="c1" href="#spiel" data-t="cta"></a><a class="pill ghost" id="store-top" href="https://apps.apple.com/de/app/when-in-history-foto-quiz/id6843847132" data-t="store" hidden></a><a class="pill ghost" id="c2" href="#modi" data-t="cta2"></a></div>
   <p class="soon" data-t="soon"></p>
  </div>
  <div class="phone" id="spiel">
@@ -204,6 +205,7 @@ footer a{color:var(--ink);text-decoration:none;margin-right:18px}footer a:hover{
   <div class="ends"><span id="e0"></span><span id="e1"></span></div>
   <button class="go" id="go"></button>
   <div class="msg" id="msg" role="status"></div>
+  <div class="store-result"><a class="pill ghost" id="store-result" href="https://apps.apple.com/de/app/when-in-history-foto-quiz/id6843847132" data-t="store" hidden></a></div>
  </div>
 </div></div>
 
@@ -264,7 +266,7 @@ const T={de:{
  
  brand:'When in History',by:'ein Spiel von Leotio Studios',eyebrow:'Das Fotospiel zur Weltgeschichte',h1:'Wann <em>war</em> das?',
  lead:'Ein Foto aus der Geschichte. Kein Jahr dabei. Du schaust auf Kleidung, Technik und Bildqualität und stellst dein Jahr ein. Je näher du liegst, desto mehr Punkte.',
- cta:'Gleich ausprobieren',cta2:'Spielmodi ansehen',soon:'Bald für iPhone und Android. Auf Deutsch und Englisch.',
+ cta:'Gleich ausprobieren',cta2:'Spielmodi ansehen',soon:'Jetzt fürs iPhone erhältlich. Auf Deutsch und Englisch.',store:'Im App Store laden',
  s1h:'Drei Handgriffe, ein Aha.',s1p:'Keine Anmeldung, keine Regeln zum Lernen. Eine Runde dauert zwei Minuten.',
  st1h:'Foto ansehen',st1p:'Echte Aufnahmen von 1838 bis heute: Erfindungen, Aufbrüche, große Momente aus aller Welt.',
  st2h:'Jahr einstellen',st2p:'Die Anzeige klappt wie eine alte Flughafentafel mit. Fein nachstellen geht Jahr für Jahr.',
@@ -282,7 +284,7 @@ const T={de:{
  
  brand:'When in History',by:'a game by Leotio Studios',eyebrow:'The photo game about world history',h1:'When <em>was</em> that?',
  lead:'One photo from history. No year given. You look at clothes, technology and picture quality and set your year. The closer you are, the more points you get.',
- cta:'Try it now',cta2:'See the game modes',soon:'Coming soon for iPhone and Android. In English and German.',
+ cta:'Try it now',cta2:'See the game modes',soon:'Available for iPhone. In English and German.',store:'Download on the App Store',
  s1h:'Three moves, one aha.',s1p:'No sign-up, no rules to learn. A round takes two minutes.',
  st1h:'Look at the photo',st1p:'Real pictures from 1838 to today: inventions, departures and great moments from around the world.',
  st2h:'Set the year',st2p:'The display flips along like an old airport board. Fine-tune it year by year.',
@@ -325,7 +327,7 @@ function fillBack(c){$('byr').textContent=c.y;$('bh').textContent=c[lang][0];$('
 function load(){const G=game(),c=cards()[G[round]];photo.classList.remove('rev');$('hint').hidden=true;
  setTimeout(()=>{$('img').src='/when-in-history/img/'+c.f+'.jpg';fillBack(c)},reduce||!revealed?0:300);$('img').alt=tx('alt');$('board').classList.remove('hit');$('count').textContent=tx('count')(round+1,G.length);revealed=false;r.disabled=false;board.show(r.value);goLabel()}
 function goLabel(){$('go').textContent=tx('go')+' · '+r.value}
-function reset(){round=0;total=0;revealed=false;const mn=H()?MUSEUM.min:1835,mx=H()?MUSEUM.max:2025;r.min=mn;r.max=mx;r.value=H()?MUSEUM.start:1960;$('e0').textContent=mn;$('e1').textContent=mx;r.setAttribute('aria-label',tx('slider'));load();msg.textContent=tx('start');$('snd').textContent=tx(soundOn?'son':'soff');$('hint').textContent=tx('hint')}
+function reset(){$('store-result').hidden=true;round=0;total=0;revealed=false;const mn=H()?MUSEUM.min:1835,mx=H()?MUSEUM.max:2025;r.min=mn;r.max=mx;r.value=H()?MUSEUM.start:1960;$('e0').textContent=mn;$('e1').textContent=mx;r.setAttribute('aria-label',tx('slider'));load();msg.textContent=tx('start');$('snd').textContent=tx(soundOn?'son':'soff');$('hint').textContent=tx('hint')}
 r.addEventListener('input',()=>{if(!revealed){board.show(r.value);goLabel();msg.textContent=''}});
 r.addEventListener('pointerdown',initAudio);
 photo.onclick=()=>{if(revealed)photo.classList.toggle('rev')};
@@ -334,7 +336,7 @@ $('go').onclick=()=>{initAudio();const G=game();
  if(!revealed){const c=cards()[G[round]],g=+r.value,d=Math.abs(g-c.y),p=d===0?3:d<=2?2:d<=5?1:0;total+=p;revealed=true;r.disabled=true;board.show(c.y);
   setTimeout(()=>{$('board').classList.add('hit');photo.classList.add('rev');$('hint').hidden=false;msg.textContent=(d===0?tx('hit'):tx('off')(d))+' '+tx('pts')(p)},reduce?0:650);
   $('go').textContent=tx(round===G.length-1?'res':'next')}
- else{round++;if(round>=G.length){msg.textContent=tx('end')(total);$('go').textContent=tx('again');$('count').textContent=tx('done')}else{load();msg.textContent=''}}};
+ else{round++;if(round>=G.length){msg.textContent=tx('end')(total);$('store-result').hidden=!!V;$('go').textContent=tx('again');$('count').textContent=tx('done')}else{load();msg.textContent=''}}};
 $('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=tx(soundOn?'son':'soff');$('snd').setAttribute('aria-pressed',soundOn);initAudio()};
 /* Karten-Streifen, Spielmodi, Nachweise */
 
@@ -361,6 +363,7 @@ function shots(){const L=SH[lang],c=cards(),N=c.length,C=k=>c[k%N],im=(k,h)=>`<i
  return S.map((h,i)=>`<figure class="shot"><div class="scr">${i<6?ah:''}${h}</div><figcaption><b>${cap[i][0]}</b>${cap[i][1]}</figcaption></figure>`).join('')}
 $('cl').onclick=()=>$('shots').scrollBy({left:-290,behavior:'smooth'});$('cr').onclick=()=>$('shots').scrollBy({left:290,behavior:'smooth'});
 function render(){
+ $('store-top').hidden=!!V;
  document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=tx(e.dataset.t));
  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
  $('strip').innerHTML=cards().map(c=>`<button class="flip" aria-label="${c[lang][0].replace(/"/g,'')}"><div class="inner"><div class="face front"><img loading="lazy" src="/when-in-history/img/${c.f}.jpg" alt=""></div><div class="face back"><span class="yr">${c.y}</span><h4>${c[lang][0]}</h4><p>${c[lang][1]}</p><small>ⓘ ${credit(c)}</small></div></div></button>`).join('');
