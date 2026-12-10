@@ -69,7 +69,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
 input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--paper);border:4px solid var(--acc)}
 .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .go{width:100%;margin-top:12px;height:52px;border-radius:16px;border:0;background:linear-gradient(90deg,var(--acc),var(--acc2));color:var(--paperink);font-size:17px;font-weight:700}
-.store-result{text-align:center}.store-result .pill:not([hidden]){margin-top:8px}
+.store-result{text-align:center}.app-store-badge{display:inline-flex;vertical-align:middle}.app-store-badge img{display:block;width:120px;height:40px}.store-result .app-store-badge:not([hidden]){margin-top:10px}
 .msg{min-height:24px;text-align:center;font-size:14px;color:var(--acc);margin-top:10px;font-weight:500}
 section{padding:76px 0}
 h2{font-family:var(--serif);font-weight:700;font-size:clamp(30px,4.4vw,48px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
@@ -194,7 +194,7 @@ footer a{color:var(--ink);text-decoration:none;margin-right:18px}footer a:hover{
   <p class="eyebrow" data-t="eyebrow"></p>
   <h1 data-t="h1"></h1>
   <p class="lead" data-t="lead"></p>
-    <div class="cta"><a class="pill main" id="c1" href="#spiel" data-t="cta"></a><a class="pill ghost" id="store-top" href="https://apps.apple.com/de/app/when-in-history-foto-quiz/id6843847132" data-t="store" hidden></a><a class="pill ghost" id="c2" href="#modi" data-t="cta2"></a></div>
+    <div class="cta"><a class="pill main" id="c1" href="#spiel" data-t="cta"></a><a class="app-store-badge" id="store-top" href="https://apps.apple.com/de/app/when-in-history-foto-quiz/id6843847132" hidden><img src="/assets/badges/app-store-de.svg" alt="Laden im App Store" width="120" height="40"></a><a class="pill ghost" id="c2" href="#modi" data-t="cta2"></a></div>
   <p class="soon" data-t="soon"></p>
  </div>
  <div class="phone" id="spiel">
@@ -205,7 +205,7 @@ footer a{color:var(--ink);text-decoration:none;margin-right:18px}footer a:hover{
   <div class="ends"><span id="e0"></span><span id="e1"></span></div>
   <button class="go" id="go"></button>
   <div class="msg" id="msg" role="status"></div>
-  <div class="store-result"><a class="pill ghost" id="store-result" href="https://apps.apple.com/de/app/when-in-history-foto-quiz/id6843847132" data-t="store" hidden></a></div>
+  <div class="store-result"><a class="app-store-badge" id="store-result" href="https://apps.apple.com/de/app/when-in-history-foto-quiz/id6843847132" hidden><img src="/assets/badges/app-store-de.svg" alt="Laden im App Store" width="120" height="40"></a></div>
  </div>
 </div></div>
 
@@ -266,7 +266,7 @@ const T={de:{
  
  brand:'When in History',by:'ein Spiel von Leotio Studios',eyebrow:'Das Fotospiel zur Weltgeschichte',h1:'Wann <em>war</em> das?',
  lead:'Ein Foto aus der Geschichte. Kein Jahr dabei. Du schaust auf Kleidung, Technik und Bildqualität und stellst dein Jahr ein. Je näher du liegst, desto mehr Punkte.',
- cta:'Gleich ausprobieren',cta2:'Spielmodi ansehen',soon:'Jetzt fürs iPhone erhältlich. Auf Deutsch und Englisch.',store:'Im App Store laden',
+ cta:'Gleich ausprobieren',cta2:'Spielmodi ansehen',soon:'Jetzt fürs iPhone erhältlich. Auf Deutsch und Englisch.',
  s1h:'Drei Handgriffe, ein Aha.',s1p:'Keine Anmeldung, keine Regeln zum Lernen. Eine Runde dauert zwei Minuten.',
  st1h:'Foto ansehen',st1p:'Echte Aufnahmen von 1838 bis heute: Erfindungen, Aufbrüche, große Momente aus aller Welt.',
  st2h:'Jahr einstellen',st2p:'Die Anzeige klappt wie eine alte Flughafentafel mit. Fein nachstellen geht Jahr für Jahr.',
@@ -284,7 +284,7 @@ const T={de:{
  
  brand:'When in History',by:'a game by Leotio Studios',eyebrow:'The photo game about world history',h1:'When <em>was</em> that?',
  lead:'One photo from history. No year given. You look at clothes, technology and picture quality and set your year. The closer you are, the more points you get.',
- cta:'Try it now',cta2:'See the game modes',soon:'Available for iPhone. In English and German.',store:'Download on the App Store',
+ cta:'Try it now',cta2:'See the game modes',soon:'Available for iPhone. In English and German.',
  s1h:'Three moves, one aha.',s1p:'No sign-up, no rules to learn. A round takes two minutes.',
  st1h:'Look at the photo',st1p:'Real pictures from 1838 to today: inventions, departures and great moments from around the world.',
  st2h:'Set the year',st2p:'The display flips along like an old airport board. Fine-tune it year by year.',
