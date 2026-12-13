@@ -92,7 +92,8 @@ h2{font-family:var(--serif);font-weight:700;font-size:clamp(30px,4.4vw,48px);lin
 .ticket .board{margin:0 0 16px}.ticket p{margin:0;font-size:15px;color:#4a4238}
 footer{padding:44px 0 60px;border-top:1px solid rgba(243,236,223,.08);font-size:14px;color:var(--mute)}
 footer .cols{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
-footer a{color:var(--ink);text-decoration:none;margin-right:18px}footer a:hover{text-decoration:underline}
+footer .cols>div:last-child{display:flex;flex-wrap:wrap;gap:8px 18px}
+footer a{color:var(--ink);text-decoration:none}footer a:hover{text-decoration:underline}
 .credits{font-size:12.5px;line-height:1.6}
 [hidden]{display:none!important}
 @media(max-width:860px){.brand{font-size:18px;white-space:nowrap}.by{font-size:12px;text-align:right}.hero .wrap,.museum .wrap{grid-template-columns:1fr;gap:38px}.steps,.modes{grid-template-columns:1fr}.hero{padding-bottom:40px}section{padding:56px 0}.phone{transform:none}}
@@ -186,14 +187,14 @@ footer a{color:var(--ink);text-decoration:none;margin-right:18px}footer a:hover{
 .szeichen{height:36px;width:36px;display:block;margin-right:-4px}.leologo{height:30px;width:auto;color:#222;display:block;align-self:center}
 @media(max-width:860px){.leo em{font-size:11px}.leologo{height:22px}}
 </style></head><body>
-<header><div class="wrap"><a class="brand" href="#top"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span data-t="brand"></span></a><div class="right"><a class="by" href="/studios/" data-t="by"></a><div class="lang" role="group" aria-label="Sprache / Language"><button data-l="de">DE</button><button data-l="en">EN</button></div></div></div></header>
+<header><div class="wrap"><a class="brand" href="#top"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span data-t="brand">When in History</span></a><div class="right"><a class="by" href="/studios/" data-t="by">a game by Leotio Studios</a><div class="lang" role="group" aria-label="Sprache / Language"><button data-l="de">DE</button><button data-l="en">EN</button></div></div></div></header>
 
 <main id="top">
 <div class="hero"><div class="wrap">
  <div>
-  <p class="eyebrow" data-t="eyebrow"></p>
-  <h1 data-t="h1"></h1>
-  <p class="lead" data-t="lead"></p>
+  <p class="eyebrow" data-t="eyebrow">The photo game about world history</p>
+  <h1 data-t="h1">When <em>was</em> that?</h1>
+  <p class="lead" data-t="lead">One photo from history. No year given. You look at clothes, technology and picture quality and set your year. The closer you are, the more points you get.</p>
     <div class="cta"><a class="pill main" id="c1" href="#spiel" data-t="cta"></a><a class="app-store-badge" id="store-top" href="https://apps.apple.com/de/app/when-in-history-foto-quiz/id6843847132" hidden><img src="/assets/badges/app-store.svg" alt="Download on the App Store" width="120" height="40"></a><a class="pill ghost" id="c2" href="#modi" data-t="cta2"></a></div>
   <p class="soon" data-t="soon"></p>
  </div>
@@ -212,7 +213,7 @@ footer a{color:var(--ink);text-decoration:none;margin-right:18px}footer a:hover{
 
 
 <section><div class="wrap">
- <h2 data-t="s1h"></h2><p class="sub" data-t="s1p"></p>
+ <h2 data-t="s1h">Three moves, one aha.</h2><p class="sub" data-t="s1p">No sign-up, no rules to learn. A round takes two minutes.</p>
  <div class="steps">
   <div class="step"><div class="n">1</div><h3 data-t="st1h"></h3><p data-t="st1p"></p></div>
   <div class="step"><div class="n">2</div><h3 data-t="st2h"></h3><p data-t="st2p"></p></div>
@@ -233,8 +234,9 @@ footer a{color:var(--ink);text-decoration:none;margin-right:18px}footer a:hover{
 <section class="museum" id="museen"><div class="wrap">
  <div>
   <p class="eyebrow" data-t="meye"></p>
-  <h2 data-t="mh2"></h2>
-  <p class="sub" style="margin-bottom:18px" data-t="msub"></p>
+  <h2 data-t="mh2">Your collection as a game.</h2>
+  <p class="sub" style="margin-bottom:18px" data-t="msub">When in History is also available with your photos, in your colours and under your name. Visitors play on site or at home and get to know your holdings.</p>
+  <p style="margin-bottom:18px"><a style="color:inherit;text-underline-offset:.2em" href="/when-in-history/museums/">When in History for museums</a></p>
   <ul><li data-t="ml1"></li><li data-t="ml2"></li><li data-t="ml3"></li><li data-t="ml4"></li></ul>
     <a class="pill main mail call" href="mailto:info@leotio.com" data-t="mcta"></a>
   <p class="soon">info@leotio.com</p>
@@ -248,7 +250,7 @@ footer a{color:var(--ink);text-decoration:none;margin-right:18px}footer a:hover{
 </div></section>
 </main>
 <footer><div class="wrap">
- <div class="cols"><div data-t="foot"></div><div><a href="/privacy/" data-t="f1"></a><a href="/imprint/" data-t="f2"></a><a href="mailto:info@leotio.com">info@leotio.com</a></div></div>
+ <div class="cols"><div data-t="foot"></div><div><a href="/privacy/" data-t="f1">Privacy</a><a href="/imprint/" data-t="f2">Legal notice</a><a href="mailto:info@leotio.com">info@leotio.com</a></div></div>
  <p class="credits" id="credits"></p>
 </div></footer>
 <script>

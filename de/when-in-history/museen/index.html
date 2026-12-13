@@ -91,7 +91,8 @@ h2{font-family:var(--serif);font-weight:700;font-size:clamp(30px,4.4vw,48px);lin
 .ticket .board{margin:0 0 16px}.ticket p{margin:0;font-size:15px;color:#4a4238}
 footer{padding:44px 0 60px;border-top:1px solid rgba(243,236,223,.08);font-size:14px;color:var(--mute)}
 footer .cols{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
-footer a{color:var(--ink);text-decoration:none;margin-right:18px}footer a:hover{text-decoration:underline}
+footer .cols>div:last-child{display:flex;flex-wrap:wrap;gap:8px 18px}
+footer a{color:var(--ink);text-decoration:none}footer a:hover{text-decoration:underline}
 .credits{font-size:12.5px;line-height:1.6}
 [hidden]{display:none!important}
 @media(max-width:860px){.brand{font-size:18px;white-space:nowrap}.by{font-size:12px;text-align:right}.hero .wrap,.museum .wrap{grid-template-columns:1fr;gap:38px}.steps,.modes{grid-template-columns:1fr}.hero{padding-bottom:40px}section{padding:56px 0}.phone{transform:none}}
@@ -239,7 +240,7 @@ body[data-v=museen] .hcta{display:inline-flex;padding:9px 16px;font-size:13px}
 body[data-v=museen] .band{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:var(--bg2);border:1px solid rgba(243,236,223,.1);border-radius:22px;padding:24px 28px;margin:14px 0 34px}body[data-v=museen] .band h3{font-family:var(--serif);font-weight:700;color:var(--ink)}body[data-v=museen] .band p{color:#CFC4B2}
 body[data-v=museen] .obox{display:block;border-left:4px solid var(--acc);background:var(--bg2);border-radius:0 14px 14px 0;padding:14px 16px;margin:0 0 24px;font-size:15px;color:#DDD2C0}body[data-v=museen] .obox strong{color:var(--acc)}
 body[data-v=museen] #ci{--lnk:#A8672A}
-@media(max-width:860px){body[data-v=museen] .hcta{display:none}body[data-v=museen] .stick{display:flex;justify-content:center;position:fixed;left:12px;right:12px;bottom:12px;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.5)}body[data-v=museen] footer{padding-bottom:110px}}
+@media(max-width:860px){body[data-v=museen] .hcta{display:none}body[data-v=museen] .stick.call{display:flex;justify-content:center;position:fixed;left:12px;right:12px;bottom:12px;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.5)}body[data-v=museen] footer{padding-bottom:110px}}
 /* „Gespräch vereinbaren“ sticht heraus: eigene Farbe, Pfeil, ruhiger Puls */
 body[data-v=museen] .call,body[data-v=museum] .call{position:relative;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 body[data-v=museen] .call{background:#F3ECDF;color:#1D1A16}
@@ -255,15 +256,15 @@ body:not([data-v=museen]):not([data-v=museum]) .call::after,body:not([data-v=mus
 @media(prefers-reduced-motion:reduce){.call::after,.call::before{animation:none}}
 body.wait>*{visibility:hidden}body.wait{min-height:100vh}
 </style></head><body data-v="museen">
-<header><div class="wrap"><a class="brand" href="#top"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span data-t="brand"></span></a><div class="right"><a class="pill main hcta mail call" href="mailto:info@leotio.com" data-t="hcta"></a><a class="by" href="https://leotio.com/de/" data-t="by"></a><div class="lang" role="group" aria-label="Sprache / Language"><button data-l="de">DE</button><button data-l="en">EN</button></div></div></div></header>
+<header><div class="wrap"><a class="brand" href="#top"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span data-t="brand">When in History</span></a><div class="right"><a class="pill main hcta mail call" href="mailto:info@leotio.com" data-t="hcta"></a><a class="by" href="/de/studios/" data-t="by">für Museen, Archive und Gedenkstätten</a><div class="lang" role="group" aria-label="Sprache / Language"><button data-l="de">DE</button><button data-l="en">EN</button></div></div></div></header>
 <div class="offer"><div class="wrap"><strong data-t="off1"></strong><span data-t="off2"></span></div></div>
 <nav class="mnav" aria-label="Seite"><div class="wrap"><a href="#spiel" data-t="n1"></a><a href="#ci" data-t="n2"></a><a href="#museen" data-t="n4"></a></div></nav>
 <main id="top">
 <div class="hero"><div class="wrap">
  <div>
-  <p class="eyebrow" data-t="eyebrow"></p>
-  <h1 data-t="h1"></h1>
-  <p class="lead" data-t="lead"></p>
+  <p class="eyebrow" data-t="eyebrow">Für Museen, Archive und Gedenkstätten</p>
+  <h1 data-t="h1">Ihre Sammlung. <em>Als Spiel.</em></h1>
+  <p class="lead" data-t="lead">Ihre Besucher sehen ein Foto aus Ihrem Bestand und schätzen das Jahr. Die Karte dreht sich und erzählt die Geschichte dahinter. Als eigene App, in Ihrem Erscheinungsbild.</p>
   <ul class="usp" data-t="usp"></ul>
   <div class="cta"><a class="pill main" id="c1" href="#spiel" data-t="cta"></a><a class="pill ghost" id="c2" href="#modi" data-t="cta2"></a></div>
   <p class="soon" data-t="soon"></p>
@@ -283,7 +284,7 @@ body.wait>*{visibility:hidden}body.wait{min-height:100vh}
 
 
 <section><div class="wrap">
- <h2 data-t="s1h"></h2><p class="sub" data-t="s1p"></p>
+ <h2 data-t="s1h">Drei Handgriffe, ein Aha.</h2><p class="sub" data-t="s1p">Keine Anmeldung, keine Regeln zum Lernen. Eine Runde dauert zwei Minuten.</p>
  <div class="steps">
   <div class="step"><div class="n">1</div><h3 data-t="st1h"></h3><p data-t="st1p"></p></div>
   <div class="step"><div class="n">2</div><h3 data-t="st2h"></h3><p data-t="st2p"></p></div>
@@ -305,8 +306,8 @@ body.wait>*{visibility:hidden}body.wait{min-height:100vh}
 <section class="museum" id="museen"><div class="wrap">
  <div>
   <p class="eyebrow" data-t="meye"></p>
-  <h2 data-t="mh2"></h2>
-  <p class="sub" style="margin-bottom:18px" data-t="msub"></p>
+  <h2 data-t="mh2">When in History für Ihr Haus.</h2>
+  <p class="sub" style="margin-bottom:18px" data-t="msub">Wir bauen die App mit Ihren Fotos, in Ihren Farben und unter Ihrem Namen. Besucher spielen vor Ort oder zu Hause und lernen Ihre Bestände kennen.</p>
   <ul><li data-t="ml1"></li><li data-t="ml2"></li><li data-t="ml3"></li><li data-t="ml4"></li></ul>
   <div class="obox"><strong data-t="box1"></strong><span data-t="box2"></span></div>
   <a class="pill main mail call" href="mailto:info@leotio.com" data-t="mcta"></a>
@@ -322,7 +323,8 @@ body.wait>*{visibility:hidden}body.wait{min-height:100vh}
 </main>
 <a class="stick pill main mail call" href="mailto:info@leotio.com" data-t="mcta"></a>
 <footer><div class="wrap">
- <div class="cols"><div data-t="foot"></div><div><a href="https://leotio.com/de/datenschutz/" data-t="f1"></a><a href="https://leotio.com/de/impressum/" data-t="f2"></a><a href="mailto:info@leotio.com">info@leotio.com</a></div></div>
+ <div class="cols"><div><a href="/de/when-in-history/">Zum Spiel When in History</a></div>
+  <div data-t="foot"></div><div><a href="https://leotio.com/de/datenschutz/" data-t="f1">Datenschutz</a><a href="https://leotio.com/de/impressum/" data-t="f2">Impressum</a><a href="mailto:info@leotio.com">info@leotio.com</a></div></div>
  <p class="credits" id="credits"></p>
 </div></footer>
 <script>
