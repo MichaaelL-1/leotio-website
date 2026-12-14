@@ -278,3 +278,44 @@ html.studios.fw:not(.fw-flug):not(.fw-fertig):not(.fw-nochmal) { background: var
   .studios .sapps .stores { flex: 1 0 100%; margin-left: 0; }
   .studios .sapps .mehr { padding-left: 0; margin-left: -2px; }
 }
+
+/* Landingpage Photos: When & Where (.lp) */
+body.lp > .top, body.lp > footer, body.lp > .appbar { max-width: 1080px; }
+.lp .page { max-width: 1080px; padding-top: 40px; }
+.lp .page > * { max-width: none; }
+.lp .page > p, .lp .page > ul { max-width: none; }
+.lp .page h2 { border-top: 0; padding-top: 0; margin: 0 0 20px; font-size: clamp(24px, 3.4vw, 32px); letter-spacing: -0.02em; line-height: 1.15; }
+.lp section { margin: 72px 0 0; }
+.lp .lp-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.lp .lp-hero h1 { margin: 0 0 16px; font-size: clamp(40px, 6vw, 64px); line-height: 1.02; }
+.lp .lp-hero .lead { margin: 0 0 8px; font-size: clamp(19px, 2.2vw, 22px); max-width: 24em; }
+.lp .lp-sub { margin: 0 0 28px; max-width: 30em; }
+.lp .lp-icon { width: 72px; height: 72px; border-radius: 16px; box-shadow: 0 0 0 1px var(--line); margin-bottom: 24px; display: block; }
+.lp .lp-store { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 0 0 12px; }
+.lp .lp-soon { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 1px solid var(--ink); border-radius: 10px; color: var(--ink); font-weight: 600; font-size: 16px; }
+.lp .lp-meta { margin: 0; font-size: 14px; }
+.lp .lp-banner { display: block; width: 100%; height: auto; border-radius: 16px; background: #1f3a33; }
+.lp .lp-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; counter-reset: s; }
+.lp .lp-steps li { margin: 0; padding-top: 16px; border-top: 2px solid var(--ink); }
+.lp .lp-steps li + li { margin-top: 0; }
+.lp .lp-steps b { display: block; font-size: 19px; margin-bottom: 6px; }
+.lp .lp-steps .n { display: block; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+.lp .lp-shots { list-style: none; padding: 0; margin: 0 -24px; padding: 0 24px 8px; display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 24px; -webkit-overflow-scrolling: touch; }
+.lp .lp-shots li { margin: 0; flex: 0 0 clamp(200px, 24vw, 252px); scroll-snap-align: start; }
+.lp .lp-shots img { display: block; width: 100%; height: auto; border-radius: 14px; background: #1f3a33; box-shadow: 0 0 0 1px var(--line); }
+.lp .lp-shots span { display: block; margin-top: 10px; font-size: 14px; color: var(--muted); }
+.lp .lp-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+.lp .lp-grid li { margin: 0; padding: 18px 0; border-top: 1px solid var(--line); }
+.lp .lp-grid li + li { margin-top: 0; }
+.lp .lp-grid b { display: block; margin-bottom: 4px; }
+.lp .lp-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+.lp .lp-two h3 { margin: 0 0 8px; font-size: 19px; }
+.lp .lp-two ul { padding-left: 20px; }
+.lp .lp-price { font-size: clamp(28px, 4vw, 40px); font-weight: 600; letter-spacing: -0.02em; color: var(--ink); line-height: 1.1; margin: 0 0 8px; }
+.lp .lp-end { padding: 40px 0 0; border-top: 1px solid var(--line); }
+@media (max-width: 820px) {
+  .lp .lp-hero, .lp .lp-two { grid-template-columns: 1fr; gap: 32px; }
+  .lp .lp-steps { grid-template-columns: 1fr; gap: 24px; }
+  .lp .lp-grid { grid-template-columns: 1fr; }
+  .lp section { margin-top: 56px; }
+}
