@@ -337,7 +337,14 @@ body.lp > .appbar { border-bottom: 0; }
 .lp .lp-end img { width: 72px; height: 72px; border-radius: 16px; box-shadow: 0 0 0 1px var(--line); margin: 0 auto 24px; display: block; }
 .lp .lp-end h2 { margin-bottom: 28px; }
 .lp .lp-end .lp-store { justify-content: center; }
+.lp .lp-sub { font-size: 18px; margin: -12px 0 28px; max-width: 34em; }
+.lp .lp-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; }
+.lp .lp-three li { border-top-width: 1px; border-top-color: var(--line); }
+.lp .lp-three .n { display: block; font-size: 13px; font-weight: 600; color: var(--lp-green); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.lp .lp-algo h3 { font-size: 19px; margin: 40px 0 12px; }
+.lp .lp-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
 @media (max-width: 820px) {
+  .lp .lp-three, .lp .lp-cols { grid-template-columns: 1fr; }
   .lp .lp-hero-in { grid-template-columns: 1fr; gap: 8px; padding-top: 48px; }
   .lp .lp-hero-txt { padding-bottom: 40px; }
   .lp .lp-hero-shot { max-width: 280px; margin-bottom: -200px; }
