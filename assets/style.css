@@ -326,6 +326,7 @@ body.lp > .appbar { border-bottom: 0; }
 .lp .lp-note { font-size: 15px !important; margin: 0 !important; }
 .lp .lp-sec { padding-top: 96px; }
 .lp .lp-sec h2 { margin-bottom: 28px; }
+.lp .lp-algo h2 { margin-bottom: 16px; }
 .lp .lp-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
 .lp .lp-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 32px; }
 .lp .lp-grid li { margin: 0; padding: 20px 0 24px; border-top: 2px solid var(--ink); }
@@ -337,7 +338,7 @@ body.lp > .appbar { border-bottom: 0; }
 .lp .lp-end img { width: 72px; height: 72px; border-radius: 16px; box-shadow: 0 0 0 1px var(--line); margin: 0 auto 24px; display: block; }
 .lp .lp-end h2 { margin-bottom: 28px; }
 .lp .lp-end .lp-store { justify-content: center; }
-.lp .lp-sub { font-size: 18px; margin: -12px 0 28px; max-width: 34em; }
+.lp .lp-sub { font-size: 18px; margin: -4px 0 28px; max-width: 34em; }
 .lp .lp-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; }
 .lp .lp-three li { border-top-width: 1px; border-top-color: var(--line); }
 .lp .lp-three .n { display: block; font-size: 13px; font-weight: 600; color: var(--lp-green); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
