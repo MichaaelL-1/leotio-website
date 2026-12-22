@@ -3,42 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Déjà-when</title>
-  <meta name="description" content="Déjà-when: a photo quiz with your own library. One photo a day: when and where was it taken? Or play together in a party.">
+  <title>Déjà-when: a photo quiz from your own photos</title>
+  <meta name="description" content="Déjà-when: the photo quiz made from your own library. One photo a day: when and where was it? Or play together in a party.">
   <link rel="canonical" href="https://leotio.com/dejawhen/">
   <link rel="alternate" hreflang="en" href="https://leotio.com/dejawhen/">
   <link rel="alternate" hreflang="de" href="https://leotio.com/de/dejawhen/">
   <link rel="alternate" hreflang="x-default" href="https://leotio.com/dejawhen/">
-  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="../assets/style.css?v=202612151830">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Leotio">
+  <meta property="og:title" content="Déjà-when: a photo quiz from your own photos">
+  <meta property="og:description" content="Déjà-when: the photo quiz made from your own library. One photo a day: when and where was it? Or play together in a party.">
+  <meta property="og:url" content="https://leotio.com/dejawhen/">
+  <meta property="og:image" content="https://leotio.com/dejawhen/start/img/en-kopf.jpg">
+  <meta name="theme-color" content="#f1e9da">
+  <link rel="stylesheet" href="../dejawhen/start/start.css?v=202612230100">
   <link rel="icon" href="../dejawhen/icon-256.jpg" type="image/jpeg">
   <link rel="apple-touch-icon" href="../dejawhen/apple-touch-icon.png">
 </head>
-<body>
-  <header class="wrap top" style="justify-content: flex-end">
-    <nav class="lang" aria-label="Language"><a href="../dejawhen/" hreflang="en" lang="en" aria-current="true">EN</a><a href="../de/dejawhen/" hreflang="de" lang="de">DE</a></nav>
+<body id="top">
+  <header class="nav">
+    <a class="n" href="../dejawhen/"><img src="../dejawhen/icon-256.jpg" alt="" width="38" height="38">Déjà-when</a>
+    <nav class="l" aria-label="Déjà-when"><a class="o" href="#party">Party</a><a class="o" href="#album">Album</a><a href="../dejawhen/support/">Support</a><span class="lg" role="group" aria-label="Language"><a href="../dejawhen/" hreflang="en" lang="en" aria-current="true">EN</a><a href="../de/dejawhen/" hreflang="de" lang="de">DE</a></span></nav>
   </header>
-  <div class="wrap appbar"><a class="appname" href="../dejawhen/"><img src="../dejawhen/icon-256.jpg" alt="" width="40" height="40">Déjà-when</a><nav class="appnav" aria-label="Déjà-when"><a href="../dejawhen/" aria-current="page">Overview</a><a href="../dejawhen/support/">Support</a><a href="../dejawhen/privacy/">Privacy</a></nav></div>
-  <main class="wrap page">
-    <div class="apphero">
-      <img class="appicon" src="../dejawhen/icon-256.jpg" alt="Déjà-when app icon" width="128" height="128">
-      <div>
-        <h1>Déjà-when</h1>
-        <p class="lead">Your photos. When and where?</p>
+  <main>
+    <section class="desk" aria-label="Play a round">
+      <div class="lay pol" style="left:-10vw;bottom:-7%;transform:rotate(11deg)" aria-hidden="true"><img class="ph" src="../dejawhen/start/img/arctic-mountains.webp" alt=""></div>
+      <div class="lay pol x" style="left:27%;bottom:-19%;transform:rotate(7deg)" aria-hidden="true"><img class="ph" src="../dejawhen/start/img/lower-rhine-sunset.webp" alt=""></div>
+      <div class="lay pol" style="right:-11vw;top:19%;transform:rotate(12deg)" aria-hidden="true"><img class="ph" src="../dejawhen/start/img/high-fens.webp" alt=""></div>
+      <div class="lay pol" style="right:-6vw;bottom:-9%;transform:rotate(-9deg)" aria-hidden="true"><img class="ph" src="../dejawhen/start/img/lower-rhine-woods.webp" alt=""></div>
+      <div class="wrap g">
+        <div class="t"><h1 id="q" aria-live="polite">When was this?</h1><p id="s"><span class="o">A quiz from your own photos. </span>Turn the stamp to the right year and press it down.</p></div>
+        <div class="c"><figure class="card pol" id="card"><img class="tape" src="../dejawhen/start/img/tape.webp" alt=""><img class="ph" id="ph" src="../dejawhen/start/img/dolomites-peaks.webp" alt="Rocky peaks above green meadows" width="1200" height="900"><figcaption class="cap" id="cap">When was this?</figcaption><div class="imp" id="imp"></div><div class="pmk" id="pmk"></div></figure></div>
+        <div class="tool" id="tool" data-s="when">
+          <div class="when"><div class="roll" id="roll" aria-hidden="true"></div><div class="base"><input id="yr" type="range" min="2010" max="2026" value="2016" aria-label="Set the year"></div><div class="row"><button class="tick" id="stampBtn">Stamp it</button></div></div>
+          <div class="where"><svg class="map" id="map" viewBox="0 0 1000 942" role="img" aria-label="Map of Europe: tap the place"><image href="../dejawhen/start/img/karte.svg" width="1000" height="942"/><g id="mk"></g></svg><div class="row"><button class="tick" id="hereBtn" disabled>It was here</button><button class="lnk" id="skip">I don’t know</button></div></div>
+          <div class="res"><h2 class="h3" id="r1"></h2><p class="hand" id="r2"></p><div class="pts"><div style="background-image:url(../dejawhen/start/img/postage-rose.webp)"><span id="p1"></span><small>Year</small></div><div style="background-image:url(../dejawhen/start/img/postage-sky.webp)"><span id="p2"></span><small>Place</small></div><strong id="p3"></strong></div><button class="tick" id="next">Next photo</button></div>
+          <div class="fin"><h2 class="h3" id="f1"></h2><p>Those were our photos. With your own it gets personal: one a day from your library.</p><div class="row"><a class="badge" href="https://apps.apple.com/app/id6840055361" rel="noopener"><img src="../assets/badges/app-store.svg" alt="Download on the App Store" width="162" height="54"></a><button class="lnk" id="again">Play again</button></div></div>
+        </div>
       </div>
-    </div>
-    <p class="store"><a class="storebadge" href="https://apps.apple.com/app/id6840055361" rel="noopener"><img src="../assets/badges/app-store.svg" alt="Download on the App Store" width="144" height="48"></a></p>
-    <p>Déjà-when turns your own photo library into a puzzle. Every day it picks one photo you took yourself and asks: when was this? And where? Turn the year stamp, press it on the card, then drop a pin on the map. The reveal shows the date and place and how close you were.</p>
-    <p>Where you take photos again and again, at home or at the campsite you go back to every summer, the game only asks “when?”.</p>
-    <p>In a party you play with family and friends: open a room, share the four-letter code, and everyone guesses the same 5 photos at the same time, each on their own iPhone. At the end, the podium crowns the winner.</p>
-    <ul>
-      <li>Your photos are analysed on your device, and the daily puzzle never uploads them. In a party, the 5 photos of the round are encrypted on your device before they are sent to the people in your room</li>
-      <li>Your album collects bullseyes: the exact year and the right place</li>
-      <li>No account and no sign-in. Free with ads; Plus removes all ads with a single purchase, no subscription</li>
-      <li>For iPhone with iOS 27 or later, in English and German</li>
-    </ul>
+    </section>
+    <section class="day"><div class="wrap two"><div class="tx"><h2>One photo from your life, every day</h2><p>Déjà-when turns your own photo library into a puzzle. Every day it picks one photo you took yourself. The reveal shows the date and place and how close you were.</p><p>Where you take photos again and again, at home or at the campsite you go back to every summer, the game only asks “when?”.</p></div><div class="ph2"><img class="phone" src="../dejawhen/start/img/en-heute.webp" alt="The app’s start screen with the photo of the day" width="640" height="1354" loading="lazy"><img class="phone" src="../dejawhen/start/img/en-aufloesung.webp" alt="The reveal with date, place and points" width="640" height="1354" loading="lazy"></div></div></section>
+    <section class="party" id="party"><div class="wrap two rv2"><div class="ph2"><img class="phone" src="../dejawhen/start/img/en-karte.webp" alt="A party in the app: everyone guesses the same photo" width="640" height="1354" loading="lazy"><img class="phone" src="../dejawhen/start/img/en-treppchen.webp" alt="The podium after the party" width="640" height="1354" loading="lazy"></div><div class="tx"><h2>A party with your own photos</h2><div class="code" role="img" aria-label="Example of a room code: R U T H"><b style="background-image:url(../dejawhen/start/img/postage-sky.webp)">R</b><b style="background-image:url(../dejawhen/start/img/postage-rose.webp)">U</b><b style="background-image:url(../dejawhen/start/img/postage-mustard.webp)">T</b><b style="background-image:url(../dejawhen/start/img/postage-sky.webp)">H</b></div><p>Open a room, share the four-letter code, and everyone guesses the same 5 photos at the same time, each on their own iPhone. At the end, the podium crowns the winner.</p></div></div></section>
+    <section class="album" id="album"><div class="wrap two"><div class="tx"><h2>Bullseyes go into your album</h2><p>The exact year and the right place? Then the photo goes into your album. One card per season fills a year.</p></div><img class="phone" src="../dejawhen/start/img/en-album.webp" alt="The album in the app" width="640" height="1354" loading="lazy"></div></section>
+    <section class="fx"><div class="wrap facts"><div><h3>Your photos stay yours</h3><p>They are analysed on your device, and the daily puzzle never uploads them. In a party, the 5 photos of the round are encrypted on your device before they are sent to the people in your room.</p></div><div><h3>Free, no account</h3><p>No sign-in. Déjà-when shows ads; Plus removes all ads with a single purchase, no subscription.</p></div><div><h3>For your iPhone</h3><p>iOS 27 or later, in English and German.</p></div></div></section>
+    <section class="end"><div class="wrap"><h2>And when was yours?</h2><p>You have thousands of memories. Bring them back.</p><a class="badge" href="https://apps.apple.com/app/id6840055361" rel="noopener"><img src="../assets/badges/app-store.svg" alt="Download on the App Store" width="162" height="54"></a></div></section>
   </main>
-  <footer class="wrap"><div class="foot"><span>Provider: Leotio GmbH, Düsseldorf</span><span class="links"><a href="../dejawhen/support/">Support</a><a href="../dejawhen/privacy/">Privacy</a><a href="../imprint/">Imprint</a><a href="mailto:support@leotio.com">support@leotio.com</a></span></div></footer>
+  <footer class="ft"><div class="stripe"></div><div class="wrap foot"><span>Provider: Leotio GmbH, Düsseldorf</span><nav aria-label="Leotio"><a href="../dejawhen/support/">Support</a><a href="../dejawhen/privacy/">Privacy</a><a href="../imprint/">Imprint</a><a href="mailto:support@leotio.com">support@leotio.com</a></nav></div></footer>
+  <script type="module" src="../dejawhen/start/start.js?v=202612230100"></script>
 </body>
 </html>
