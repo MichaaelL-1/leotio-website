@@ -108,4 +108,16 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/when-in-history/museen/"/>
     <lastmod>2026-12-13</lastmod>
   </url>
+  <url>
+    <loc>https://leotio.com/dejawhen/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leotio.com/dejawhen/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/dejawhen/"/>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://leotio.com/de/dejawhen/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leotio.com/dejawhen/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/dejawhen/"/>
+    <lastmod>2026-12-22</lastmod>
+  </url>
 </urlset>
