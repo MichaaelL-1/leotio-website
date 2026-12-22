@@ -120,4 +120,52 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/dejawhen/"/>
     <lastmod>2026-12-22</lastmod>
   </url>
+  <url>
+    <loc>https://leotio.com/photos-when-where/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leotio.com/photos-when-where/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/fotos-wann-und-wo/"/>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://leotio.com/de/fotos-wann-und-wo/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leotio.com/photos-when-where/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/fotos-wann-und-wo/"/>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://leotio.com/photos-when-where/guides/date-scanned-photos/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leotio.com/photos-when-where/guides/date-scanned-photos/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/fotos-wann-und-wo/ratgeber/eingescannte-fotos-datieren/"/>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://leotio.com/de/fotos-wann-und-wo/ratgeber/eingescannte-fotos-datieren/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leotio.com/photos-when-where/guides/date-scanned-photos/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/fotos-wann-und-wo/ratgeber/eingescannte-fotos-datieren/"/>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://leotio.com/photos-when-where/guides/fix-dates-of-chat-photos/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leotio.com/photos-when-where/guides/fix-dates-of-chat-photos/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/fotos-wann-und-wo/ratgeber/messenger-fotos-ordnen/"/>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://leotio.com/de/fotos-wann-und-wo/ratgeber/messenger-fotos-ordnen/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leotio.com/photos-when-where/guides/fix-dates-of-chat-photos/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/fotos-wann-und-wo/ratgeber/messenger-fotos-ordnen/"/>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://leotio.com/photos-when-where/guides/add-missing-location/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leotio.com/photos-when-where/guides/add-missing-location/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/fotos-wann-und-wo/ratgeber/fehlenden-ort-ergaenzen/"/>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://leotio.com/de/fotos-wann-und-wo/ratgeber/fehlenden-ort-ergaenzen/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://leotio.com/photos-when-where/guides/add-missing-location/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://leotio.com/de/fotos-wann-und-wo/ratgeber/fehlenden-ort-ergaenzen/"/>
+    <lastmod>2026-12-23</lastmod>
+  </url>
 </urlset>
