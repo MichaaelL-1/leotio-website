@@ -422,3 +422,13 @@ th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; borde
 .mfluss { fill: none; stroke: #A9CFE0; stroke-width: 13; stroke-linecap: round; }
 .mzeich { fill: none; stroke: #2A211C; stroke-width: 2.2; stroke-linecap: round; } .mzahl { font: 800 30px var(--gross); fill: #2A211C; } .z-m2 { fill: #D9C6AF; }
 .mstr.duenn { stroke-width: 3.5; } .mstr.weg { stroke-width: 6; } .mbruecke { fill: none; stroke: #FFFCF7; stroke-width: 6; stroke-linecap: round; } .mfluss { stroke-width: 15; }
+
+/* Seite nach dem Klick in der Bestätigungsmail */
+.danke { min-height: 72vh; display: grid; place-items: center; padding: clamp(40px, 9vw, 96px) 20px; }
+.danke-karte { max-width: 560px; text-align: center; background: var(--karte); border: 1px solid var(--linie); border-radius: 28px; padding: clamp(28px, 6vw, 56px); }
+.danke-bild { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; border: 3px solid var(--terra); margin: 0 auto 20px; display: block; }
+.danke h1 { margin: 6px 0 18px; }
+.danke p { margin: 0 auto 16px; max-width: 42ch; }
+.danke-leise { color: var(--leise); }
+.danke .pille { margin-top: 12px; }
+.danke .marke-klein { justify-content: center; max-width: none; }
