@@ -196,7 +196,7 @@
         <p>Trag dich ein, und wir sagen dir Bescheid, sobald die App im App Store steht.</p>
         <div class="exklusiv"><span class="siegel">Beta</span><p><strong>Nur wenige Plätze.</strong> Wer dabei ist, läuft schon vor dem Start mit Jana und sagt uns, was besser werden muss. Wir wählen aus und melden uns. Eine Bewerbung ist keine Zusage.</p></div>
       </div>
-      <form class="eintragen" id="wl-form" novalidate data-ziel="">
+      <form class="eintragen" id="wl-form" novalidate data-ziel="https://c17c3acd.sibforms.com/serve/MUIFAHMZOcV7HkpBIMYLOY9ZqiF-hSzxNkCcEhrZaFLDFOMPHTHx8_wijjD7IEps47UMNwS0AfxyGdog8ipLkPeEzLwuHfmfi7oqk7W7AMX0vzvWLr6jsgPNMhtDhhbEgWazL9Psl9bPco9EVsz1E-DacF6eWHZnmrbkRslfvdtrD2vrBF_IwfsyPewAdkY7mvAwIKEB9PkYR0RhOg==">
         <fieldset class="art"><legend>Was möchtest du?</legend>
           <label><input type="radio" name="art" id="wl-art-liste" value="warteliste" checked><span><strong>Warteliste</strong>Eine E-Mail zum Start, sonst nichts.</span></label>
           <label><input type="radio" name="art" id="wl-art-beta" value="beta"><span><strong>Warteliste und Beta-Bewerbung</strong>Wenige Plätze, vorab über TestFlight. Wir wählen aus.</span></label>
@@ -275,10 +275,19 @@
     if (!ok.checked) { meldung.textContent = 'Bitte bestätige, dass wir deine Angaben dafür speichern dürfen.'; ok.focus(); return; }
     if (!f.dataset.ziel) { meldung.classList.add('gut'); meldung.textContent = 'So sieht es später aus. In dieser Vorschau wurde nichts gesendet und nichts gespeichert.'; return; }
     try {
-      const r = await fetch(f.dataset.ziel, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
-      if (!r.ok) throw new Error(r.status);
-      meldung.classList.add('gut'); meldung.textContent = 'Danke. Schau in dein Postfach und bestätige deine Adresse.'; f.reset(); zeige();
+      // Die Liste führt Brevo. Erst der Klick in der Bestätigungsmail trägt die Adresse ein (Double-Opt-in).
+      const wert = id => document.getElementById(id), b = wert('wl-art-beta').checked;
+      const d = new URLSearchParams({ EMAIL: mail.value.trim(), locale: 'de', html_type: 'simple', email_address_check: '' });
+      d.set('BETA', b ? ['ja', wert('wl-laeufe').value && 'Läufe: ' + wert('wl-laeufe').value, wert('wl-ziel').value && 'Ziel: ' + wert('wl-ziel').value].filter(Boolean).join('; ') : 'nein');
+      d.set('APPLE_WATCH', b && wert('wl-uhr').checked ? 'ja' : '');
+      d.set('BRUSTGURT', b && wert('wl-gurt').checked ? 'ja' : '');
+      knopf.disabled = true;
+      const r = await fetch(f.dataset.ziel + '?isAjax=1', { method: 'POST', body: d });
+      const a = r.ok ? await r.json() : {};
+      if (!a.success) throw new Error(r.status);
+      meldung.classList.add('gut'); meldung.textContent = 'Danke. Schau in dein Postfach und bestätige deine Adresse. Erst dann stehst du auf der Liste.'; f.reset(); zeige();
     } catch { meldung.textContent = 'Das hat nicht geklappt. Bitte versuch es später noch einmal.'; }
+    knopf.disabled = false;
   });
 })();
 
