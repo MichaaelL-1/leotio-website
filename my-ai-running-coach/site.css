@@ -443,3 +443,94 @@ th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; borde
 .danke-leise { color: var(--leise); }
 .danke .pille { margin-top: 12px; }
 .danke .marke-klein { justify-content: center; max-width: none; }
+
+/* ===== Jana und Marc (25.12.2026): zwei Coaches, Marcs Grün als Hauptfarbe, Spiel mit M.A.R.C. ===== */
+:root { --jana: #C8553D; --marc: #24543F; --marc-hell: #7FC2A0; }
+[data-wer="jana"] { --wer: var(--jana); }
+[data-wer="marc"] { --wer: var(--marc); }
+@media (prefers-color-scheme: dark) { [data-wer="marc"] { --wer: #3F8566; } }
+.fuss .wortmarke { font-size: clamp(2.5rem, 11.5vw, 11rem); }
+
+/* Clip im Porträt: ein Tipp spielt den Coach mit Ton. */
+.clip { position: relative; margin: 0; overflow: hidden; isolation: isolate; }
+.clip img, .clip video { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.clip video { position: absolute; inset: 0; height: 100%; opacity: 0; transition: opacity 0.25s; }
+.clip.laeuft video { opacity: 1; }
+.hoer { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; border: 0; cursor: pointer; background: rgba(42, 33, 28, 0.78); color: #FFF8EE; font: 600 0.9375rem/1 var(--text); padding: 12px 18px; border-radius: 999px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: transform 0.15s, background 0.2s; }
+.hoer:hover { background: var(--wer, var(--knopf)); }
+.hoer:active { transform: translateX(-50%) scale(0.96); }
+.hoer span { font-size: 0.75em; }
+.figurhinweis { color: var(--leise); font-size: 0.9375rem; margin-top: 18px; max-width: 40em; }
+
+/* Band mit Sätzen: abwechselnd Marc und Jana, jede Karte in der Farbe des Coaches. */
+.rufband li .wer { font: italic 500 1.25rem/1 var(--kursiv); justify-self: start; }
+.rufband li[data-wer] { background: var(--wer); border-color: var(--wer); color: #FFF8EE; }
+.rufband li[data-wer="jana"] { --wer: #B4472F; }
+.rufband li[data-wer="marc"] { --wer: #24543F; border-radius: 28px 28px 6px 28px; }
+.rufband li[data-wer] .anlass { color: rgba(255, 248, 238, 0.78); }
+
+/* Zwei Karten: Jana und Marc. */
+.paar { display: grid; gap: 24px; }
+.coach { background: var(--karte); border: 1px solid var(--linie); border-radius: 36px; padding: 18px; display: grid; grid-template-columns: minmax(110px, 38%) 1fr; gap: 20px; align-items: center; border-top: 8px solid var(--wer); }
+.coach .clip { border-radius: 999px; }
+.coach .hoer { font-size: 0; gap: 0; padding: 14px; bottom: 14px; }
+.coach .hoer span { font-size: 0.875rem; }
+.coach .name { font: italic 500 clamp(2.5rem, 6vw, 4rem)/1 var(--kursiv); color: var(--wer); }
+.coach .art { font: 600 0.8125rem/1.3 var(--text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--leise); margin: 10px 0 14px; }
+.coach blockquote { margin: 0; font: 600 clamp(1.125rem, 2vw, 1.5rem)/1.25 var(--gross); font-stretch: 88%; text-wrap: pretty; }
+@media (min-width: 900px) { .paar { grid-template-columns: 1fr 1fr; gap: 32px; } .coach { padding: 28px; gap: 32px; } .coach .hoer { font-size: 0.9375rem; gap: 8px; padding: 12px 18px; } }
+@media (prefers-color-scheme: dark) { .coach[data-wer="marc"] .name { color: var(--marc-hell); } }
+
+/* Die Seite trägt Marcs Grün (data-coach am html-Element im Rahmen). */
+:root[data-coach="marc"] { --terra: #2F6B50; --knopf: #24543F; --locker: #BFD9CB; --lang: #173A2B; }
+@media (prefers-color-scheme: dark) { :root[data-coach="marc"] { --terra: #7FC2A0; --knopf: #2F6B50; --locker: #46705D; --lang: #CFE8DB; } }
+
+/* Kraft: vier Schleifen, schmal zum Wischen. */
+.schleifen { display: grid; grid-auto-flow: column; grid-auto-columns: min(62vw, 260px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; margin-inline: -20px; padding-inline: 20px; scrollbar-width: none; }
+.schleifen::-webkit-scrollbar { display: none; }
+.schleifen figure { margin: 0; scroll-snap-align: center; position: relative; min-width: 0; }
+.schleifen video { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 28px; background: var(--linie); }
+.schleifen figcaption { position: absolute; left: 12px; bottom: 12px; background: rgba(42, 33, 28, 0.78); color: #FFF8EE; font: 600 0.875rem/1 var(--text); padding: 9px 13px; border-radius: 999px; }
+@media (min-width: 900px) { .schleifen { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); gap: 20px; overflow: visible; margin-inline: 0; padding-inline: 0; } .schleifen figure:nth-child(even) { translate: 0 28px; } .kraft { padding-bottom: calc(clamp(56px, 9vw, 128px) + 28px); } }
+
+/* Kürzel M.A.R.C. in Kopf, Fuß und Text. */
+.mw b, .kopf .marke b, .fuss .wortmarke b { color: var(--marc); font-weight: inherit; }
+.buehne .lead .mw { font-weight: 700; }
+@media (prefers-color-scheme: dark) { .mw b, .kopf .marke b { color: var(--marc-hell); } }
+.fuss .wortmarke b { color: color-mix(in srgb, var(--marc-hell) 55%, var(--bandkarte)); }
+
+.kopf .marke { font-size: clamp(1rem, 4.2vw, 1.25rem); white-space: nowrap; }
+
+/* Die Titelzeile klappt zu MARC zusammen. */
+.buehne h1.marcwort { font-size: clamp(2.25rem, min(10vw, 13svh), 11rem); }
+.marcwort .zeile { display: flex; flex-wrap: wrap; column-gap: 0.22em; transition: column-gap 0.7s cubic-bezier(0.6, 0, 0.2, 1); }
+.marcwort .zeile > span { display: inline-flex; white-space: nowrap; }
+.marcwort b { color: var(--marc); font-weight: inherit; }
+.marcwort i { font-style: normal; display: inline-block; overflow: hidden; max-width: 4.2em; opacity: 1; transition: max-width 0.7s cubic-bezier(0.6, 0, 0.2, 1), opacity 0.45s; }
+.marcwort.kurz .zeile { column-gap: 0; }
+.marcwort.kurz i { max-width: 0; opacity: 0; }
+.buehne h1.marcwort em { color: var(--terra); }
+@media (prefers-color-scheme: dark) { .marcwort b { color: var(--marc-hell); } }
+@media (prefers-reduced-motion: reduce) { .marcwort i, .marcwort .zeile { transition: none; } }
+
+/* Kleine Jana-Marke im ersten Bildschirm. */
+.auchjana { display: inline-flex; align-items: center; gap: 12px; padding: 5px 20px 5px 5px; border-radius: 999px; text-decoration: none; color: var(--tinte); background: var(--karte); box-shadow: inset 0 0 0 2px var(--linie); font: 600 1rem/1.1 var(--text); transition: box-shadow 0.2s, transform 0.15s; }
+.auchjana img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; }
+.auchjana b { color: var(--jana); font: italic 500 1.1875em/1 var(--kursiv); }
+.auchjana:hover { box-shadow: inset 0 0 0 2px var(--jana); }
+.auchjana:active { transform: scale(0.97); }
+.buehne .rufe { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+#coaches { scroll-margin-top: 60px; }
+
+/* ===== Durchsicht 25.12.2026, nachmittags ===== */
+/* Bahn heller, damit Marcs dunkelgrüne Jacke darauf zu sehen ist. */
+:root[data-coach="marc"] .stadion .runde, :root[data-coach="marc"] .stadion .runde::before { background: #5FA98A; }
+/* Nur das Play-Symbol, in jeder Breite. */
+.coach .hoer, .coach .hoer:hover { font-size: 0; gap: 0; padding: 0; width: 52px; height: 52px; justify-content: center; bottom: 16px; }
+.coach .hoer span { font-size: 1.125rem; margin-left: 3px; }
+/* Titelbild: kurzes Video, das einmal spielt und dann im Standbild endet. */
+.runde .spur video { position: absolute; inset: 1.5cqw; width: calc(100% - 3cqw); height: calc(100% - 3cqw); object-fit: cover; object-position: 50% 30%; border-radius: 999px; opacity: 0; transition: opacity 0.4s; }
+.runde .spur video.laeuft { opacity: 1; }
+/* Schlussbild: wächst aus dem dunklen Abschnitt davor heraus, statt hart anzusetzen. */
+.schlussbild::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 42%; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, var(--band), transparent); }
+.schlussbild .ki, .schlussbild .auf { z-index: 2; }

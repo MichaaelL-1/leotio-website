@@ -1,10 +1,10 @@
-// Die beiden Läufer auf der Bahn als echte 3D-Figuren: je ein Modell mit Skelett und einer Laufbewegung,
+// Drei Läufer auf der Bahn (Marc, der Läufer in der Mitte, Jana) als echte 3D-Figuren: je ein Modell mit Skelett und einer Laufbewegung,
 // live gezeichnet. Die Kamera sitzt genau dort, wo auch die gekippte Bahn (CSS perspective) ihren Blickpunkt hat.
 // Dadurch stimmt jeder Blickwinkel von selbst, es wird nichts zusammengesetzt oder überblendet.
 import { WebGLRenderer, Scene, PerspectiveCamera, OrthographicCamera, Group, Mesh, PlaneGeometry, MeshBasicMaterial, AnimationMixer, HemisphereLight, DirectionalLight, CanvasTexture, Vector3, GLTFLoader, clone, MeshoptDecoder } from './lib/drei.js';
 
 const MITTE = 0.55;          // Drehpunkt der Bahn (transform-origin 50% 55%)
-const SPUR_L = 0.015, SPUR_J = 0.039, VORSPRUNG = 0.05;
+const SPUR_L = 0.013, SPUR_T = 0.027, SPUR_J = 0.041, VORSPRUNG = 0.04;   // Marc innen, der Läufer in der Mitte, Jana außen; je VORSPRUNG versetzt
 const GROSS = 1.8;           // Die Modelle sind in Metern gebaut: Läufer 1,80 m, Jana 1,72 m
 
 // Ort und Laufrichtung für den Anteil u der Runde, in Bildpunkten der flachen Bahn (y nach unten).
@@ -61,8 +61,8 @@ const licht = (ziel, x, y, z) => {
 
 export async function starte({ buehne, bahn, kopf, kopfbahn, winkel, P, ruhig }) {
   const lader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const [mann, jana] = await Promise.all([lader.loadAsync('modell/laeufer.glb'), lader.loadAsync('modell/jana.glb')]);
-  const schatten = schattenBild(), tempo = bodentempo(mann) || 2.4, tempoJ = bodentempo(jana) || tempo;
+  const [mann, jana, gast] = await Promise.all([lader.loadAsync('modell/marc.glb'), lader.loadAsync('modell/jana.glb'), lader.loadAsync('modell/laeufer.glb')]);
+  const schatten = schattenBild(), tempo = bodentempo(mann) || 2.4, tempoJ = bodentempo(jana) || tempo, tempoT = bodentempo(gast) || tempo;
   const dpr = Math.min(2, devicePixelRatio || 1);
 
   // Große Bahn.
@@ -70,12 +70,12 @@ export async function starte({ buehne, bahn, kopf, kopfbahn, winkel, P, ruhig })
   const zeichner = new WebGLRenderer({ canvas: lw, alpha: true, antialias: true }); zeichner.setPixelRatio(dpr);
   const szene = new Scene(), kamera = new PerspectiveCamera(), ebene = new Group();
   kamera.position.set(0, 0, P); szene.add(ebene); licht(ebene, -0.5, -0.6, 1);
-  const L = figur(mann, schatten), J = figur(jana, schatten);
-  [L, J].forEach(f => { ebene.add(f.boden); ebene.add(f.halter); });
-  J.mixer.setTime(J.dauer * 0.37);
+  const L = figur(mann, schatten), J = figur(jana, schatten), T = figur(gast, schatten);
+  [L, T, J].forEach(f => { ebene.add(f.boden); ebene.add(f.halter); });
+  J.mixer.setTime(J.dauer * 0.37); T.mixer.setTime(T.dauer * 0.7);
 
   let w = 0, h = 0, u = 0.02, sichtbar = true, zuletzt = null, lauftempo = 0;
-  L.schritt = J.schritt = 1;
+  L.schritt = J.schritt = T.schritt = 1;
   const messen = () => {
     w = bahn.offsetWidth; h = bahn.offsetHeight; if (!w) return;
     // Die Leinwand ragt über die Bahn hinaus, damit Köpfe und Kurven nicht abgeschnitten werden.
@@ -85,12 +85,12 @@ export async function starte({ buehne, bahn, kopf, kopfbahn, winkel, P, ruhig })
     kamera.projectionMatrix.makePerspective((links - w / 2) * n / P, (rechts - w / 2) * n / P, (oy - oben) * n / P, (oy - unten) * n / P, n, P * 4);
     kamera.projectionMatrixInverse.copy(kamera.projectionMatrix).invert();
     const hm = Math.max(56, w * 0.17);
-    L.modell.scale.setScalar(hm / GROSS); J.modell.scale.setScalar(hm / GROSS);
-    [L, J].forEach(f => f.boden.scale.set(hm * 0.62, hm * 0.3, 1));
+    [L, T, J].forEach(f => f.modell.scale.setScalar(hm / GROSS));
+    [L, T, J].forEach(f => f.boden.scale.set(hm * 0.62, hm * 0.3, 1));
     // Der Schritt bestimmt das Tempo: so schnell, wie der Fuß am Boden nach hinten wandert.
     const wunsch = (w - h) / 1.2, natur = tempo * hm / GROSS;
     L.schritt = Math.max(0.85, Math.min(1.2, wunsch / natur)); lauftempo = natur * L.schritt;
-    J.schritt = lauftempo / (tempoJ * hm / GROSS);   // Jana hat ihre eigene Bewegung, läuft aber dasselbe Tempo
+    J.schritt = lauftempo / (tempoJ * hm / GROSS); T.schritt = lauftempo / (tempoT * hm / GROSS);   // Jana hat ihre eigene Bewegung, läuft aber dasselbe Tempo
     if (ruhig) male(0);
   };
   const stelle = (f, o, dt) => {
@@ -104,9 +104,9 @@ export async function starte({ buehne, bahn, kopf, kopfbahn, winkel, P, ruhig })
   };
   const male = dt => {
     ebene.rotation.x = -winkel();
-    const p = ort(u, w, h, SPUR_L), q = ort(u + VORSPRUNG, w, h, SPUR_J);
+    const p = ort(u, w, h, SPUR_L), m = ort(u + VORSPRUNG, w, h, SPUR_T), q = ort(u + 2 * VORSPRUNG, w, h, SPUR_J);
     u = (u + dt * lauftempo / p.lang) % 1;
-    stelle(L, p, dt); stelle(J, q, dt);
+    stelle(L, p, dt); stelle(T, m, dt); stelle(J, q, dt);
     zeichner.render(szene, kamera);
   };
 
@@ -115,11 +115,11 @@ export async function starte({ buehne, bahn, kopf, kopfbahn, winkel, P, ruhig })
   const kopfzeile = () => {
     const c = document.createElement('canvas'); c.className = 'laeufer klein3d'; c.setAttribute('aria-hidden', 'true'); kopfbahn.appendChild(c);
     const z = new WebGLRenderer({ canvas: c, alpha: true, antialias: true }); z.setPixelRatio(dpr);
-    const s = new Scene(), k = new OrthographicCamera(0, 1, 1, 0, 1, 400), fl = figur(mann, schatten), fj = figur(jana, schatten);
+    const s = new Scene(), k = new OrthographicCamera(0, 1, 1, 0, 1, 400), fl = figur(mann, schatten), fj = figur(jana, schatten), ft = figur(gast, schatten);
     k.position.set(0, 0, 200); licht(s, -0.4, 1, 0.8);
-    [fl, fj].forEach(f => { s.add(f.modell); f.modell.rotation.y = Math.PI / 2 - 0.22; });
-    fj.mixer.setTime(fj.dauer * 0.37);
-    return { c, z, s, k, fl, fj, b: 0, hk: 0, fh: 38 };
+    [fl, ft, fj].forEach(f => { s.add(f.modell); f.modell.rotation.y = Math.PI / 2 - 0.22; });
+    fj.mixer.setTime(fj.dauer * 0.37); ft.mixer.setTime(ft.dauer * 0.7);
+    return { c, z, s, k, fl, fj, ft, b: 0, hk: 0, fh: 38 };
   };
   const maleOben = dt => {
     if (!oben) oben = kopfzeile();
@@ -127,13 +127,13 @@ export async function starte({ buehne, bahn, kopf, kopfbahn, winkel, P, ruhig })
     if (oben.b !== bk || oben.hk !== hk) {
       oben.b = bk; oben.hk = hk; oben.fh = Math.min(38, hk - 4);
       oben.z.setSize(bk, hk); oben.k.right = bk; oben.k.top = hk; oben.k.updateProjectionMatrix();
-      oben.fl.modell.scale.setScalar(oben.fh / GROSS); oben.fj.modell.scale.setScalar(oben.fh / GROSS);
+      [oben.fl, oben.ft, oben.fj].forEach(f => f.modell.scale.setScalar(oben.fh / GROSS));
     }
     const tk = tempo * oben.fh / GROSS;
     anteil = (anteil + tk * dt / lauf) % 1;
     const x = anteil * lauf - rand;
-    oben.fl.modell.position.set(x, 1, 0); oben.fj.modell.position.set(x + 21, 1, -8);
-    oben.fl.mixer.update(dt); oben.fj.mixer.update(dt * tempo / tempoJ);
+    oben.fl.modell.position.set(x, 1, 0); oben.ft.modell.position.set(x + 19, 1, -6); oben.fj.modell.position.set(x + 38, 1, -12);
+    oben.fl.mixer.update(dt); oben.ft.mixer.update(dt * tempo / tempoT); oben.fj.mixer.update(dt * tempo / tempoJ);
     oben.z.render(oben.s, oben.k);
   };
 
