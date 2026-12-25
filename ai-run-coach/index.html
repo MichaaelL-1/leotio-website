@@ -307,6 +307,21 @@
     bahn.style.transform = `perspective(${P}px) rotateX(${a}rad)`;
     if (kopf) kopf.classList.toggle('angedockt', k > 0.97);
   };
+  // Die Bahn wird so breit, dass sie mit Sprechblasen-Spitze noch ins erste Fenster passt (Höhe = 0,842 × Breite).
+  const mass = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'svhmass' }));
+  let fensterB = 0;
+  const passe = () => {
+    if (innerWidth === fensterB) return;   // auf dem iPhone ändert Scrollen nur die Höhe: dann nicht neu rechnen
+    fensterB = innerWidth;
+    st.style.maxWidth = '';
+    const voll = st.offsetWidth, klein = Math.min(voll, innerWidth >= 900 ? 340 : voll * 0.56);
+    for (let i = 0; i < 3; i++) {
+      const frei = (mass.offsetHeight || innerHeight) - (st.getBoundingClientRect().top + scrollY) - 10;
+      st.style.maxWidth = Math.round(Math.min(voll, Math.max(klein, frei / 0.842))) + 'px';
+    }
+  };
+  passe(); addEventListener('resize', passe);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fensterB = 0; passe(); });
   const messen = () => { strecke = Math.max(220, st.getBoundingClientRect().top + scrollY - (kopf ? kopf.offsetHeight : 0) + bahn.offsetHeight * 0.25); kippen(); };
   messen();
   if ('ResizeObserver' in window) new ResizeObserver(messen).observe(bahn);
