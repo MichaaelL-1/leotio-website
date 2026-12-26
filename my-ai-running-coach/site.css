@@ -532,5 +532,7 @@ th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; borde
 .runde .spur video { position: absolute; inset: 1.5cqw; width: calc(100% - 3cqw); height: calc(100% - 3cqw); object-fit: cover; object-position: 50% 30%; border-radius: 999px; opacity: 0; transition: opacity 0.4s; }
 .runde .spur video.laeuft { opacity: 1; }
 /* Schlussbild: wächst aus dem dunklen Abschnitt davor heraus, statt hart anzusetzen. */
-.schlussbild::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 42%; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, var(--band), transparent); }
+/* Das Bild blendet selbst aus (Maske) und der Abschnitt trägt die dunkle Farbe darunter: So bleibt an der Oberkante keine helle Pixelzeile stehen, wie sie Safari bei einer darübergelegten Fläche zeigte. */
+.schlussbild { background: var(--band); }
+.schlussbild img { display: block; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 42%); mask-image: linear-gradient(to bottom, transparent, #000 42%); }
 .schlussbild .ki, .schlussbild .auf { z-index: 2; }
