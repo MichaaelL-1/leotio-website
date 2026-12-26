@@ -540,3 +540,38 @@ th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; borde
 /* Schmale iPhones: Marke und Warteliste-Knopf bleiben in einer Zeile. */
 @media (max-width: 429px) { .kopf > div { gap: 10px; } .kopf .marke { gap: 8px; } .kopf .marke img { width: 32px; height: 32px; } .kopf nav a.pille { font-size: 1rem; padding: 11px 14px; } }
 @media (max-width: 374px) { .kopf > div { gap: 8px; } .kopf .marke { font-size: 0.875rem; gap: 6px; } .kopf .marke img { width: 28px; height: 28px; } .kopf nav a.pille { font-size: 0.9375rem; padding: 10px 12px; } }
+
+/* Testen: je Gerät ein Weg (iPhone zwei Knöpfe, Computer QR-Code, Android Hinweis), darunter nur die E-Mail für später. */
+.altanker { position: relative; top: -90px; display: block; height: 0; }
+.voraus strong { display: block; margin-bottom: 4px; }
+.testen .fuer { display: none; }
+#testen[data-geraet="iphone"] .fuer[data-fuer="iphone"],
+#testen[data-geraet="computer"] .fuer[data-fuer="computer"],
+#testen[data-geraet="android"] .fuer[data-fuer="android"] { display: grid; gap: 18px; }
+.schritte { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.schritte li { display: flex; gap: 16px; align-items: flex-start; border: 1.5px solid var(--linie); border-radius: 22px; padding: 18px; background: var(--karte); }
+.schritte .nr { flex: none; width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; font: 800 1.25rem/1 var(--gross); background: var(--knopf); color: var(--knopftext); }
+.schritte li > div { display: grid; gap: 6px; }
+.schritte strong, .qr strong, .nurios strong { font: 700 1.1875rem/1.3 var(--text); color: var(--tinte); }
+.schritte span:not(.nr), .qr span, .nurios span { color: var(--leise); font-size: 1rem; }
+.schritte .pille { justify-self: start; margin-top: 8px; }
+.schritte .pille.hohl::after { content: "↓"; color: inherit; font-size: 1em; }
+.qr { display: flex; gap: 22px; align-items: center; }
+.qr img { width: 168px; height: 168px; flex: none; border-radius: 14px; border: 1.5px solid var(--linie); }
+.qr div { display: grid; gap: 6px; }
+.nurios { display: grid; gap: 6px; font-size: 1rem; }
+.spaeter { display: grid; gap: 16px; border-top: 1.5px solid var(--linie); padding-top: 22px; }
+.spaeter-titel { color: var(--leise); font-size: 1rem; }
+.spaeter-titel strong { display: block; color: var(--tinte); font: 700 1.125rem/1.3 var(--text); margin-bottom: 2px; }
+.spaeter .pille { justify-self: start; }
+#testen[data-geraet="android"] .spaeter { border-top: 0; padding-top: 0; }
+@media (max-width: 479px) { .qr { flex-direction: column; align-items: flex-start; } .schritte li { padding: 16px 14px; gap: 12px; } }
+
+/* Nur in der Vorschau: Umschalter für das Gerät. */
+.vorschauwahl { position: fixed; z-index: 50; right: 12px; bottom: 12px; display: flex; gap: 4px; align-items: center; background: #17110E; color: #FBF3E7; border-radius: 999px; padding: 5px 6px 5px 14px; font: 600 0.8125rem/1 var(--text); box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.vorschauwahl span { margin-right: 4px; opacity: .75; }
+.vorschauwahl button { font: inherit; color: inherit; background: transparent; border: 0; border-radius: 999px; padding: 8px 12px; cursor: pointer; }
+.vorschauwahl button[aria-pressed="true"] { background: #FBF3E7; color: #17110E; }
+.band .testen .pille.hohl { color: var(--tinte); box-shadow: inset 0 0 0 2px var(--tinte); }
+.band .testen .pille.hohl:hover { color: var(--flaeche); }
+.testen > .fuer[data-fuer="android"]:first-child + .spaeter { border-top: 0; padding-top: 0; }
