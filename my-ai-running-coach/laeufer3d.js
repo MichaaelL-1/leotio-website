@@ -122,10 +122,10 @@ export async function starte({ buehne, bahn, kopf, kopfbahn, winkel, P, ruhig })
     return { c, z, s, k, fl, fj, ft, b: 0, hk: 0, fh: 38 };
   };
   const maleOben = dt => {
-    if (!oben) oben = kopfzeile();
+    if (!oben) { oben = kopfzeile(); kopf.classList.add('laeuft'); }
     const bk = kopfbahn.offsetWidth, hk = kopfbahn.offsetHeight || 44, rand = 40, lauf = bk + 2 * rand;
     if (oben.b !== bk || oben.hk !== hk) {
-      oben.b = bk; oben.hk = hk; oben.fh = Math.min(38, hk - 4);
+      oben.b = bk; oben.hk = hk; oben.fh = Math.max(8, Math.min(38, hk - 4));
       oben.z.setSize(bk, hk); oben.k.right = bk; oben.k.top = hk; oben.k.updateProjectionMatrix();
       [oben.fl, oben.ft, oben.fj].forEach(f => f.modell.scale.setScalar(oben.fh / GROSS));
     }
