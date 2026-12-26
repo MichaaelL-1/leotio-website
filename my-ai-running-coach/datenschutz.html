@@ -16,11 +16,11 @@
 </div></header>
 <main class="textseite breit">
   <h1>Datenschutz</h1>
-  <p class="stand">Gilt für die App My AI Running Coach auf iPhone und Apple Watch und für diese Website. Stand: 25. Dezember 2026</p>
+  <p class="stand">Gilt für die App My AI Running Coach auf iPhone und Apple Watch und für diese Website. Stand: 26. Dezember 2026</p>
 
   <h2>Kurz gesagt</h2>
   <ul>
-    <li>Die App hat kein Konto und keinen Server von uns. Trainings- und Gesundheitsdaten aus der App erhalten wir nicht.</li>
+    <li>Die App hat kein Konto. Trainings- und Gesundheitsdaten aus der App können wir nicht lesen. Nur wenn du Laufbuddys verbindest, gehen die Läufe, die du teilst, verschlüsselt über einen Dienst von uns. Lesen können sie nur eure iPhones.</li>
     <li>Plan, Tagebuch und Einstellungen liegen auf deinem iPhone und deiner Apple Watch. Deine Läufe liegen zusätzlich in Apple Health, wenn du das erlaubst.</li>
     <li>Für Wetter, Karten und Käufe verbindet sich die App mit anderen Anbietern. Wetter und Karten kannst du ausschalten.</li>
     <li>Es gibt keine Werbung, kein Tracking und keine Auswertung deines Verhaltens.</li>
@@ -45,6 +45,9 @@
   <h3>Wetter</h3>
   <p>Für die Vorhersage fragt die App den Wetterdienst von Apple ab. Dabei geht dein ungefährer Standort, auf etwa zehn Kilometer gerundet, an Apple. Die App fragt erst ab, nachdem du den Hinweis dazu bestätigt hast, höchstens einmal pro Stunde und viermal am Tag. Den Ort speichert sie nicht. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Du widerrufst sie, indem du das Wetter in den Einstellungen der App ausschaltest.</p>
 
+  <h3>Ortsname im Tagebuch</h3>
+  <p>Im Tagebuch steht bei jedem Lauf der Ort, an dem er begonnen hat. Dafür fragt die App einmal je Lauf den Kartendienst von Apple. Gesendet wird nur der Startpunkt, auf etwa 100 Meter gerundet, nicht die Strecke. Den Ortsnamen speichert die App beim Lauf auf deinem Gerät. Sie fragt erst, nachdem du den Hinweis zu den Karten bestätigt hast. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Du widerrufst sie, indem du die Karten in den Einstellungen der App ausschaltest.</p>
+
   <h3>Karten und Laufrunden</h3>
   <p>Wenn du Karten nutzt, lädt die App die Karte der Gegend, die du ansiehst oder in der du eine Runde suchst. Dabei erfahren die Anbieter, welche Gegend das ist, und technisch bedingt deine IP-Adresse:</p>
   <div class="tabelle"><table>
@@ -66,6 +69,29 @@
   <h3>Puls von Brustgurt und Kopfhörern</h3>
   <p>Wenn du einen Brustgurt verbindest oder passende Kopfhörer nutzt, liest die App deinen Puls. Die Werte bleiben auf deinen Geräten.</p>
 
+  <h3>Laufbuddys</h3>
+  <p>Wenn du dich mit Menschen verbindest, die du kennst, seht ihr eure Läufe und könnt euch anfeuern. Das ist freiwillig. Ohne Buddys verlässt nichts davon dein Gerät.</p>
+  <p><strong>Was du teilst, entscheidest du für jeden Buddy:</strong> nur dass du gelaufen bist (Zeitpunkt, Dauer, Distanz, Laufart), zusätzlich deine Strecke und dein Tempo je Kilometer oder zusätzlich deinen Puls. Neue Buddys sehen zunächst Strecke und Tempo. Den Puls schaltest du selbst ein. Immer dabei sind dein Vorname, dein Profilbild, wenn du eines hast, und dein Zielrennen mit Datum, wenn du eines eingetragen hast. Auf der Karte fehlen die ersten und letzten 300 Meter und die Umgebung von Start und Ziel, damit niemand deinen Wohnort ablesen kann, außer du schaltest das für einen Buddy aus. Nie geteilt werden Schmerzangaben, Notizen, dein Plan, Gespräche mit dem Coach und dein Standort während des Laufs.</p>
+  <p><strong>Wie es übertragen wird:</strong> Deine Läufe gehen Ende-zu-Ende-verschlüsselt über einen Briefkasten-Dienst, den wir bei Cloudflare betreiben. Verschlüsselt wird auf deinem iPhone mit einem Schlüssel, den nur du und dein Buddy haben. Wir und Cloudflare können Namen, Bilder, Strecken, Tempo und Puls nicht lesen. Der Dienst kennt nur:</p>
+  <div class="tabelle"><table>
+    <thead><tr><th>Was</th><th>Wozu</th><th>Wie lange</th></tr></thead>
+    <tbody>
+      <tr><td>Eine zufällige Kennung deines iPhones und dessen öffentlichen Schlüssel</td><td>damit Nachrichten ankommen</td><td>bis du die Buddys löschst; nach einem Jahr ohne Abruf automatisch</td></tr>
+      <tr><td>Die Kennung für Mitteilungen, die Apple deinem iPhone gibt</td><td>damit „Ein Buddy ist gerade gelaufen“ erscheint</td><td>wie oben; entfällt, wenn du Mitteilungen ablehnst</td></tr>
+      <tr><td>Wer mit wem verbunden ist</td><td>damit nur Verbundene sich schreiben können</td><td>bis einer von euch trennt</td></tr>
+      <tr><td>Verschlüsselte Nachrichten, Absender, Empfänger, Zeitpunkt</td><td>Briefkasten bis zur Abholung</td><td>bis zur Abholung, höchstens 30 Tage</td></tr>
+      <tr><td>Einladungscodes</td><td>zum Verbinden</td><td>gültig 10 Minuten, gelöscht beim Einlösen oder spätestens eine Stunde nach Ablauf</td></tr>
+      <tr><td>Fehlversuche beim Eingeben eines Codes (Kennung des iPhones, Stunde, Anzahl)</td><td>Schutz vor dem Erraten von Codes</td><td>24 Stunden</td></tr>
+      <tr><td>Anzahl Anmeldungen, Verbindungen und Nachrichten je Tag, ohne Bezug zu Personen</td><td>um zu sehen, ob die Funktion genutzt wird</td><td>unbefristet</td></tr>
+    </tbody>
+  </table></div>
+  <p>Beim Abruf verarbeitet Cloudflare technisch bedingt die IP-Adresse deines iPhones. Wir speichern sie nicht.</p>
+  <p><strong>Einladung per Link:</strong> Du lädst einen Buddy mit einem Code, einem QR-Code oder einem Link ein, den du selbst verschickst, zum Beispiel als Nachricht. Der Link enthält den Einladungscode und eine Prüfzahl deines öffentlichen Schlüssels, aber weder deinen Namen noch Läufe. Wer ihn ohne die App öffnet, sieht eine Seite unseres Dienstes mit dem Hinweis auf die App. Dabei verarbeitet Cloudflare wie bei jedem Seitenaufruf die IP-Adresse. Die Seite setzt keine Cookies.</p>
+  <p><strong>Mitteilungen:</strong> Damit dein Buddy erfährt, dass du gelaufen bist, schickt der Dienst eine Mitteilung über den Push-Dienst von Apple. Darin steht ein allgemeiner Satz ohne Namen und Zahlen, dazu ein verschlüsselter Titel, den nur das iPhone deines Buddys lesen kann. Apple erfährt dabei, dass an dieses Gerät eine Mitteilung der App geht.</p>
+  <p><strong>Rechtsgrundlage:</strong> Deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), für Puls und andere Gesundheitsangaben deine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a DSGVO). Du gibst sie, wenn du einen Buddy verbindest und wählst, was er sieht. Du änderst die Wahl jederzeit je Buddy, pausierst die Meldungen oder trennst die Verbindung. Dann löscht der Dienst auch alles, was noch nicht abgeholt ist. Unter Einstellungen › Deine Daten › „Alles löschen“ meldet die App dein iPhone beim Dienst ab und löscht dort alles, was zu dir gehört.</p>
+  <p><strong>Was dein Buddy tut, liegt bei ihm:</strong> Was bei deinem Buddy angekommen ist, liegt auf seinem iPhone. Er sieht deine Läufe 30 Tage lang. Wie bei jedem geteilten Bild kann er Bildschirmfotos machen. Teile deshalb nur mit Menschen, denen du vertraust.</p>
+  <p><strong>Auftragsverarbeiter:</strong> Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA, betreibt den Dienst in unserem Auftrag (Art. 28 DSGVO). Die Datenbank liegt in Westeuropa.</p>
+
   <h3>Fragen an den Coach</h3>
   <p>Die Antworten entstehen auf dem Gerät. Ist Apple Intelligence eingeschaltet, wählt sie dort passende Quellen aus. Deine Fragen gehen an keinen Server von uns. Du kannst das in den Einstellungen der App ausschalten.</p>
 
@@ -74,6 +100,13 @@
 
   <h3>Testversion über TestFlight</h3>
   <p>Die Beta läuft über TestFlight von Apple. Für die Einladung geben wir deine E-Mail-Adresse an Apple weiter. Apple zeigt uns dann deinen Namen und deine Adresse, Gerätemodell, iOS-Version, Sprache, Zahl der Installationen und Sitzungen, Absturzberichte und das, was du über TestFlight sendest. Trainings- und Gesundheitsdaten sind nicht dabei, außer du zeigst sie auf einem Bildschirmfoto. Wir nutzen die Angaben, um die Beta durchzuführen und Fehler zu beheben. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Du beendest die Teilnahme jederzeit in der TestFlight-App.</p>
+
+  <h3>Rückmeldungen im Beta-Test</h3>
+  <p>In der Testversion kannst du uns direkt aus der App eine Rückmeldung schicken. Das gibt es nur im Beta-Test, in der Version aus dem App Store ist es abgeschaltet. Es geschieht nur, wenn du selbst auf „Senden“ tippst.</p>
+  <p><strong>Was mitgeht:</strong> die Art der Rückmeldung, wie wichtig sie dir ist, dein Text, deine Antworten auf kurze Fragen, die Seite der App, Version und Build, das iPhone-Modell, die iOS-Version, der gewählte Coach und der Zeitpunkt. Dazu kommt ein Tester-Kürzel: Dein iPhone erzeugt eine zufällige Kennung, damit wir mehrere Rückmeldungen desselben Geräts zusammen lesen können. Der Dienst speichert davon nur einen Prüfwert und die ersten vier Zeichen. Mit deinem Apple-Konto oder einer Werbe-Kennung hat sie nichts zu tun.</p>
+  <p><strong>Was du freiwillig dazugibst:</strong> deinen Namen und deine E-Mail-Adresse, wenn wir dir antworten sollen, und ein Bild der Stelle in der App. Beides schaltest du je Rückmeldung ein oder aus. Auf Seiten mit Werten oder Karte ist das Bild zunächst aus, weil darauf Puls, Zeiten oder Orte stehen können. Werte aus Apple Health, deine Läufe, Strecken und dein Plan gehen nie automatisch mit.</p>
+  <p><strong>Wo es liegt und wie lange:</strong> Die Rückmeldungen gehen an einen Dienst, den wir bei Cloudflare betreiben (Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA, in unserem Auftrag nach Art. 28 DSGVO). Die Datenbank liegt in Westeuropa. Beim Senden verarbeitet Cloudflare technisch bedingt die IP-Adresse deines iPhones. Wir speichern sie nicht. Lesen kann die Rückmeldungen nur unser Team. Nach 180 Tagen löscht der Dienst sie von selbst.</p>
+  <p><strong>Rechtsgrundlage und Löschen:</strong> Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), für Gesundheitsangaben, die du selbst in Text oder Bild mitschickst, deine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a DSGVO). Du widerrufst sie jederzeit: In der App löschst du im Verlauf deiner Rückmeldungen mit „Alles von mir löschen“ beim Dienst alle Punkte, Bilder, deinen Namen und deine Adresse. Oder du schreibst uns an <a href="mailto:airuncoach@leotio.com">airuncoach@leotio.com</a>.</p>
 
   <h2>Diese Website</h2>
   <p>Die Website setzt keine Cookies und lädt keine Inhalte von anderen Anbietern. Sie liegt bei GitHub Pages (GitHub Inc., 88 Colton Street, San Francisco, CA 94107, USA, eine Tochter der Microsoft Corporation) und ist Teil von leotio.com. Beim Aufruf verarbeitet GitHub technisch nötige Daten wie IP-Adresse, Zeitpunkt, aufgerufene Seite und Browserangaben, um die Seite auszuliefern und Angriffe abzuwehren. Grundlage ist unser berechtigtes Interesse an einer sicheren und stabilen Website (Art. 6 Abs. 1 lit. f DSGVO). Mehr dazu steht in der <a href="https://leotio.com/de/datenschutz/">Datenschutzerklärung von leotio.com</a>.</p>
@@ -89,16 +122,17 @@
   <h2>Übermittlung in Länder außerhalb der EU</h2>
   <p>Einige der genannten Anbieter können Daten auch in den USA verarbeiten:</p>
   <ul>
-    <li>GitHub und Amazon Web Services nehmen nach eigenen Angaben am EU-US Data Privacy Framework teil. Für diese Unternehmen gilt ein Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO).</li>
+    <li>GitHub, Amazon Web Services und Cloudflare nehmen nach eigenen Angaben am EU-US Data Privacy Framework teil. Für diese Unternehmen gilt ein Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO).</li>
     <li>Apple stützt Übermittlungen nach eigenen Angaben auf die Standardvertragsklauseln der EU-Kommission (Art. 46 DSGVO). Mehr dazu steht in der <a href="https://www.apple.com/legal/privacy/de-ww/">Datenschutzrichtlinie von Apple</a>.</li>
     <li>OpenFreeMap nutzt für die Auslieferung Cloudflare und stützt sich dabei nach eigenen Angaben ebenfalls auf Standardvertragsklauseln.</li>
+    <li>Die Inhalte der Laufbuddy-Nachrichten kann Cloudflare wegen der Verschlüsselung nicht lesen.</li>
   </ul>
 
   <h2>Deine Rechte</h2>
   <p>Du hast das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20 DSGVO). Eine Einwilligung kannst du jederzeit für die Zukunft widerrufen. Eine Nachricht an <a href="mailto:info@leotio.com">info@leotio.com</a> genügt.</p>
   <p><strong>Widerspruch:</strong> Stützen wir eine Verarbeitung auf unser berechtigtes Interesse, kannst du ihr aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO).</p>
   <p>Du kannst dich außerdem bei einer Datenschutzaufsichtsbehörde beschweren, zum Beispiel bei der Landesbeauftragten für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (<a href="https://www.ldi.nrw.de/">ldi.nrw.de</a>).</p>
-  <p>Was nur in der App liegt, haben wir nicht und können es dir deshalb auch nicht herausgeben oder löschen. Du sicherst oder löschst es selbst in den Einstellungen der App unter „Deine Daten“.</p>
+  <p>Was nur in der App liegt, haben wir nicht und können es dir deshalb auch nicht herausgeben oder löschen. Du sicherst oder löschst es selbst in den Einstellungen der App unter „Deine Daten“. Beim Laufbuddy-Dienst liegen nur zufällige Kennungen, Zeitpunkte und verschlüsselte Inhalte, die wir keiner Person zuordnen können. Löschen kannst du sie selbst in der App, indem du die Verbindung trennst oder „Alles löschen“ wählst.</p>
   <p>Du bist nicht verpflichtet, uns Daten zu geben. Ohne E-Mail-Adresse können wir dich nur nicht auf die Warteliste setzen. Deinen Trainingsplan berechnet die App nach festen Regeln auf dem Gerät. Entscheidungen mit rechtlicher Wirkung für dich (Art. 22 DSGVO) trifft sie nicht.</p>
 
   <h2>Änderungen</h2>
