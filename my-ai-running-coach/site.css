@@ -299,22 +299,13 @@ main.start > section { padding-block: clamp(64px, 10vw, 140px); }
 .uhrzeile .text { display: grid; gap: 18px; }
 .uhrzeile .text p:not(.marke-klein) { color: var(--leise); font-size: 1.125rem; max-width: 30em; }
 .uhren { display: flex; justify-content: center; align-items: center; padding-block: 24px; }
-.uhr { width: 190px; flex: none; aspect-ratio: 0.84; background: #1B1614; border-radius: 52px; padding: 10px; position: relative; box-shadow: 0 30px 60px -30px rgba(42, 33, 28, 0.6); }
-.uhr .glas { height: 100%; border-radius: 42px; background: linear-gradient(#0E4A37, #05150F); color: #fff; padding: 16px 15px 12px; display: grid; grid-template-rows: auto 1fr auto auto; font-family: var(--rund); }
-.uhr .oben { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.8125rem; }
-.uhr .oben span:last-child { color: #B9C7C0; font-weight: 500; }
-.uhr .puls { font-weight: 800; font-size: 3.75rem; line-height: 1; align-self: center; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.uhr .puls b { color: #FF7A5C; font-size: 1.375rem; vertical-align: 0.6em; margin-left: 4px; }
-.uhr .lage { color: #63E2B2; font-weight: 800; font-size: 1rem; }
-.uhr .rest { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; color: #B9C7C0; font-size: 0.75rem; }
-.uhr .rest strong { color: #fff; font-size: 1.375rem; font-variant-numeric: tabular-nums; }
-.uhr.orange .glas { background: linear-gradient(#6B3A12, #1E1206); }
-.uhr.orange .lage { color: #FFB25C; }
+.uhr { width: 190px; flex: none; margin: 0; background: #000; border-radius: 52px; padding: 10px; position: relative; box-shadow: 0 30px 60px -30px rgba(42, 33, 28, 0.6); }
+.uhr img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 42px; }
 .uhren .uhr:nth-child(1) { transform: rotate(-8deg) translateY(14px); }
 .uhren .uhr:nth-child(2) { margin-inline: -14px; z-index: 2; transform: translateY(-18px) scale(1.06); }
 .uhren .uhr:nth-child(3) { transform: rotate(8deg) translateY(14px); }
 @media (min-width: 1000px) { .uhrzeile { grid-template-columns: 7fr 5fr; gap: 64px; } }
-@media (max-width: 640px) { .uhr { width: 118px; padding: 7px; border-radius: 34px; } .uhr .glas { border-radius: 27px; padding: 10px 9px 8px; } .uhr .puls { font-size: 2.125rem; } .uhr .puls b { font-size: 0.875rem; } .uhr .oben, .uhr .rest { font-size: 0.5625rem; } .uhr .lage { font-size: 0.6875rem; } .uhr .rest strong { font-size: 1rem; } .uhren .uhr:nth-child(2) { margin-inline: -8px; } }
+@media (max-width: 640px) { .uhr { width: 118px; padding: 6px; border-radius: 34px; } .uhr img { border-radius: 28px; } .uhren .uhr:nth-child(2) { margin-inline: -8px; } }
 
 /* Alles drin: Register */
 .register { border-top: 2px solid var(--tinte); }
