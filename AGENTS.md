@@ -1,5 +1,7 @@
 # Übergabe
 
+Hosting von leotio.com (GitHub Pages, Live-Branch `gh-pages`, DNS bei Strato): `docs/HOSTING.md`.
+
 Beim Start `status/aktuell.md` lesen, vor dem Aufhören aktualisieren und neue Blocker sofort dort
 eintragen. Claude und Codex sind austauschbar; der belastbare Stand liegt im Repo, nicht nur im Chat.
 Vor neuen Arbeiten laufende Prozesse, Branches und offene PRs prüfen, damit nichts doppelt startet.
