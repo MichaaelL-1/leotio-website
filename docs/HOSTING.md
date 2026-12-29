@@ -19,7 +19,7 @@ Stand: 29.12.2026. Für Claude und Codex. Keine Zugangsdaten, keine Kundennummer
 | `www.leotio.com` | Strato (DNS) | CNAME auf `michaaell-1.github.io`. |
 | `leotio.de` | Strato | 301-Weiterleitung auf `https://leotio.com/de/`. Liegt nicht im Repo. |
 
-DNS-Einträge für `leotio.com` (Strato):
+DNS-Einträge für `leotio.com` (Strato). Stand laut Projektnotizen, nicht live geprüft:
 
 - `A` auf `185.199.108.153`
 - `AAAA` auf `2606:50c0:8000::153`
