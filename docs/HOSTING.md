@@ -24,7 +24,7 @@ DNS-Einträge für `leotio.com` (Strato):
 - `A` auf `185.199.108.153`
 - `AAAA` auf `2606:50c0:8000::153`
 - `CNAME` `www` auf `michaaell-1.github.io`
-- `MX` und weitere Mail-Einträge bleiben bei Strato (Postfächer `michael@`, `info@`, `apps@`, `support@`). Nicht anfassen, sonst fällt Mail aus.
+- `MX` und weitere Mail-Einträge bleiben bei Strato (Postfächer wie `michael@`, `info@`, `apps@`). Nicht anfassen, sonst fällt Mail aus.
 
 Domain-Vertrag und Domaininhaber (Leotio GmbH) liegen bei Strato. Zugang hat nur Michael.
 
